@@ -857,6 +857,12 @@ mjx-container {
   gap: 1.25rem;
 }
 
+@media (min-width: 961px) {
+  .chapter-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
 .chapter-card {
   display: flex;
   flex-direction: column;

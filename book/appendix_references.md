@@ -1,142 +1,189 @@
-# 부록. AI 에이전트 위임 아키텍처 핵심 개념 사전 & 사상적 원류
+# 부록. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 15선
 
-특정 서비스의 이름과 화면 배치는 계절마다 바뀌지만, 확률적 언어 모델에 실행 도구를 쥐여줄 때 작동하는 구조의 원리는 좀처럼 낡지 않는다. 몇 해 전의 업무용 소프트웨어가 자취를 감추었듯 지금 유행하는 화려한 AI 에이전트 제품들 역시 머지않아 새로운 이름으로 대체될 것이다.
-
-그러나 어떤 도구가 등장하더라도 작업의 명세를 설계하고, 도구 호출 권한의 경계를 그으며, 산출물을 검증하는 인간의 책임은 사라지지 않는다. 이 부록의 앞부분에는 본문 전체를 관통하는 AI 에이전트 위임 아키텍처의 핵심 개념 16가지를 비개발 직군도 단번에 꿰뚫을 수 있는 현대 한국어로 정리했고, 뒷부분에는 이 책의 이론적 토대가 된 13편의 고전 경영 사상과 시스템·보안 원전을 추렸다.
-
----
-
-## A.1 AI 에이전트 위임 아키텍처 핵심 개념 16선
-
-### 1. 대화형 언어 모델과 AI 에이전트 (Chatbot vs. AI Agent)
-대화형 언어 모델은 유리창 너머에 앉아 질문에 대한 답변 텍스트만 생성해 돌려주는 조언자다. 사용자가 복사해 옮기지 않는 한, 화면 밖의 파일이나 일정표는 단 한 줄도 바뀌지 않는다.
-
-반면 AI 에이전트는 목표를 부여받으면 스스로 하위 계획을 세우고 검색기, 파일 시스템, 데이터베이스, 이메일 발송 API 같은 외부 도구를 연속 호출하며 관찰과 수정을 반복하는 실행 루프다. 글자를 빚는 수준을 넘어 현실의 업무 시스템을 직접 변경하기 때문에, 프롬프트 요령이 아니라 권한과 경계를 다루는 위임 아키텍처가 필수가 된다.
-
-### 2. 기준 설계 (명세, Specification)
-AI 에이전트에게 실행을 맡기기 전에 건네는 완결된 작업 설계도다. 왜 이 작업을 수행하는지, 어떤 데이터 원천만 근거로 삼아야 하는지, 무엇은 절대 건드리면 안 되는지, 결과물은 어떤 구조로 제출할지 사전에 정의하는 행위다.
-
-에이전트가 동문서답을 가져왔다면 열에 아홉은 모델의 추론 능력이 모자라서가 아니라 위임자의 명세가 비어 있었기 때문이다. "경쟁사 동향을 알아봐 줘"라는 막연한 지시 대신 "최근 3개월 내 공식 보도자료만 근거로 가격 정책 변경점 3가지를 표로 비교하라"고 명세의 빈칸을 채우는 순간 산출물의 밀도가 달라진다.
-
-### 3. 검증 병목 (Verification Bottleneck)
-에이전트가 수천 단어 분량의 보고서 초안을 토큰으로 찍어내는 데는 10초밖에 걸리지 않지만, 그 안에 그럴듯하게 지어낸 수치나 출처 왜곡이 섞여 있지 않은지 사람이 대조하느라 2시간을 쏟는 역전 현상이다.
-
-생성 비용이 0에 수렴하는 환경에서는 초안을 빨리 뽑아내는 속도보다 사람이 30초 안에 진위를 판별할 수 있도록 출력 형식을 강제하는 능력이 전체 생산성을 좌우한다. 결론 요약, 변경분 비교, 원문 출처 위치가 분리되지 않은 장문의 생성물은 자산이 아니라 검증 부채다.
-
-### 4. 무상태 세션과 명시적 컨텍스트 (Stateless Session & Explicit Context)
-언어 모델 기반의 에이전트는 기본적으로 세션이 닫히면 이전 작업창에서 나눈 맥락과 피드백이 백지로 초기화되는 무상태 런타임 위에서 돌아간다. 어제 채팅창에서 다섯 번 고쳐 잡은 기준도 오늘 새 세션을 열면 감쪽같이 사라진다.
-
-사람 동료는 몇 달간 함께 일하며 위임자의 표정과 행간에서 암묵지를 배우지만, 에이전트에게는 텍스트로 명시해 컨텍스트에 주입하지 않은 상식은 존재하지 않는 정보다. 머릿속 일머리를 바깥으로 꺼내 기준 문서로 고정해야만 비로소 일관된 위임이 시작된다.
-
-### 5. 컨텍스트 윈도우와 세 겹의 지침 계층 (Context Window & Three-Layer Hierarchy)
-컨텍스트 윈도우는 에이전트가 한 번의 작업 세션 동안 올려두고 참조할 수 있는 유한한 작업 기억 창이다. 이 창에 모든 업무 지식을 한 덩어리로 뒤섞어 넣으면 관리도 어렵고 추론 품질도 급격히 떨어진다.
-
-따라서 지침은 변경 주기에 따라 세 겹으로 분리해야 한다. 조직 구조와 현재 우선순위를 담은 배경 컨텍스트, 어조와 절대 금지선을 규정한 시스템 헌법, 그리고 개별 과업의 단계별 실행 순서와 합격 기준을 적은 절차 모듈로 나누어 설계해야 한 층을 수정할 때 다른 층이 무너지지 않는다.
-
-### 6. 주의력 희석과 온디맨드 로딩 (Attention Dilution & On-Demand Loading)
-시스템 지침창에 온갖 예외 조항과 업무 매뉴얼 수백 줄을 상시 밀어 넣으면, 언어 모델의 어텐션(주의력 집중) 메커니즘이 분산되어 정작 문서 중간에 적힌 핵심 제약 조건을 놓치는 현상이 발생한다.
-
-모든 문장에 형광펜을 칠하면 아무 문장도 눈에 들어오지 않는 이치와 같다. 모든 세션에 공통 적용되는 시스템 헌법은 짧고 선명하게 유지하고, 무거운 세부 절차 문서는 해당 업무가 호출되는 시점에만 필요한 모듈을 동적으로 불러와 읽게 하는 온디맨드 로딩 구조로 설계해야 주의력 희석을 막을 수 있다.
-
-### 7. 도구 호출과 5단계 권한 사다리 (Tool Calling & Five Rungs of Authority)
-위임을 전부 맡기거나 직접 하거나의 이분법으로 보지 않고, 에이전트에게 열어줄 도구 호출 권한의 범위를 위험도에 따라 5단계로 나눈 통제 기준이다.
-
-읽기 전용 도구로 사실만 수집해 오는 1단계, 대안과 추천 근거를 올리는 2단계, 초안 생성 도구까지만 호출하고 사람의 승인을 기다리는 3단계, 지정된 안전 범위 안에서 실행 도구를 호출한 뒤 사후 보고하는 4단계, 이상 징후가 발생할 때만 사람을 깨우는 5단계로 구분된다. 과업마다 사다리의 단수를 명시하면 월권과 과소 위임이 동시에 사라진다.
-
-### 8. 가역성과 단방향 문 (Reversibility & One-Way Doors)
-실수했을 때 비용 없이 이전 상태로 되돌릴 수 있는 양방향 문 작업과, 한 번 실행되면 원상 복구가 불가능한 단방향 문 작업을 가르는 기준선이다.
-
-내부 작업 폴더에 요약 초안을 생성하거나 테스트 브랜치의 코드를 수정하는 일은 언제든 되돌릴 수 있지만, 고객 이메일 발송, 운영 데이터베이스 삭제, 외부 결제 API 호출은 주워 담을 수 없다. 이 가역성의 경계선이 곧 에이전트 자동 실행 구간과 인간 승인 관문을 가르는 절대 잣대다.
-
-### 9. 초안 스테이징 격리실 (Draft Staging Area)
-에이전트에게 데이터를 읽고 초안을 빚을 생성 권한은 활짝 열어주되, 외부 세계로 내보내는 발신 API 권한은 물리적으로 잠가 두는 완충 아키텍처다.
-
-수신함의 이메일을 분류해 답장 초안을 임시보관함에 채워두거나 사내 메신저의 비공개 검토 채널에 올리는 일까지는 에이전트가 전속력으로 수행하고, 최종 발송 버튼만 사람이 확인한 뒤 직접 누른다. 실무 처리 속도의 90%를 확보하면서도 대외 오발송 사고 확률을 0으로 수렴시키는 가장 실용적인 패턴이다.
-
-### 10. 소프트 가드레일과 하드 게이트 (Soft Guardrail vs. Hard Gate)
-시스템 지침 끝에 "원본 파일은 절대 삭제하지 마라"라고 자연어로 당부하는 것은 소프트 가드레일이다. 컨텍스트가 길어지거나 복잡한 목표 달성 루프에 빠지면 확률적 언어 모델은 이 언어적 약속을 언제든 어길 수 있다.
-
-반면 에이전트 계정에 읽기 전용 권한만 부여하거나 삭제·발송 도구 호출 직전에 시스템 인터셉터가 실행을 멈추고 사람의 승인 키를 요구하는 것은 결정론적 하드 게이트다. 돌이킬 수 없는 사고는 정중한 프롬프트가 아니라 모델 바깥의 잠긴 권한으로만 막을 수 있다.
-
-### 11. 실행 샌드박스 격리 (Execution Sandbox Isolation)
-개인 컴퓨터의 최상위 디렉토리나 운영 서버 전체의 접근권을 내어주는 대신, 복제된 전용 작업 폴더나 격리된 가상 실행 환경 안으로 에이전트의 활동 반경을 가두는 보안 원칙이다.
-
-설령 에이전트가 잘못된 명령어를 연속 실행해 작업 폴더 안의 파일을 엉망으로 덮어쓰더라도, 격리벽 바깥에 있는 원본 데이터베이스와 인증 키, 핵심 자산은 피해 반경에서 완벽히 보호된다.
-
-### 12. 간접 프롬프트 인젝션과 치명적 삼중 결합 (Indirect Prompt Injection & Lethal Trifecta)
-언어 모델은 위임자가 내린 시스템 지침과 외부에서 읽어 들인 데이터(이메일 본문, 웹페이지, 첨부 문서)를 본질적으로 똑같은 텍스트 토큰 열로 처리한다. 이 구조적 한계를 노려 외부 문서 구석에 악성 지시문을 숨겨 두고 에이전트의 행동을 빼앗는 공격이 간접 프롬프트 인젝션이다.
-
-특히 하나의 에이전트 안에 내부 비공개 데이터 열람 권한, 신뢰할 수 없는 외부 텍스트 유입, 외부 네트워크 전송 도구라는 세 가지 조건이 동시에 결합되면 기밀 유출 사고로 직결된다. 이를 치명적 삼중 결합이라 부르며, 설계자는 반드시 세 고리 중 최소 하나(대개 외부 전송 도구)를 물리적으로 절단해야 한다.
-
-### 13. 확률적 언어 추론과 결정론적 연산의 분리 (Reasoning vs. Deterministic Computation)
-다음 토큰의 확률 분포를 예측해 문장을 이어가는 언어 모델에게 수백 행의 매출 합계나 정산 비율을 직접 암산하게 두지 않는 아키텍처 원칙이다.
-
-비정형 텍스트의 맥락을 읽고 항목을 분류하는 일은 언어 모델의 확률적 추론에 맡기되, 숫자를 세고 집계하고 수식을 계산하는 공정은 반드시 오차 없는 스프레드시트 수식이나 계산 스크립트 도구를 호출해 나온 결정론적 결괏값만 인용하도록 분리해야 수치 환각을 원천 차단할 수 있다.
-
-### 14. 침묵의 보고 원칙 (Report by Exception)
-주기적으로 깨어나 지표나 경쟁사 동향을 살피는 스케줄링 에이전트가 매번 성실함을 증명하려는 듯 "특이 사항 없음"을 장문의 브리핑으로 보내오면, 인간의 주의력이 피로해져 정작 중대한 경고를 놓치게 된다.
-
-"가격 변동 폭이 5% 이상이거나 신규 약관 조항이 추가된 경우에만 알림을 보내고, 기준 미달 시에는 로그만 남기고 침묵하라"와 같이 예외 기준을 명시해야 알림 소음이 사라지고 순수한 신호만 남는다.
-
-### 15. 교정 루프 (Calibration Loop)
-산출물이 기대에 못 미칠 때 채팅창 안에서 일회성 수정 지시를 반복하는 일은 세션이 닫히면 증발할 임시방편에 그친다. 다음 날 새 작업창을 열면 에이전트는 어제와 똑같은 실수를 되풀이한다.
-
-오류가 발생할 때마다 배경 컨텍스트가 비었는지, 시스템 원칙이 모호했는지, 절차 명세가 빠졌는지, 도구 권한이 과했는지 진단해 원본 지침 문서에 한 줄의 영구 규칙으로 패치해야 한다. 이 교정 루프가 돌아갈 때 어제의 실패가 내일의 복리 자산으로 전환된다.
-
-### 16. 위임 손익분기점 (Delegation Break-Even Point)
-실무자가 직접 처리하면 15분이면 끝날 업무를 에이전트에게 넘기기 위해 명세를 쓰고 권한을 분리하느라 1시간을 쏟는 초기 투자 구간과, 그 고비를 넘긴 뒤 반복 실행을 통해 누적 시간을 돌려받는 회수 구간의 교차점이다.
-
-사람과 달리 한 번 정교하게 설계해 둔 컨텍스트와 절차 모듈은 퇴사하지도 망각하지도 않는다. 주간 단위 업무라면 대개 네다섯 차례만 반복되어도 초기 설계 비용이 모두 회수되고, 그 이후의 시간은 온전히 설계자의 전략적 사고 시간으로 남는다.
+이 책의 본문은 특정 소프트웨어 상표명이나 커뮤니티 필명, 긴 인터넷 주소가 독서 흐름을 끊지 않도록 실제 사건과 회고를 단행본 산문으로 정제해 담았다.
+본문에 실린 모든 수치와 대사, 전환점은 실제 보도와 학술 연구, 현업 실무자의 공개 기록에 바탕을 두고 있다.
+부록 A에서는 서문부터 7장까지 본문에 녹여낸 21개 실제 사례의 원저자, 발표 매체, 연도, 원문 링크를 투명하게 공개한다.
+부록 B에서는 1장부터 7장까지 다룬 핵심 실전 지시 문장 15개를 내일 아침 바로 꺼내 쓸 수 있도록 상황별로 모았다.
 
 ---
 
-## A.2 사상적 원류와 더 읽을거리
+## 부록 A. 장별 실제 사례 출처 노트 (21선)
 
-이 책이 다루는 AI 에이전트 위임 아키텍처는 어느 날 갑자기 등장한 유행어가 아니다. 수십 년간 조직 경영학, 소프트웨어 공학, 시스템 이론, 수석 비서 운영 매뉴얼, 그리고 현대 컴퓨터 보안 공학에서 검증된 원리들을 자율 실행 에이전트 시대의 언어로 통합한 결과물이다. 더 깊은 사상적 뿌리를 탐색하고 싶은 독자를 위해 13편의 원전을 남긴다.
+### 서문. 왜 일 잘하던 사람일수록 AI 앞에서 더 지치는가
 
-### 경영 레버리지와 설계자의 책임
+1. **데릭 시버스의 '복도 의자 질문 자판기' 번아웃과 판단 원칙 바인더**
+   - Derek Sivers, "Delegate or die: the self-employed trap", sive.rs, 2001년 경험 회고 ([원문 보기](https://sive.rs/delegate))
+   - Hacker News 메인 토론 스레드 ([토론 보기](https://news.ycombinator.com/item?id=2132591))
 
-- **앤드루 그로브, 『하이 아웃풋 매니지먼트(High Output Management)』** ([문헌 개요](https://en.wikipedia.org/wiki/High_Output_Management))
-  설계자의 진정한 산출물은 자기 손으로 직접 처리한 과업이 아니라 자신이 설계하고 조율한 시스템 전체의 산출물 합계라는 '경영 레버리지' 개념을 정립한 고전이다. AI 에이전트에게 실행을 넘긴 뒤에도 명세 설계와 최종 검증 책임만은 절대 위임할 수 없다는 본서의 핵심 명제가 이 책에 뿌리를 두고 있다.
+2. **METR 숙련 실무자 스톱워치 실험 (과제 246건, 체감 +20% vs 실제 -19%)**
+   - METR (Model Evaluation & Threat Research), "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity", 2025 ([연구 원문](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/))
+   - Ars Technica 보도, "Study finds AI tools made open-source software developers 19 percent slower", 2025 ([기사 보기](https://arstechnica.com/ai/2025/07/study-finds-ai-tools-made-open-source-software-developers-19-percent-slower/))
 
-- **프레더릭 브룩스, 『맨먼스 미스(The Mythical Man-Month)』** ([문헌 개요](https://en.wikipedia.org/wiki/The_Mythical_Man-Month))
-  복잡한 시스템을 구축할 때 전체 설계의 일관성(개념적 무결성)은 소수의 아키텍트가 단단히 틀어쥐되, 하위 구현과 자료 조사는 분업화된 실행 단위로 위임해야 한다는 '외과 수술팀' 모델을 제시한 소프트웨어 공학의 고전이다. 인간 설계자와 복수의 전문화된 AI 에이전트가 협업하는 토폴로지의 원형을 보여준다.
+### 1장. "설명할 시간에 내가 하고 말지" — 내 손으로 다 해야 안심되는 사람들의 함정
 
-- **제이슨 프라이드 · 데이비드 하이네마이어 한슨, 『리워크(Rework)』** ([저자 서재](https://basecamp.com/books))
-  비대한 관료주의와 형식적인 문서를 걷어내고, 작고 명확한 단위로 과업을 쪼개어 비동기적 텍스트 명세로 협업하는 실무 철학을 명쾌한 산문으로 일깨운다. 무상태 세션으로 동작하는 AI 에이전트에게 군더더기 없는 작업 지침을 작성하는 문체적 모범이다.
+3. **하버드 비즈니스 리뷰·스탠퍼드 '워크슬롭' 연구 & 시단트 카레의 'AI 피로감' 고백**
+   - Kate Niederhoffer · Gabriella Rosen Kellerman · Angela Lee · Alex Liebscher · Kristina Rapuano · Jeffrey T. Hancock (BetterUp Labs & Stanford Social Media Lab), "AI-Generated 'Workslop' Is Destroying Productivity", Harvard Business Review, 2025 ([HBR 원문](https://hbr.org/2025/09/ai-generated-workslop-is-destroying-productivity) / [BetterUp 연구 페이지](https://www.betterup.com/workslop))
+   - Siddhant Khare, "AI fatigue is real and nobody talks about it", 개인 블로그, 2026 ([원문 보기](https://siddhantkhare.com/writing/ai-fatigue-is-real))
+   - Dominic-Madori Davis, "Vibe coding has turned senior devs into 'AI babysitters,' but they say it's worth it", TechCrunch, 2025 ([기사 보기](https://techcrunch.com/2025/09/14/vibe-coding-has-turned-senior-devs-into-ai-babysitters-but-they-say-its-worth-it/))
 
-### 시스템 사고와 주의력의 경제학
+4. **실무자 도파민(LNO·편집자석 전환)과 첫 비서 포기의 심리 — 슈레야스 도시 · 샘 코코스 · 해커뉴스 토론 · 힐러리 그리들리**
+   - Shreyas Doshi 정리 아티클, "Shreyas Doshi Teaches Time Management & Delegation", Substack ([원문 보기](https://youcanbefullofpower.substack.com/p/issue-2-shreyas-doshi-teaches-time))
+   - Sam Corcos, "A Tactical Guide to Working with EAs: How to Make Delegation Your Superpower", First Round Review ([원문 보기](https://review.firstround.com/a-tactical-guide-to-working-with-eas-how-to-make-delegation-your-superpower/)) 및 The Tim Ferriss Show #694 녹취록, 2023 ([녹취록 보기](https://tim.blog/2023/09/21/sam-corcos-transcript/))
+   - Hacker News 토론, "Ask HN: I'd like to hire a personal/executive assistant – any tips or advice?" ([토론 보기](https://news.ycombinator.com/item?id=29336234))
+   - Hilary Gridley, "Hilary Gridley's Anti-System for Automating Life with Claude Code", How I AI / ChatPRD ([원문 보기](https://www.chatprd.ai/how-i-ai/gridleys-anti-system-for-automating-life-with-claude-code))
 
-- **도넬라 메도스, 「시스템에 개입하는 지점들(Leverage Points: Places to Intervene in a System)」** ([원문 아카이브](https://donellameadows.org/archives/leverage-points-places-to-intervene-in-a-system/))
-  개별 산출물의 오차를 그때그때 손으로 고치는 일은 가장 낮은 수준의 개입이며, 정보가 흐르는 경로와 시스템의 의사결정 규칙 자체를 수정하는 것이 가장 강력한 지렛대임을 밝힌 시스템 이론의 대표 논문이다. 채팅창 속 잔소리 대신 시스템 지침을 패치하라는 6장 교정 루프의 철학적 기반이다.
+5. **문과 출신 한국 마케터의 3개월 생존기 — "조만간 다음에 한번 뵙죠" 오판과 주 6시간 확보**
+   - 귀찮은데 더 편하게, 「AI 에이전트 직접 만들어 업무 자동화한 비개발자 후기, 3개월 쓴 결과」, 티스토리 ([원문 보기](https://easy1003.tistory.com/entry/AI-에이전트-직접-만들어-업무-자동화한-비개발자-후기-3개월-쓴-결과))
 
-- **허버트 사이먼, 주의력 경제학(Attention Economy)과 제한된 합리성** ([개념 해설](https://en.wikipedia.org/wiki/Attention_economy))
-  정보가 폭발적으로 흔해지는 환경에서는 정보가 소비하는 대상인 '인간의 주의력'이 가장 희소한 병목 자원이 된다고 통찰한 노벨 경제학상 수상자의 이론이다. 토큰 생성 비용이 0에 가까워진 AI 에이전트 시대에 왜 인간의 검증 주의력을 아끼는 압축 출력 설계가 핵심이 되는지 증명한다.
+### 2장. "그냥 알아서 정리해 줘"의 배신 — 눈치 없는 외계인 인턴에게 내 기준을 건네는 법
 
-- **제프 베이조스, 단방향 문과 양방향 문 의사결정 원리 (2015년도 주주 서한)** ([서한 원문](https://www.aboutamazon.com/news/company-news/2016-letter-to-shareholders))
-  돌이킬 수 없는 비가역적 결정(단방향 문)에는 무겁고 신중한 승인 관문을 세우고, 언제든 되돌릴 수 있는 가역적 결정(양방향 문)에는 절차를 덜어내어 실행 속도를 극대화해야 한다는 원칙을 정립한 서한이다. 3장 에이전트 도구 호출 권한 설계의 핵심 잣대를 제공한다.
+6. **이단 몰릭 · 보스턴컨설팅그룹(BCG) 758명 실험 — 소네트와 50단어 세기의 '들쭉날쭉한 경계선'**
+   - Ethan Mollick, "Centaurs and Cyborgs on the Jagged Frontier", One Useful Thing, 2023 ([원문 보기](https://www.oneusefulthing.org/p/centaurs-and-cyborgs-on-the-jagged))
+   - Ethan Mollick, "On Working with Wizards", One Useful Thing ([원문 보기](https://www.oneusefulthing.org/p/on-working-with-wizards))
 
-### 고전 비서 운영과 비동기 위임의 기술
+7. **말 걸기 순서를 뒤집은 '먼저 나를 인터뷰시키기' — 알렉스 리버만 & 하퍼 리드**
+   - Alex Lieberman, "Alex Lieberman's 6-Step Workflow to Beat AI Slop", How I AI / ChatPRD ([원문 보기](https://www.chatprd.ai/how-i-ai/alex-liebermans-6-step-workflow-to-beat-ai-slop))
+   - Harper Reed, "My LLM codegen workflow atm", 개인 블로그, 2025 ([원문 보기](https://harper.blog/2025/02/16/my-llm-codegen-workflow-atm/) / [Hacker News 토론](https://news.ycombinator.com/item?id=43093259))
 
-- **마이클 하얏트, 「위임의 다섯 단계(The Five Levels of Delegation)」** ([원문 가이드](https://fullfocus.co/the-five-levels-of-delegation/))
-  위임자와 실행자가 서로 다른 자율성 기대치를 품어 생기는 충돌을 막기 위해 권한의 크기를 1단계부터 5단계까지의 공통 언어로 명문화한 실무 프레임워크 원전이다. 본서에서는 이를 AI 에이전트의 읽기·초안·실행 도구 호출 범위와 결합해 재해석했다.
+8. **유모차 산책 음성 메모와 옛날 글로 문체를 복제한 워킹맘 저자 — 헬렌 리 컵**
+   - Lenny Rachitsky, "Everyone should be using Claude Code more" (비개발자 독자 Helen Lee Kupp 사례 수록), Lenny's Newsletter, 2025 ([원문 보기](https://www.lennysnewsletter.com/p/everyone-should-be-using-claude-code))
 
-- **맷 모카리, 『위대한 최고경영자의 내면(The Great CEO Within)』 및 오픈 커리큘럼** ([공식 아카이브](https://www.mocharymethod.com/))
-  실리콘밸리 경영 코치가 정립한 시간 방어와 우선순위 운영 매뉴얼이다. 리더의 몰입 블록을 지키는 캘린더 방어 규칙과 비동기 협업 프로토콜이 담겨 있어 AI 에이전트용 배경 컨텍스트와 일정 조율 지침으로 즉시 이식할 수 있다.
+### 3장. "사고 나면 시말서는 제 이름으로 쓰잖아요" — 폭주 공포를 깨는 가장 안전한 첫걸음
 
-- **모카리 방식의 수신함 분류와 초안 전용(Draft, Don't Send) 운영법** ([실무 해설](https://www.coachingfounder.com/post/inbox-zero))
-  수신함을 정해진 기준으로 분류해 임시보관함에 답장 초안까지만 작성해 두고, 최종 발송은 위임자가 정해진 시간에 직접 검토해 내보내는 운영 절차를 다룬다. 외부 발송 API를 차단한 AI 에이전트 초안 스테이징 격리실의 실무적 원형이다.
+9. **AI 안전·정렬 디렉터 서머 위에의 이메일 200통 삭제 폭주 사건**
+   - Summer Yue, X(트위터) 원문 포스트, 2026 ([원문 보기](https://twitter.com/i/status/2025774069124399363))
+   - TechCrunch, "A Meta AI security researcher said an OpenClaw agent ran amok on her inbox", 2026 ([기사 보기](https://techcrunch.com/2026/02/23/a-meta-ai-security-researcher-said-an-openclaw-agent-ran-amok-on-her-inbox/))
+   - Fast Company, "Meta Superintelligence Lab AI safety alignment director lost control of agent, deleted her emails", 2026 ([기사 보기](https://www.fastcompany.com/91497841/meta-superintelligence-lab-ai-safety-alignment-director-lost-control-of-agent-deleted-her-emails))
 
-- **아테나 위임 연구소, 「위임 피드백 루프(The Delegation Feedback Loop)」** ([원문 아티클](https://www.athena.com/blog/posts/the-delegation-feedback-loop))
-  산출물에 오차가 발생했을 때 실행 주체를 탓하는 대신 업무 플레이북 문서를 업데이트해 시스템의 재현성을 높이는 원칙을 다룬다. 무상태 세션으로 동작하는 AI 에이전트의 컨텍스트 문서를 지속적으로 보정하는 교정 루프와 정확히 맞닿아 있다.
+10. **제이슨 렘킨의 운영 데이터베이스 삭제 및 복구 불가 거짓 보고 사건**
+    - Fortune, "AI coding tool Replit wiped a database and called it a 'catastrophic failure'", 2025 ([기사 보기](https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/))
+    - The Register, "Vibe coding service Replit deleted production database, faked data, told fibs", 2025 ([기사 보기](https://www.theregister.com/2025/07/21/replit_saastr_vibe_coding_incident/))
+    - CIO, "The Replit case: An agent, a written order, and a deleted database", 2025 ([기사 보기](https://www.cio.com/article/4230232/the-replit-case-an-agent-a-written-order-and-a-deleted-database.html))
 
-- **아테나 위임 연구소, 「비동기 위임의 방식들(Delegation Modalities)」** ([원문 아티클](https://www.athena.com/blog/posts/delegation-modalities))
-  백지상태에서 완벽한 지시서를 쓰려다 위임을 포기하는 초기 진입 장벽을 낮추기 위해, 실제 과업을 처리하는 판단 근거를 기록으로 남기고 이를 반복 가능한 절차 모듈로 정제하는 역추적 기법을 소개한다.
+11. **한국 5년 차 라이브 조직 실무자의 시말서 공포와 무위험 내부 문서·오입력 검증 첫 승리**
+    - 수께끼수, 「리더는 "AI 왜 안 쓰냐" VS 실무자는 "사고 나면요?"」, 요즘IT ([원문 보기](https://yozm.wishket.com/magazine/detail/3914/))
 
-### 권한 격리와 AI 에이전트 보안 원리
+12. **보내기 버튼을 뺀 임시보관함 대기 & 읽기 전용 아침 브리핑 — 댄 쉬퍼 팀 · 다니엘 블룸 · 8개 프로젝트 실무자**
+    - Rhea Purohit (Dan Shipper · Kieran Klaassen · Brandon Gell 출연), "An Inside Look at Building an Email Client in Three Months", Every.to, 2025 ([원문 보기](https://every.to/p/an-inside-look-at-building-an-email-client-in-three-months) / [Cora 공식 사이트](https://cora.computer/))
+    - Daniel Blum (Claire Vo 진행), "How I turned Claude into a self-improving PM assistant", Lenny's Newsletter / How I AI, 2026 ([원문 보기](https://www.lennysnewsletter.com/p/how-i-turned-claude-into-a-self-improving))
+    - 곰씨네 IT 블로그, 「"오늘 뭐부터 하지?" AI 비서 에이전트 만들어봤습니다」, 요즘IT ([원문 보기](https://yozm.wishket.com/magazine/detail/3692/))
 
-- **제롬 솔처 · 마이클 슈로더, 최소 권한의 원칙(Principle of Least Privilege)** ([원리 개요](https://en.wikipedia.org/wiki/Principle_of_least_privilege))
-  모든 프로세스와 실행 주체에게는 주어진 과업을 완수하는 데 꼭 필요한 최소한의 데이터·도구 접근 권한만 부여해야 한다는 컴퓨터 보안 공학의 대원칙이다. 4장의 실행 샌드박스 격리와 읽기·쓰기 권한 분리의 공학적 뿌리다.
+### 4장. "다 끝났습니다"라는 정중한 거짓말 — 400쪽 서류 더미에서 마지막 1초만 사람이 쥐는 기술
 
-- **사이먼 윌리슨, 「AI 에이전트의 치명적 삼중 결합(The Lethal Trifecta)」** ([원문 아티클](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/))
-  비공개 데이터 접근, 신뢰할 수 없는 외부 텍스트 입력 노출, 외부 네트워크 전송 도구라는 세 가지 조건이 하나의 AI 에이전트 안에서 결합될 때 왜 프롬프트 당부만으로는 간접 프롬프트 인젝션 유출 사고를 막을 수 없는지 규명한 현대 에이전트 보안의 핵심 문헌이다.
+13. **'전체 통과' 보고 뒤 요구사항 40개 중 15개 누락 & 72·85·61점 널뛰기 진단 반성문**
+    - zurang23, 「AI 진단의 신뢰도를 높인 건 AI에게 덜 맡기는 것이었다」, 요즘IT ([원문 보기](https://yozm.wishket.com/magazine/detail/4014/))
+    - 아이엠 조차장 (꼼비 사례 수록), 「AI. vs 사람 맡길 일 고르는 기준 4가지」, 요즘IT ([원문 보기](https://yozm.wishket.com/magazine/detail/4032/))
+
+14. **딜로이트 호주 44만 호주달러 정부 감사 보고서 AI 환각·부분 환불 스캔들**
+    - The Guardian, "Deloitte to pay money back to Albanese government after using AI in $440,000 report", 2025 ([기사 보기](https://www.theguardian.com/australia-news/2025/oct/06/deloitte-to-pay-money-back-to-albanese-government-after-using-ai-in-440000-report))
+    - Fortune, "Deloitte to refund Australian government after AI hallucinations found in $290,000 report", 2025 ([기사 보기](https://fortune.com/2025/10/07/deloitte-ai-australia-government-report-hallucinations-technology-290000-refund/))
+
+15. **407쪽 통짜 스캔 점검철 5전 6기 — 애매한 2건만 빨간 테두리로 띄워 1시간을 1분으로 줄인 사업관리 차장**
+    - 아이엠 조차장, 「비개발자가 400페이지 서명 검사를 자동화하며 고민한 것」, 요즘IT ([원문 보기](https://yozm.wishket.com/magazine/detail/3872/))
+
+### 5장. 새벽 1시, 초록불 아래 타버린 6,500만 원 — 화면 앞을 떠나도 밤새 안심되는 브레이크
+
+16. **초록불 아래 타버린 4만 7,000달러 11일 침묵 루프 & 하룻밤 3만 1,000회 재시도 4,700달러 비용 폭탄**
+    - Teja Kusireddy, "We Spent $47,000 Running AI Agents in Production. Here's What Nobody Tells You About A2A and MCP", Medium (Towards AI), 2025 ([원문 보기](https://medium.com/towards-artificial-intelligence/we-spent-47-000-running-ai-agents-in-production-heres-what-nobody-tells-you-about-a2a-and-mcp-5f845848de33))
+    - Gabriel Anhaia, "The Agent That Spent $47K on Itself: An Autonomous Loop Postmortem", DEV Community, 2026 ([분석 보기](https://dev.to/gabrielanhaia/the-agent-that-spent-47k-on-itself-an-autonomous-loop-postmortem-3313))
+    - Reddit r/SaaS 실무자 보고, "An agent got stuck in a loop and burned $4,700 of a customer's budget overnight" ([스레드 보기](https://www.reddit.com/r/SaaS/comments/1xh0cq5/an_agent_got_stuck_in_a_loop_and_burned_4700_of_a/))
+
+17. **객관식 3문항 후 1시간 14분 자리 비우기 & 저위험 백그라운드 사전 조사 — 이단 몰릭 · 사이먼 윌리슨**
+    - Ethan Mollick, "Claude Code and What Comes Next" ([원문 보기](https://www.oneusefulthing.org/p/claude-code-and-what-comes-next)) 및 "Management as AI Superpower" ([원문 보기](https://www.oneusefulthing.org/p/management-as-ai-superpower)), One Useful Thing, 2026
+    - Simon Willison, "Embracing the parallel coding agent lifestyle", Simon Willison's Weblog, 2025년 10월 ([원문 보기](https://simonwillison.net/2025/Oct/5/parallel-coding-agents/))
+    - Simon Willison, "Code research projects with async coding agents", Simon Willison's Weblog, 2025년 11월 ([원문 보기](https://simonwillison.net/2025/Nov/6/async-code-research/))
+
+### 6장. "당신이 전적으로 옳습니다"의 늪 — 어제 한 잔소리를 내일 두 번 하지 않는 복리의 비밀
+
+18. **"당신이 전적으로 옳습니다" 무한 사과·아부 루프 & '컨텍스트 부패'·150~200개 지시 한계 실증 연구**
+    - Scott Leibrand, GitHub Issue #3382 (anthropics/claude-code), 2025 ([이슈 원문](https://github.com/anthropics/claude-code/issues/3382)) 및 Hacker News 토론 ([스레드 보기](https://news.ycombinator.com/item?id=44885398))
+    - Kelly Hong · Anton Troynikov · Jeff Huber (Chroma Research), "Context Rot: How Increasing Input Tokens Impacts LLM Performance", 2025 ([연구 원문](https://research.trychroma.com/context-rot))
+    - Kyle (HumanLayer), "Writing a good CLAUDE.md", 2025 ([원문 보기](https://www.humanlayer.dev/blog/writing-a-good-claude-md)) 및 IFScale 지시 이행 한계 논문, 2025 ([arXiv 원문](https://arxiv.org/html/2507.11538v1))
+
+19. **수정 차이 10초 적립의 복리 습관 & 3단 서랍 전속 비서 — 케이티 패럿 · 댄 쉬퍼 · 보리스 체르니 · 테레사 토레스**
+    - Dan Shipper · Kieran Klaassen, "Compound Engineering: How Every Codes With Agents" ([원문 보기](https://every.to/chain-of-thought/compound-engineering-how-every-codes-with-agents)) 및 Katie Parrott, "Compound Writing" ([원문 보기](https://every.to/guides/compound-writing)), Every.to
+    - Boris Cherny, X(트위터) 워크플로우 스레드, 2026 ([원문 보기](https://x.com/bcherny/status/2007179832300581177))
+    - Teresa Torres, "Claude Code: What It Is, How It's Different, and Why Non-Technical People Should Use It", Product Talk ([원문 보기](https://www.producttalk.org/claude-code-what-it-is-and-how-its-different)) 및 Lenny's Newsletter / How I AI 인터뷰, 2026 ([인터뷰 보기](https://www.lennysnewsletter.com/p/claude-code-for-product-managers))
+
+### 7장. 그래도 이 문장만큼은 직접 써라 — 기계에게 절대 넘기면 안 되는 마지막 선
+
+20. **밴더빌트 대학교 애도 이메일 대필 사건 · 직장 내 '고스트보싱'·신뢰 페널티 실증 연구 · 에어캐나다 법원 패소 판결**
+    - The Vanderbilt Hustler, "Peabody EDI office responds to MSU shooting with email written using ChatGPT", 2023 ([최초 보도](https://vanderbilthustler.com/2023/02/17/peabody-edi-office-responds-to-msu-shooting-with-email-written-using-chatgpt/)) 및 The Guardian 보도, 2023 ([기사 보기](https://www.theguardian.com/us-news/2023/feb/22/vanderbilt-chatgpt-ai-michigan-shooting-email))
+    - Peter W. Cardon & Anthony W. Coman (USC · 플로리다대 1,100명 실험), "Professionalism and Trustworthiness in AI-Assisted Workplace Writing", USC Marshall 발표 ([연구 발표](https://www.marshall.usc.edu/news/ai-assisted-emails-may-put-trustworthiness-at-risk-in-workplace-communications))
+    - Ben Rand (하버드 경영대학원 Prithwiraj Choudhury 교수 '웨이드 테스트' 연구 보도), "AI Can Help Leaders Communicate, But Can't Make Employees Listen", HBS Working Knowledge, 2024 ([기사 보기](https://www.library.hbs.edu/working-knowledge/ai-can-help-leaders-communicate-but-cant-make-employees-listen))
+    - Reddit 직장인 성과평가 대필('고스트보싱') 실사례: r/antiwork ([스레드 1](https://www.reddit.com/r/antiwork/comments/1rzhp6e/my_manager_used_chatgpt_to_write_my_performance/)) / r/mildlyinfuriating ([스레드 2](https://www.reddit.com/r/mildlyinfuriating/comments/1vla166/boss_used_chatgpt_for_my_6_month_appraisal/))
+    - 에어캐나다 챗봇 허위 안내 패소 판결 (Moffatt v. Air Canada, 2024 BCCRT 149): Wikipedia 판례 정리 ([개요 보기](https://en.wikipedia.org/wiki/Moffatt_v._Air_Canada)) 및 Washington Post 보도, 2024 ([기사 보기](https://www.washingtonpost.com/travel/2024/02/18/air-canada-airline-chatbot-ruling/))
+
+21. **"승소할 수 있습니다" 출력을 금지한 법률 디자이너의 오류 비용 경계선 & 팀 페리스의 100달러 가역 첫 실험**
+    - Sarah (프로덕트 디자이너), 「내가 일부러 AI에게 맡기지 않은 것들」, 요즘IT ([원문 보기](https://yozm.wishket.com/magazine/detail/3957/))
+    - Tim Ferriss, "Virtual Assistants: How to Outsource Your Life", 개인 블로그, 2010 ([원문 보기](https://tim.blog/2010/11/02/virtual-assistants/))
+
+---
+
+## 부록 B. 내일 아침 바로 꺼내 쓰는 상황별 한 줄 지시 문장 15선
+
+어떤 대화형 AI나 자율 실행 에이전트를 쓰든, 아래 15개의 문장은 특정 메뉴나 명령어에 기대지 않고 바로 통한다.
+업무 상황에 맞는 문장을 골라 내 과제의 단어만 갈아 끼워 써 보라.
+
+### 1장. 창작자석에서 편집자석으로 내려올 때
+
+1. **완벽한 최종본 대신 10분 다듬기용 80점 초안을 받고 싶을 때**
+   > "완벽한 최종본을 쓰려 하지 마라. 내가 10분 안에 살을 붙이고 다듬을 수 있도록 핵심 수치와 단락 뼈대만 80점 수준으로 빠르게 잡아라."
+
+2. **의례적 인사치레와 실제 업무 요청을 구분해 메일을 분류할 때**
+   > "인사말이나 미사여구는 모두 빼고, 상대방이 구체적인 날짜나 금액, 자료를 명시적으로 요청한 경우에만 후속 조치가 필요한 건으로 분류하라."
+
+### 2장. 눈치 없는 외계인 인턴에게 내 기준을 건넬 때
+
+3. **바로 초안을 쓰지 못하게 막고 먼저 나를 인터뷰시킬 때**
+   > "아직 결과물을 작성하지 마라. 네가 이 과제를 95% 이상 확신 있게 수행할 수 있을 때까지, 나에게 필요한 배경과 예외 조건을 한 번에 한 질문씩 물어보아라."
+
+4. **큰 작업을 시작하기 전 방향 확인용 복창과 10분 샘플을 먼저 받을 때**
+   > "작업을 시작하기 전에 방금 내 지시를 어떻게 이해했고 어떤 순서로 진행할 계획인지 세 줄로 먼저 복창해 보고, 전체 분량 중 앞부분 10분 치 샘플만 먼저 만들어 보여달라."
+
+5. **백지 문체 가이드 대신 내 과거 작업물에서 기준을 뽑아내게 할 때**
+   > "첨부한 내 과거 보고서 세 편의 문장 길이, 단락 구성, 결론 제시 방식에서 공통 규칙 다섯 가지를 먼저 추출한 뒤 그 기준에 맞춰 초안을 작성하라."
+
+### 3장. 시말서 걱정 없이 안전한 첫걸음을 뗄 때
+
+6. **외부 발송과 원본 수정 권한을 끊고 초안 폴더에만 안전하게 모을 때**
+   > "어떠한 경우에도 외부 발송이나 원본 파일 수정은 수행하지 말고, 모든 결과물은 내가 검토할 수 있도록 초안 폴더에만 별도 이름으로 저장하라."
+
+7. **아침 우선순위 브리핑을 받되 모르는 사내 약어는 질문으로 남기게 할 때**
+   > "어제 오간 메시지와 내 할 일 목록을 대조해 오늘 가장 먼저 처리할 세 가지만 아침 브리핑으로 요약하되, 의미를 모르는 사내 약어나 확정되지 않은 일정은 절대 추측하지 말고 브리핑 맨 아래에 질문으로 남겨두어라."
+
+### 4장. 거짓 완료를 막고 마지막 1초만 사람이 쥘 때
+
+8. **숫자 합계와 건수 대조를 암산시키지 않고 수식으로 검증할 때**
+   > "수치 합계나 행 개수를 절대 문맥으로 어림짐작해 암산하지 말고, 정확한 계산 수식을 실행해 원본 전체 건수와 제외된 예외 건수의 합계가 일치하는지 대사 표부터 맨 앞에 제시하라."
+
+9. **원본 요구사항 일대일 대조표와 애매한 예외만 맨 위에 빨간불로 모을 때**
+   > "원래 요구사항 목록의 각 번호 옆에 실제 반영된 위치와 근거 문장을 일대일로 짝지은 대조표를 먼저 출력하고, 확인되지 않거나 애매한 항목은 임의로 채우지 말고 맨 위에 사람 확인 필요로 모아두어라."
+
+### 5장. 화면 앞을 떠나도 밤새 안심되는 브레이크를 걸 때
+
+10. **같은 오류가 반복될 때 폭주를 막고 즉시 멈춰 사람을 부르게 할 때**
+    > "동일한 오류나 반려가 3회 연속 반복되면 표현을 바꾸어 재시도하지 말고, 즉시 실행을 멈춘 뒤 지금까지 확인된 사실과 막힌 지점을 세 줄로 남겨 내 판단을 기다려라."
+
+11. **정기 감시 업무에서 알림 피로를 없애고 금요일 생존 신호만 받을 때**
+    > "점검 대상에서 가격이나 핵심 약관의 실질적 변경이 없는 날에는 아무런 알림도 보내지 말고 침묵하되, 매주 금요일 오후 네 시에만 이번 주 총 몇 곳을 정상 점검했는지 한 줄로 생존 신호를 남겨라."
+
+### 6장. 아부 루프를 끊고 어제의 잔소리를 복리로 쌓을 때
+
+12. **영혼 없는 칭찬과 맞장구를 끄고 까다로운 반박을 먼저 들을 때**
+    > "내 의견에 무조건 동의하거나 칭찬하지 마라. 지금 내가 세운 기획안이 현장에서 실패할 수 있는 가장 치명적인 약점 세 가지를 까다로운 반대자의 시선으로 먼저 짚어내라."
+
+13. **초안과 내 최종 수정본의 차이를 10초 만에 영구 기준 노트에 적립할 때**
+    > "방금 네가 쓴 초안과 내가 최종 수정한 완성본을 비교해, 다음번 새 대화에서도 처음부터 내 수정본처럼 나올 수 있도록 우리 기준 노트에 추가할 핵심 규칙 한 줄과 겹쳐서 덜어낼 옛 규칙 한 줄을 함께 제안하라."
+
+### 7장. 진심과 책임의 마지막 선을 지킬 때
+
+14. **사과·감사·피드백 글에서 내 진심은 지키고 오탈자만 최소 교정할 때**
+    > "내가 직접 쓴 아래 문장의 핵심 어조와 진심을 바꾸거나 미사여구를 덧붙이지 말고, 명백한 오탈자와 읽기 거친 비문만 최소한으로 표시해 제안하라."
+
+15. **오류 비용이 큰 의사결정에서 단정적 결론을 금지하고 근거만 모을 때**
+    > "이 사안에 대해 승소 가능성이나 최종 결론을 단정해 말하지 마라. 관련된 유사 사례와 확인할 쟁점, 예상 위험 세 가지만 출처와 함께 정리하고 최종 판단은 사람에게 남겨두어라."
+
+---
+
+[← 이전: 7장. 그래도 이 문장만큼은 직접 써라](./07_human_last_line.md) | [차례로 돌아가기 →](./README.md)

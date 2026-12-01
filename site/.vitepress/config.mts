@@ -13,7 +13,7 @@ export default defineConfig({
   title: 'AI 에이전트 위임 플레이북',
   titleTemplate: ':title — AI 에이전트 위임 플레이북',
   description:
-    '평생 비서를 부려본 적 없는 실무자를 위한 시스템 설계서. 컨텍스트 윈도우 구조화부터 도구 호출 권한 관문, 프롬프트 인젝션 차단, 교정 루프까지 다루는 AI 에이전트 위임 아키텍처 단행본.',
+    '설명할 시간에 내가 하고 말던 습관을 버리고 진짜 내 시간을 되찾는 첫 위임의 기록. 스물한 건의 실제 실패와 돌파 사례로 읽는 디지털 단행본.',
   cleanUrls: true,
   lastUpdated: false,
 
@@ -78,7 +78,7 @@ export default defineConfig({
       : '평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북';
     const pageDesc =
       pageData.frontmatter.description ||
-      '일의 실행은 위임하되, 기준의 설계와 검증의 책임은 절대 위임하지 마라.';
+      '실행의 땀방울은 기계에게 넘기되, 무엇을 왜 할지 정하는 기준과 내 이름을 거는 마지막 확인만큼은 절대 넘기지 마라.';
 
     return [
       ['link', { rel: 'canonical', href: pageUrl }],
@@ -117,7 +117,7 @@ export default defineConfig({
             }
 
             const trimmed = combinedText.trim();
-            if (/일의 실행.*위임하되/.test(trimmed)) {
+            if (/실행의 땀방울.*넘기되|일의 실행.*위임하되/.test(trimmed)) {
               tok.attrJoin('class', 'callout-epigraph');
             } else if (/핵심 요약|이 장의 핵심/.test(trimmed)) {
               tok.attrJoin('class', 'callout-box callout-summary');
@@ -152,14 +152,15 @@ export default defineConfig({
       {
         text: '전체 목차',
         items: [
-          { text: '서문 · 왜 유능한 실무자일수록 실패하는가', link: '/preface' },
-          { text: '1장 · 실행자에서 설계자로', link: '/01_mental_model' },
-          { text: '2장 · 머릿속 일머리의 구조화', link: '/02_context_architecture' },
-          { text: '3장 · 권한의 사다리와 비가역성의 관문', link: '/03_authority_and_gates' },
-          { text: '4장 · 실행 환경의 경계와 위임 토폴로지', link: '/04_isolation_and_topology' },
-          { text: '5장 · 열 가지 AI 에이전트 위임 패턴', link: '/05_ten_delegation_patterns' },
-          { text: '6장 · 프롬프트 잔소리 대신 시스템을 고쳐라', link: '/06_calibration_loop' },
-          { text: '부록 · AI 에이전트 위임 핵심 개념 사전 & 사상적 원류', link: '/appendix_references' },
+          { text: '서문 · 왜 일 잘하던 사람일수록 더 지치는가', link: '/preface' },
+          { text: '1장 · "설명할 시간에 내가 하고 말지"', link: '/01_do_it_myself_trap' },
+          { text: '2장 · "그냥 알아서 정리해 줘"의 배신', link: '/02_alien_intern_briefing' },
+          { text: '3장 · "사고 나면 시말서는 제 이름으로 쓰잖아요"', link: '/03_safe_first_step' },
+          { text: '4장 · "다 끝났습니다"라는 정중한 거짓말', link: '/04_last_one_second_check' },
+          { text: '5장 · 새벽 1시, 초록불 아래 타버린 6,500만 원', link: '/05_overnight_brakes' },
+          { text: '6장 · "당신이 전적으로 옳습니다"의 늪', link: '/06_compounding_notes' },
+          { text: '7장 · 그래도 이 문장만큼은 직접 써라', link: '/07_human_last_line' },
+          { text: '부록 · 실제 사례 출처 노트 & 한 줄 지시 문장 15선', link: '/appendix_references' },
         ],
       },
       { text: '전 권 통독', link: '/full_book' },
@@ -170,29 +171,30 @@ export default defineConfig({
         text: '시작하기',
         items: [
           { text: '표지 (Book Cover)', link: '/' },
-          { text: '서문. 왜 유능한 실무자일수록 실패하는가', link: '/preface' },
+          { text: '서문. 왜 일 잘하던 사람일수록 더 지치는가', link: '/preface' },
         ],
       },
       {
-        text: '제1부 · 컨텍스트와 권한 아키텍처',
+        text: '제1부 · 손을 떼고 안전하게 첫발 떼기',
         items: [
-          { text: '1장. 실행자에서 설계자로', link: '/01_mental_model' },
-          { text: '2장. 머릿속 일머리의 구조화', link: '/02_context_architecture' },
-          { text: '3장. 권한의 사다리와 비가역성의 관문', link: '/03_authority_and_gates' },
+          { text: '1장. "설명할 시간에 내가 하고 말지"', link: '/01_do_it_myself_trap' },
+          { text: '2장. "그냥 알아서 정리해 줘"의 배신', link: '/02_alien_intern_briefing' },
+          { text: '3장. "사고 나면 시말서는 제 이름으로 쓰잖아요"', link: '/03_safe_first_step' },
         ],
       },
       {
-        text: '제2부 · 실행 경계와 교정 아키텍처',
+        text: '제2부 · 확인하고 자리 비우고 복리로 쌓기',
         items: [
-          { text: '4장. 실행 환경의 경계와 위임 토폴로지', link: '/04_isolation_and_topology' },
-          { text: '5장. 열 가지 AI 에이전트 위임 패턴', link: '/05_ten_delegation_patterns' },
-          { text: '6장. 프롬프트 잔소리 대신 시스템을 고쳐라', link: '/06_calibration_loop' },
+          { text: '4장. "다 끝났습니다"라는 정중한 거짓말', link: '/04_last_one_second_check' },
+          { text: '5장. 새벽 1시, 초록불 아래 타버린 6,500만 원', link: '/05_overnight_brakes' },
+          { text: '6장. "당신이 전적으로 옳습니다"의 늪', link: '/06_compounding_notes' },
+          { text: '7장. 그래도 이 문장만큼은 직접 써라', link: '/07_human_last_line' },
         ],
       },
       {
         text: '부록 및 합본',
         items: [
-          { text: '부록. AI 에이전트 위임 핵심 개념 사전 & 사상적 원류', link: '/appendix_references' },
+          { text: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 15선', link: '/appendix_references' },
           { text: '전 권 통독 합본', link: '/full_book' },
         ],
       },

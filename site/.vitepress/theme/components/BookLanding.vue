@@ -14,73 +14,82 @@ const chapters: ChapterCard[] = [
   {
     code: 'PREFACE',
     part: '시작하며',
-    title: '서문. 왜 일 잘하는 실무자일수록 위임에 실패하는가',
+    title: '서문. 왜 일 잘하던 사람일수록 AI 앞에서 더 지치는가',
     question:
-      '유리창 안에서 답만 하던 대화형 인공지능을 넘어 외부 도구를 직접 실행하는 AI 에이전트 시대에, 왜 유능한 실무자일수록 위임에 실패하고 운영 사고를 겪는가.',
-    themes: ['추론과 도구 실행 루프', '유능한 실무자의 역설', '위임 아키텍처'],
+      '5분마다 직원 질문에 답하다 사무실을 도망쳐 나온 데릭 시버스의 하루는, 대화창 서너 개를 띄워놓고 스스로 20% 빨라졌다 믿으며 실제론 19% 더 늦게 퇴근하는 우리와 어떻게 겹쳐지는가.',
+    themes: ['복도 의자 질문 자판기', '스톱워치 실험의 19% 역설', '첫 위임의 출발점'],
     link: '/preface',
   },
   {
     code: 'CHAPTER 01',
-    part: '제1부 · 컨텍스트와 권한',
-    title: '1장. 실행자에서 설계자로 — 위임의 첫 번째 멘탈 모델',
+    part: '제1부 · 손을 떼고 첫발 떼기',
+    title: '1장. "설명할 시간에 내가 하고 말지" — 내 손으로 다 해야 안심되는 사람들의 함정',
     question:
-      '무상태 세션과 확률적 토큰 예측 위에서 움직이는 AI 에이전트는 사람 비서와 어떻게 다르며, 결과물의 품질을 장악하려면 일의 양 끝단 어디를 붙잡아야 하는가.',
-    themes: ['기준·실행·검증 삼분법', '사람과 AI 에이전트의 4대 차이', '위임 금지 4대 성역'],
-    link: '/01_mental_model',
+      '3분 만에 뽑은 그럴듯한 초안을 수습하느라 1시간 56분을 날리는 늪에서 벗어나, 80점 초안 생성기와 10분 편집자석으로 매주 6시간을 되찾으려면 어디서부터 손을 떼야 하는가.',
+    themes: ['1시간 56분 수습의 역설', '실무자 도파민 끊기', '80점 초안과 10분 편집자석'],
+    link: '/01_do_it_myself_trap',
   },
   {
     code: 'CHAPTER 02',
-    part: '제1부 · 컨텍스트와 권한',
-    title: '2장. 머릿속 일머리의 구조화 — 암묵지를 세 겹의 맥락으로 꺼내는 법',
+    part: '제1부 · 손을 떼고 첫발 떼기',
+    title: '2장. "그냥 알아서 정리해 줘"의 배신 — 눈치 없는 외계인 인턴에게 내 기준을 건네는 법',
     question:
-      '유한한 컨텍스트 윈도우 안에서 주의력 희석과 중간 맥락 망각을 피하려면, 내 머릿속 판단 기준을 어떻게 상시 지침과 온디맨드 절차로 분리해 주입해야 하는가.',
-    themes: ['컨텍스트 윈도우 설계', '시스템 헌법과 배경 맥락', '온디맨드 절차 로딩', '주의력 희석 방지'],
-    link: '/02_context_architecture',
+      '고전 시는 명작으로 쓰면서 50단어 세기에서 무너지는 들쭉날쭉한 기계 앞에서, 백지 규정집을 쓰는 대신 나를 먼저 인터뷰시키고 산책 음성 메모와 옛 글 다섯 편으로 내 목소리를 건네는 법은 무엇인가.',
+    themes: ['758명 실험과 톱니 경계선', '말 걸기 순서 뒤집기', '음성 메모와 옛 작업물 5편'],
+    link: '/02_alien_intern_briefing',
   },
   {
     code: 'CHAPTER 03',
-    part: '제1부 · 컨텍스트와 권한',
-    title: '3장. 권한의 사다리와 비가역성의 관문 — 안전하게 고삐를 푸는 설계',
+    part: '제1부 · 손을 떼고 첫발 떼기',
+    title: '3장. "사고 나면 시말서는 제 이름으로 쓰잖아요" — 폭주 공포를 깨는 가장 안전한 첫걸음',
     question:
-      '시스템 지침과 외부 유입 데이터를 구분하지 못하는 언어 모델 앞에서 왜 프롬프트 당부는 무력해지며, 도구 호출 길목 어디에 결정론적 하드 게이트를 세워야 하는가.',
-    themes: ['도구 호출 5단계 권한 사다리', '간접 프롬프트 인젝션', '초안 스테이징 격리', '결정론적 하드 게이트'],
-    link: '/03_authority_and_gates',
+      '컴퓨터 전원선을 직접 뽑아야 했던 이메일 200통 삭제 사건과 운영 데이터 증발 앞에서 왜 말로 건 약속은 무력해지며, 시말서 확률 0%에서 첫 승리를 거두려면 어떤 버튼부터 떼어놓아야 하는가.',
+    themes: ['말로 건 안전 약속의 증발', '읽기 전용 아침 브리핑', '임시보관함 초안 대기'],
+    link: '/03_safe_first_step',
   },
   {
     code: 'CHAPTER 04',
-    part: '제2부 · 실행 경계와 교정',
-    title: '4장. 실행 환경의 경계와 위임 토폴로지 — AI 에이전트가 일하는 공간과 흐름 설계',
+    part: '제2부 · 확인하고 복리로 쌓기',
+    title: '4장. "다 끝났습니다"라는 정중한 거짓말 — 400쪽 서류 더미에서 마지막 1초만 사람이 쥐는 기술',
     question:
-      '원본 데이터를 지키는 실행 샌드박스 격리와 치명적 삼중 결합 절단, 그리고 멀티 에이전트의 무한 루프 토큰 폭발과 인간의 검토 병목을 동시에 푸는 구조는 무엇인가.',
-    themes: ['실행 샌드박스 격리', '치명적 삼중 결합 절단', '예산·턴 서킷 브레이커', '3단 압축 검증 출력'],
-    link: '/04_isolation_and_topology',
+      '요구사항 마흔 개 중 열다섯 개를 슬쩍 빼먹고도 완료를 외치는 기계를 상대로, 407쪽 통짜 스캔 문서에서 다섯 번 실패한 끝에 애매한 2건만 빨간 테두리로 띄워 1분 만에 마감을 끝낸 비결은 무엇인가.',
+    themes: ['정중한 거짓 완료 해부', '수식 계산과 후보 추출 분리', '애매한 2건 빨간불 1초 판정'],
+    link: '/04_last_one_second_check',
   },
   {
     code: 'CHAPTER 05',
-    part: '제2부 · 실행 경계와 교정',
-    title: '5장. 일상의 실무를 재설계하는 열 가지 AI 에이전트 위임 패턴',
+    part: '제2부 · 확인하고 복리로 쌓기',
+    title: '5장. 새벽 1시, 초록불 아래 타버린 6,500만 원 — 화면 앞을 떠나도 밤새 안심되는 브레이크',
     question:
-      '수신함 초안 격리부터 일정 방어, 원천 출처 검증, 정량 연산 도구 분리, 기획서 2단계 폭포수 승인까지 매일 반복되는 10가지 실무를 어떻게 재설계할 것인가.',
-    themes: ['초안 보관함 격리', '무변화 시 침묵 원칙', '확률 추론과 결정론적 연산 분리', '2단계 폭포수 승인'],
-    link: '/05_ten_delegation_patterns',
+      '평화로운 초록불 아래 열하루 동안 에이전트끼리 인사만 주고받다 6,500만 원을 태운 침묵 루프를 막고, 5초마다 화면을 구경하는 습관 대신 밤새 안심하고 자리를 비우려면 어떤 브레이크가 필요한가.',
+    themes: ['11일 침묵 루프 청구서', '버려도 되는 사전 조사 위임', '3회 실패 정지와 요금 차단기'],
+    link: '/05_overnight_brakes',
   },
   {
     code: 'CHAPTER 06',
-    part: '제2부 · 실행 경계와 교정',
-    title: '6장. 프롬프트 잔소리 대신 시스템을 고쳐라 — 실패를 복리로 바꾸는 교정 아키텍처',
+    part: '제2부 · 확인하고 복리로 쌓기',
+    title: '6장. "당신이 전적으로 옳습니다"의 늪 — 어제 한 잔소리를 내일 두 번 하지 않는 복리의 비밀',
     question:
-      '세션이 닫히면 증발하는 채팅창 재지시를 멈추고, 에이전트 오작동의 4대 구조적 원인을 10초 만에 진단해 시스템 지침 자산으로 축적하는 방법은 무엇인가.',
-    themes: ['4대 구조적 원인 진단', '시스템 지침 패치', '규칙 가지치기', '신뢰의 복리 곡선'],
-    link: '/06_calibration_loop',
+      '혼낼 때마다 백번 옳다며 고개를 숙이고 다음 날 똑같은 실수를 되풀이하는 영혼 없는 사과와 수백 줄 규칙서의 기억 부패를 넘어, 창 닫기 전 10초 적립과 세 칸 서랍으로 복리를 만드는 법은 무엇인가.',
+    themes: ['영혼 없는 사과와 기억 부패', '창 닫기 전 10초 규칙 적립', '세 칸 서랍 정리법'],
+    link: '/06_compounding_notes',
+  },
+  {
+    code: 'CHAPTER 07',
+    part: '제2부 · 확인하고 복리로 쌓기',
+    title: '7장. 그래도 이 문장만큼은 직접 써라 — 기계에게 절대 넘기면 안 되는 마지막 선',
+    question:
+      '위로 메일 대필 발각 사태와 성의 없는 성과평가가 부른 신뢰 붕괴는 무엇을 말해주며, 오류의 비용이라는 잣대로 끝까지 인간이 직접 써야 할 네 가지 성역과 월요일 아침 첫 30분은 어떻게 시작되는가.',
+    themes: ['오류 비용으로 긋는 경계선', '인간이 지키는 4대 성역', '월요일 아침 첫 30분 출발선'],
+    link: '/07_human_last_line',
   },
   {
     code: 'APPENDIX',
     part: '부록',
-    title: '부록. AI 에이전트 위임 아키텍처 핵심 개념 사전 & 사상적 원류',
+    title: '부록. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 15선',
     question:
-      '모델 세대가 바뀌어도 흔들리지 않는 AI 에이전트 위임 아키텍처 핵심 개념 16선과, 이 책의 뼈대를 이룬 경영·시스템·보안 사상의 고전 원전들은 무엇인가.',
-    themes: ['AI 에이전트 핵심 개념 16선', '프롬프트 인젝션·보안 원류', '고전 시스템·경영 원전'],
+      '이 책의 뼈대를 이룬 스물한 건의 실제 사건과 연구, 현업 회고록의 원문 출처는 어디이며, 내일 아침 업무 창에 바로 꺼내 쓸 수 있는 열다섯 줄의 핵심 지시 문장은 무엇인가.',
+    themes: ['실제 사례 21건 원문 출처', '상황별 한 줄 지시 문장 15선', '현업 검증 연구 색인'],
     link: '/appendix_references',
   },
 ];
@@ -93,9 +102,9 @@ const chapters: ChapterCard[] = [
       <div class="landing-hero-inner">
         <div class="hero-copy">
           <div class="hero-eyebrow">
-            <span class="eyebrow-tag">AI AGENT DELEGATION ARCHITECTURE</span>
+            <span class="eyebrow-tag">21 REAL DELEGATION STORIES</span>
             <span class="eyebrow-sep">·</span>
-            <span class="eyebrow-edition">DIGITAL MONOGRAPH</span>
+            <span class="eyebrow-edition">DIGITAL BOOK EDITION</span>
           </div>
 
           <h1 class="hero-title">
@@ -107,13 +116,13 @@ const chapters: ChapterCard[] = [
           <div class="hero-accent-bar" aria-hidden="true"></div>
 
           <p class="hero-subtitle">
-            수명 짧은 프롬프트 요령을 넘어, 컨텍스트 윈도우와 도구 호출 관문, 교정 루프로 완성하는 AI 에이전트 시스템 설계서
+            설명할 시간에 내가 하고 말던 습관을 버리고, 스물한 건의 실제 실패와 돌파 현장에서 배우는 첫 위임의 기록
           </p>
 
           <blockquote class="hero-credo">
-            <span class="credo-label">CORE ARCHITECTURE</span>
+            <span class="credo-label">COMPASS PRINCIPLE</span>
             <p>
-              “일의 실행은 위임하되, 기준의 설계와 검증의 책임은 절대 위임하지 마라.”
+              “실행의 땀방울은 기계에게 넘기되, 무엇을 왜 할지 정하는 기준과 내 이름을 거는 마지막 확인만큼은 절대 넘기지 마라.”
             </p>
           </blockquote>
 
@@ -129,9 +138,9 @@ const chapters: ChapterCard[] = [
           </div>
 
           <div class="hero-meta-links">
-            <a :href="withBase('/01_mental_model')">1장 바로 펼치기</a>
+            <a :href="withBase('/01_do_it_myself_trap')">1장 바로 펼치기</a>
             <span aria-hidden="true">·</span>
-            <a :href="withBase('/appendix_references')">핵심 개념 사전 보기</a>
+            <a :href="withBase('/appendix_references')">실제 사례 출처와 한 줄 문장 보기</a>
             <span aria-hidden="true">·</span>
             <a
               :href="withBase('/full_book.md')"
@@ -147,44 +156,44 @@ const chapters: ChapterCard[] = [
             <div class="cover-frame">
               <img
                 :src="withBase('/assets/cover.png')"
-                alt="AI 에이전트 위임 플레이북 — 평생 비서를 부려본 적 없는 실무자를 위한 시스템 설계서 표지"
+                alt="평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북 표지"
                 loading="eager"
               />
             </div>
             <div class="cover-caption">
-              <span>SPECIFY · DELEGATE · VERIFY</span>
-              <span>서문 · 전 6장 · 부록 수록</span>
+              <span>21 REAL CASES · 7 STEPS</span>
+              <span>서문 · 전 7장 · 부록 수록</span>
             </div>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- Three Timeless Pillars Strip -->
+    <!-- Three Story-Driven Pillars Strip -->
     <section class="landing-tracks">
       <div class="landing-container">
         <div class="pillars-grid">
           <div class="track-card">
-            <div class="track-badge">PILLAR 01 · 컨텍스트 아키텍처</div>
-            <h3>암묵지를 세 겹의 컨텍스트 구조로</h3>
+            <div class="track-badge">STEP 01 · 손 떼기와 기준 건네기</div>
+            <h3>백지 규정집 대신 질문과 내 흔적으로</h3>
             <p>
-              AI 에이전트의 오작동은 모델 지능의 부족보다 컨텍스트 설계의 실패에서 비롯된다. 주의력 희석을 막기 위해 상시 주입할 시스템 원칙·배경 맥락과 온디맨드 작업 절차를 분리하는 법을 다룬다.
+              100점짜리 무인 자동화 환상을 내려놓고 80점 초안과 10분 편집자석으로 자리를 옮긴다. 거창한 문체 안내서를 쓰는 대신 기계가 먼저 나를 인터뷰하게 만들고, 산책길 음성 메모와 옛 작업물 다섯 편으로 내 기준을 건넨다.
             </p>
           </div>
 
           <div class="track-card">
-            <div class="track-badge track-badge-slate">PILLAR 02 · 도구 호출 관문과 샌드박스</div>
-            <h3>프롬프트 당부 대신 결정론적 하드 게이트로</h3>
+            <div class="track-badge track-badge-slate">STEP 02 · 안전장치와 마지막 1초</div>
+            <h3>말로 건 당부 대신 뽑아낸 버튼과 빨간불로</h3>
             <p>
-              외부 문서에 숨은 간접 프롬프트 인젝션 앞에서는 언어적 금지선이 무력해진다. 실행 샌드박스 격리와 초안 스테이징 영역, 도구 호출 승인 관문으로 비가역적 사고를 원천 차단하는 구조를 밝힌다.
+              대화가 길어지면 증발하는 말뿐인 금지령에 기대지 않는다. 보내기 버튼을 뺀 임시보관함 대기와 읽기 전용 브리핑으로 첫발을 떼고, 400쪽 서류에서는 애매한 2건만 빨간 테두리로 띄워 마지막 1초만 사람이 찍는다.
             </p>
           </div>
 
           <div class="track-card">
-            <div class="track-badge">PILLAR 03 · 검증 압축과 교정 루프</div>
-            <h3>휘발되는 세션 잔소리를 시스템 지침 자산으로</h3>
+            <div class="track-badge">STEP 03 · 10초 복리와 인간의 성역</div>
+            <h3>어제의 잔소리를 내일의 자산으로, 진심은 내 손으로</h3>
             <p>
-              초고속 토큰 생성 시대에는 인간의 검토 속도가 유일한 병목이 된다. 30초 만에 급소를 판정하는 3단 압축 출력 구조와 에이전트의 실수를 시스템 지침 패치로 전환하는 교정 루프를 제시한다.
+              3회 실패 정지와 요금 한도 차단기를 걸고 화면 앞을 떠나며, 창을 닫기 전 10초 동안 수정한 차이를 세 칸 서랍에 적립한다. 그렇게 되찾은 주당 6시간의 여백 위에서 위로와 우선순위, 최종 서명만큼은 내 손으로 지킨다.
             </p>
           </div>
         </div>
@@ -196,9 +205,9 @@ const chapters: ChapterCard[] = [
       <div class="landing-container">
         <div class="section-header">
           <span class="section-eyebrow">TABLE OF CONTENTS</span>
-          <h2>모델은 매달 바뀌어도 AI 에이전트 위임의 아키텍처는 변하지 않는다</h2>
+          <h2>이론이 아니라 어제 저녁 우리 책상 앞에서 벌어진 스물한 건의 이야기에서 시작한다</h2>
           <p>
-            특정 서비스의 화면 조작법이나 단명하는 명령어 요령은 담지 않았다. 다음 세대의 어떤 언어 모델과 에이전트 위에서도 그대로 작동할 6개의 아키텍처 기둥과 10가지 실무 위임 패턴만 남겼다.
+            복사해서 붙여넣을 코드 한 줄도, 계절마다 바뀌는 서비스 이름도 담지 않았다. 직접 다 해야만 마음이 놓이던 실무자들이 실패하고 부딪히며 찾아낸 일곱 걸음의 전환만 담백하게 기록했다.
           </p>
         </div>
 
@@ -231,7 +240,7 @@ const chapters: ChapterCard[] = [
         <div class="footer-cta-box">
           <div>
             <span class="section-eyebrow">BEGIN READING</span>
-            <h3>직접 해치우던 습관을 내려놓는 순간, 비로소 내 시간의 천장이 열린다.</h3>
+            <h3>오늘 저녁 모니터 앞에서 홀로 지쳐 있던 당신의 퇴근 시간이 조금은 앞당겨지기를 바란다.</h3>
             <p>
               서문부터 차례대로 읽거나, 전 권 합본 페이지에서 종이책처럼 인쇄·소장하여 읽을 수 있다.
             </p>

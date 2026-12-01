@@ -3,7 +3,7 @@
  * scripts/prepare_site.mjs
  *
  * Non-destructive pre-build pipeline for the Delegation Playbook Digital Book.
- * Reads `book/` WITHOUT modifying any source files, and generates the VitePress
+ * Reads `book/` WITHOUT modifying any source files, and generates a fresh VitePress
  * source tree under `site/docs/` (which is gitignored).
  */
 
@@ -34,14 +34,14 @@ const EXPECTED_ASSETS = [
   'ch03_glass_lock.png',
   'ch04_atelier.png',
   'ch05_scenarios_compass.png',
-  'ch06_calibration_ledger.png',
-  'diag01_dumbbell_control.png',
-  'diag02_pace_layers.png',
-  'diag03_authority_ladder_doors.png',
-  'diag04_three_zones_floorplan.png',
-  'diag05_verification_funnel.png',
-  'diag06_ten_patterns_map.png',
-  'diag07_calibration_compass.png',
+  'ch07_human_last_line.png',
+  'diag01_editor_seat.png',
+  'diag02_reverse_interview.png',
+  'diag03_safe_first_step.png',
+  'diag04_red_flag_one_second.png',
+  'diag05_async_brakes.png',
+  'diag06_compounding_drawers.png',
+  'diag07_human_sanctuary.png',
 ];
 
 const CHAPTER_PIPELINE = [
@@ -49,73 +49,82 @@ const CHAPTER_PIPELINE = [
     src: 'README.md',
     dest: 'preface.md',
     route: '/preface',
-    navTitle: '서문. 왜 유능한 실무자일수록 실패하는가',
-    pageTitle: '서문 — 왜 일 잘하는 실무자일수록 위임에 실패하는가',
+    navTitle: '서문. 왜 일 잘하던 사람일수록 AI 앞에서 더 지치는가',
+    pageTitle: '서문 — 왜 일 잘하던 사람일수록 AI 앞에서 더 지치는가',
     description:
-      '대화형 인공지능을 넘어 도구를 호출해 현실을 바꾸는 AI 에이전트 시대, 유능한 실무자의 역설을 넘어 위임 아키텍처를 세우는 법.',
+      '5분마다 질문에 답하다 사무실을 도망쳐 나온 데릭 시버스와 스톱워치 기록에서 19% 더 느려진 숙련 실무자들의 역설을 통해 첫 위임의 출발점을 연다.',
   },
   {
-    src: '01_mental_model.md',
-    dest: '01_mental_model.md',
-    route: '/01_mental_model',
-    navTitle: '1장. 실행자에서 설계자로',
-    pageTitle: '1장. 실행자에서 설계자로 — 위임의 첫 번째 멘탈 모델',
+    src: '01_do_it_myself_trap.md',
+    dest: '01_do_it_myself_trap.md',
+    route: '/01_do_it_myself_trap',
+    navTitle: '1장. "설명할 시간에 내가 하고 말지"',
+    pageTitle: '1장. "설명할 시간에 내가 하고 말지" — 내 손으로 다 해야 안심되는 사람들의 함정',
     description:
-      '기준·실행·검증의 삼분법, 사람 비서와 AI 에이전트의 4가지 구조적 차이(무상태 세션·확률적 추론·검증 병목·도구 폭주), 그리고 절대 넘기면 안 되는 4대 성역.',
+      '1시간 56분짜리 수습 노동과 실무자 도파민을 끊어내고, 80점 초안 생성기와 10분 편집자석으로 매주 6시간을 되찾은 실제 전환 기록.',
   },
   {
-    src: '02_context_architecture.md',
-    dest: '02_context_architecture.md',
-    route: '/02_context_architecture',
-    navTitle: '2장. 머릿속 일머리의 구조화',
-    pageTitle: '2장. 머릿속 일머리의 구조화 — 암묵지를 세 겹의 맥락으로 꺼내는 법',
+    src: '02_alien_intern_briefing.md',
+    dest: '02_alien_intern_briefing.md',
+    route: '/02_alien_intern_briefing',
+    navTitle: '2장. "그냥 알아서 정리해 줘"의 배신',
+    pageTitle: '2장. "그냥 알아서 정리해 줘"의 배신 — 눈치 없는 외계인 인턴에게 내 기준을 건네는 법',
     description:
-      '컨텍스트 윈도우의 주의력 희석을 막기 위해 암묵지를 시스템 원칙, 배경 컨텍스트, 온디맨드 작업 절차의 3계층으로 분리해 설계하는 원리.',
+      '758명 실험이 드러낸 들쭉날쭉한 능력 경계선 앞에서 백지 규정집 대신 나를 먼저 인터뷰시키고 산책 음성 메모와 옛 글 다섯 편으로 내 기준을 건네는 법.',
   },
   {
-    src: '03_authority_and_gates.md',
-    dest: '03_authority_and_gates.md',
-    route: '/03_authority_and_gates',
-    navTitle: '3장. 권한의 사다리와 비가역성의 관문',
-    pageTitle: '3장. 권한의 사다리와 비가역성의 관문 — 안전하게 고삐를 푸는 설계',
+    src: '03_safe_first_step.md',
+    dest: '03_safe_first_step.md',
+    route: '/03_safe_first_step',
+    navTitle: '3장. "사고 나면 시말서는 제 이름으로 쓰잖아요"',
+    pageTitle: '3장. "사고 나면 시말서는 제 이름으로 쓰잖아요" — 폭주 공포를 깨는 가장 안전한 첫걸음',
     description:
-      '도구 호출 5단계 권한 사다리, 간접 프롬프트 인젝션으로 무력화되는 언어적 당부의 한계, 초안 격리실과 결정론적 하드 게이트 설계.',
+      '이메일 200통 삭제와 운영 데이터 증발 사건을 거울삼아, 읽기 전용 아침 브리핑과 보내기 버튼을 뺀 임시보관함 대기로 시말서 걱정 없이 첫발을 떼는 법.',
   },
   {
-    src: '04_isolation_and_topology.md',
-    dest: '04_isolation_and_topology.md',
-    route: '/04_isolation_and_topology',
-    navTitle: '4장. 실행 환경의 경계와 위임 토폴로지',
-    pageTitle: '4장. 실행 환경의 경계와 위임 토폴로지 — AI 에이전트가 일하는 공간과 흐름 설계',
+    src: '04_last_one_second_check.md',
+    dest: '04_last_one_second_check.md',
+    route: '/04_last_one_second_check',
+    navTitle: '4장. "다 끝났습니다"라는 정중한 거짓말',
+    pageTitle: '4장. "다 끝났습니다"라는 정중한 거짓말 — 400쪽 서류 더미에서 마지막 1초만 사람이 쥐는 기술',
     description:
-      '에이전트 실행 샌드박스 격리, 읽기·초안·실행의 삼중 분리와 치명적 삼중 결합 절단, 멀티 에이전트 토큰 폭주 차단기, 검증 친화적 3단 출력 구조.',
+      '요구사항 열다섯 개를 슬쩍 빼먹는 거짓 완료와 가짜 인용 스캔들을 넘어, 407쪽 문서 중 애매한 2건만 빨간 테두리로 띄워 1분 만에 검수를 끝내는 기술.',
   },
   {
-    src: '05_ten_delegation_patterns.md',
-    dest: '05_ten_delegation_patterns.md',
-    route: '/05_ten_delegation_patterns',
-    navTitle: '5장. 열 가지 AI 에이전트 위임 패턴',
-    pageTitle: '5장. 일상의 실무를 재설계하는 열 가지 AI 에이전트 위임 패턴',
+    src: '05_overnight_brakes.md',
+    dest: '05_overnight_brakes.md',
+    route: '/05_overnight_brakes',
+    navTitle: '5장. 새벽 1시, 초록불 아래 타버린 6,500만 원',
+    pageTitle: '5장. 새벽 1시, 초록불 아래 타버린 6,500만 원 — 화면 앞을 떠나도 밤새 안심되는 브레이크',
     description:
-      '이메일·메신저 초안 격리, 일정 방어, 원천 출처 교차 검증, 무변화 시 침묵 원칙, 확률적 추론과 결정론적 연산의 분리, 2단계 폭포수 승인 등 10가지 실무 패턴.',
+      '열하루 동안 인사만 주고받으며 6,500만 원을 태운 침묵 루프를 해부하고, 3회 실패 정지와 요금 한도 차단기를 걸어둔 채 안심하고 자리를 비우는 법.',
   },
   {
-    src: '06_calibration_loop.md',
-    dest: '06_calibration_loop.md',
-    route: '/06_calibration_loop',
-    navTitle: '6장. 프롬프트 잔소리 대신 시스템을 고쳐라',
-    pageTitle: '6장. 프롬프트 잔소리 대신 시스템을 고쳐라 — 실패를 복리로 바꾸는 교정 아키텍처',
+    src: '06_compounding_notes.md',
+    dest: '06_compounding_notes.md',
+    route: '/06_compounding_notes',
+    navTitle: '6장. "당신이 전적으로 옳습니다"의 늪',
+    pageTitle: '6장. "당신이 전적으로 옳습니다"의 늪 — 어제 한 잔소리를 내일 두 번 하지 않는 복리의 비밀',
     description:
-      '휘발되는 채팅창 재지시를 멈추고 오작동의 4대 구조적 원인을 10초 만에 진단해 시스템 지침을 패치하며 신뢰의 복리 곡선을 쌓는 법.',
+      '영혼 없는 사과와 수백 줄 규칙서의 기억 부패를 이기기 위해 창을 닫기 전 10초 동안 수정한 차이를 한 줄 원칙으로 적립하고 세 칸 서랍으로 나누는 습관.',
+  },
+  {
+    src: '07_human_last_line.md',
+    dest: '07_human_last_line.md',
+    route: '/07_human_last_line',
+    navTitle: '7장. 그래도 이 문장만큼은 직접 써라',
+    pageTitle: '7장. 그래도 이 문장만큼은 직접 써라 — 기계에게 절대 넘기면 안 되는 마지막 선',
+    description:
+      '위로 메일 대필 사태와 오류 비용의 원칙을 통해 인간만이 지켜야 할 네 가지 성역을 긋고 월요일 아침 첫 30분의 출발선을 여는 마지막 장.',
   },
   {
     src: 'appendix_references.md',
     dest: 'appendix_references.md',
     route: '/appendix_references',
-    navTitle: '부록. AI 에이전트 위임 핵심 개념 사전 & 사상적 원류',
-    pageTitle: '부록. AI 에이전트 위임 아키텍처 핵심 개념 사전 & 사상적 원류',
+    navTitle: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 15선',
+    pageTitle: '부록. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 15선',
     description:
-      '모델과 세대가 바뀌어도 변하지 않는 AI 에이전트 위임 아키텍처 핵심 개념 16선과 이 책을 지탱하는 경영·시스템·보안 사상의 원류.',
+      '이 책의 뼈대가 된 스물한 건의 실제 사건과 연구 원문 출처를 투명하게 공개하고, 내일 아침 바로 꺼내 쓸 수 있는 상황별 한 줄 지시 문장 열다섯 줄을 수록했다.',
   },
 ];
 
@@ -235,7 +244,7 @@ function syncAssets() {
     throw new Error(`Missing book assets directory: ${BOOK_ASSETS_DIR}`);
   }
 
-  // In strict mode, verify exact asset hygiene (all 16 expected files present)
+  // In strict mode, verify exact asset hygiene (all 16 expected files present, no unexpected extras)
   const existingFiles = fs.readdirSync(BOOK_ASSETS_DIR).filter((f) => !f.startsWith('.'));
   for (const file of existingFiles) {
     const src = path.join(BOOK_ASSETS_DIR, file);
@@ -333,8 +342,8 @@ function syncChapters() {
     buildFrontmatter({
       title: '전 권 통독 합본 — 평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북',
       description:
-        '서문부터 6장, 부록까지 전 권을 한 페이지에서 끊김 없이 읽는 AI 에이전트 위임 아키텍처 단일 합본 에디션.',
-      prev: { text: '부록. AI 에이전트 위임 핵심 개념 사전 & 사상적 원류', link: '/appendix_references' },
+        '서문부터 7장, 부록까지 스물한 건의 실제 위임 사례와 돌파 원리를 한 페이지에서 끊김 없이 읽는 단일 합본 에디션.',
+      prev: { text: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 15선', link: '/appendix_references' },
       next: false,
     }) +
     `<FullBookBanner />\n\n` +
@@ -352,7 +361,7 @@ function writeLandingPage() {
       title: '평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북',
       titleTemplate: 'Digital Book Edition',
       description:
-        '평생 비서를 부려본 적 없는 실무자를 위한 시스템 설계서. 컨텍스트 윈도우, 도구 호출 권한 관문, 프롬프트 인젝션 차단, 교정 루프로 완성하는 AI 에이전트 위임 아키텍처.',
+        '실행의 땀방울은 기계에게 넘기되, 무엇을 왜 할지 정하는 기준과 내 이름을 거는 마지막 확인만큼은 절대 넘기지 마라. 스물한 건의 실제 사례로 읽는 첫 위임의 기록.',
       sidebar: false,
       aside: false,
     }) + `<BookLanding />\n`;
@@ -383,7 +392,7 @@ function main() {
   writeLandingPage();
 
   console.log(
-    `[prepare_site] Ready -> chapters synced, assets: ${assetReport.totalCopied} (fallbacks: ${assetReport.missingAssets.length}), full_book: ${chapterReport.fullBookLines} lines.`
+    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, assets: ${assetReport.totalCopied} (fallbacks: ${assetReport.missingAssets.length}), full_book: ${chapterReport.fullBookLines} lines.`
   );
 }
 

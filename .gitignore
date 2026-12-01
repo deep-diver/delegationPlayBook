@@ -8,6 +8,7 @@ site/.vitepress/dist/
 
 # Internal drafting & research scratchpad (excluded from public repo)
 _notes/
+research/
 
 # OS & Editor files
 .DS_Store
