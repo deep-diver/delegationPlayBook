@@ -161,8 +161,8 @@ const chapters: ChapterCard[] = [
               />
             </div>
             <div class="cover-caption">
-              <span>21 REAL CASES · 7 STEPS</span>
-              <span>서문 · 전 7장 · 부록 수록</span>
+              <span>21 REAL CASES · 29 ILLUSTRATIONS</span>
+              <span>서문 · 전 7장 · 부록 · 도판 29점 수록</span>
             </div>
           </a>
         </div>

@@ -28,6 +28,7 @@ const isStrict = process.argv.includes('--strict');
 const EXPECTED_ASSETS = [
   'cover.png',
   'og_card.png',
+  'fig_preface_stopwatch.png',
   'ch01_conductor.png',
   'ch01_literal_agent.png',
   'ch02_three_notebooks.png',
@@ -35,6 +36,20 @@ const EXPECTED_ASSETS = [
   'ch04_atelier.png',
   'ch05_scenarios_compass.png',
   'ch07_human_last_line.png',
+  'fig01_workslop_relay.png',
+  'fig01_five_min_illusion.png',
+  'fig02_jagged_frontier.png',
+  'fig02_interview_flip.png',
+  'fig03_postit_vs_lock.png',
+  'fig03_draft_staging.png',
+  'fig04_silent_skip.png',
+  'fig04_407_grid.png',
+  'fig05_green_light_loop.png',
+  'fig05_async_shift.png',
+  'fig06_apology_loop.png',
+  'fig06_context_rot.png',
+  'fig07_cost_of_error_spectrum.png',
+  'fig07_monday_30min.png',
   'diag01_editor_seat.png',
   'diag02_reverse_interview.png',
   'diag03_safe_first_step.png',
@@ -244,7 +259,7 @@ function syncAssets() {
     throw new Error(`Missing book assets directory: ${BOOK_ASSETS_DIR}`);
   }
 
-  // In strict mode, verify exact asset hygiene (all 16 expected files present, no unexpected extras)
+  // In strict mode, verify exact asset hygiene (all 31 expected files present, no unexpected extras)
   const existingFiles = fs.readdirSync(BOOK_ASSETS_DIR).filter((f) => !f.startsWith('.'));
   for (const file of existingFiles) {
     const src = path.join(BOOK_ASSETS_DIR, file);
