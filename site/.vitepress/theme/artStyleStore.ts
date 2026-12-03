@@ -73,9 +73,6 @@ export function extractStyleAssetBase(img: HTMLImageElement): string | null {
   for (const base of STYLE_ASSET_BASES) {
     if (fileName === base || fileName.startsWith(`${base}.`)) {
       img.dataset.assetBase = base;
-      if (!img.dataset.inkSrc && !cleanPath.includes('/assets/styles/')) {
-        img.dataset.inkSrc = rawSrc;
-      }
       return base;
     }
   }
@@ -86,7 +83,7 @@ export function extractStyleAssetBase(img: HTMLImageElement): string | null {
 export function resolveStyleAssetUrl(
   baseName: string,
   style: ArtStyle,
-  inkFallbackSrc?: string
+  options?: { highRes?: boolean }
 ): string {
   if (style === 'comic') {
     return withBase(`/assets/styles/comic/${baseName}.webp`);
@@ -94,7 +91,10 @@ export function resolveStyleAssetUrl(
   if (style === 'blueprint') {
     return withBase(`/assets/styles/blueprint/${baseName}.webp`);
   }
-  return inkFallbackSrc || withBase(`/assets/${baseName}.png`);
+  if (options?.highRes) {
+    return withBase(`/assets/${baseName}.png`);
+  }
+  return withBase(`/assets/styles/ink/${baseName}.webp`);
 }
 
 export function applyArtStyleToDocument(style: ArtStyle = currentArtStyle.value): number {
@@ -106,11 +106,18 @@ export function applyArtStyleToDocument(style: ArtStyle = currentArtStyle.value)
   let matchedCount = 0;
 
   for (const img of docImgs) {
+    if (!img.getAttribute('decoding')) {
+      img.setAttribute('decoding', 'async');
+    }
+    if (!img.getAttribute('loading')) {
+      img.setAttribute('loading', 'lazy');
+    }
+
     const base = extractStyleAssetBase(img);
     if (!base) continue;
     matchedCount++;
 
-    const targetSrc = resolveStyleAssetUrl(base, style, img.dataset.inkSrc);
+    const targetSrc = resolveStyleAssetUrl(base, style);
     if (img.getAttribute('src') !== targetSrc) {
       img.setAttribute('src', targetSrc);
     }

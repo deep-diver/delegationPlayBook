@@ -404,29 +404,33 @@ body {
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-/* Wide horizontal chapter opening art (ch01 ~ ch07) */
+/* Wide horizontal chapter opening art (ch01 ~ ch07, 3:2 aspect ratio) */
 .vp-doc p.book-figure-frame img[src*='ch0'] {
   width: 100%;
   max-width: min(900px, 100%);
+  aspect-ratio: 3 / 2;
   height: auto;
 }
 
-/* 1:1 High-Readability Visual Cards & Diagrams (fig*, diag*) */
+/* 1:1 High-Readability Visual Cards & Diagrams (fig*, diag*, 1:1 aspect ratio) */
 .vp-doc p.book-figure-frame img[src*='fig'],
 .vp-doc p.book-figure-frame img[src*='diag'] {
-  width: auto;
+  width: min(760px, 100%, 82vh);
   max-width: min(760px, 100%);
   max-height: 82vh;
+  aspect-ratio: 1 / 1;
   height: auto;
   border: 1px solid var(--book-border-strong);
   box-shadow: 0 6px 24px rgba(26, 26, 26, 0.06);
 }
 
-/* Book cover showcase inside preface/full_book */
+/* Book cover showcase inside preface/full_book (3:4 aspect ratio) */
 .vp-doc p.book-figure-frame img[src*='cover'] {
-  width: auto;
+  width: min(440px, 100%, 58.5vh);
   max-width: min(440px, 100%);
   max-height: 78vh;
+  aspect-ratio: 3 / 4;
+  height: auto;
   border: 1px solid var(--book-border-strong);
   box-shadow: 0 12px 32px rgba(26, 26, 26, 0.11);
 }

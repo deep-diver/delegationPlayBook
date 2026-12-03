@@ -68,7 +68,7 @@ const currentItem = computed<GalleryItem>(() => {
 const activeImgSrc = computed(() => {
   const item = currentItem.value;
   if (item.baseName) {
-    return resolveStyleAssetUrl(item.baseName, currentArtStyle.value, item.inkSrc);
+    return resolveStyleAssetUrl(item.baseName, currentArtStyle.value, { highRes: true });
   }
   return item.fallbackSrc;
 });

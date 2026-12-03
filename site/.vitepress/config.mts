@@ -66,6 +66,11 @@ export default defineConfig({
         href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+KR:wght@500;600;700&display=swap',
       },
     ],
+    [
+      'script',
+      {},
+      "(function(){try{var s=localStorage.getItem('delegation-playbook-art-style');if(s==='comic'||s==='blueprint'||s==='ink'){document.documentElement.dataset.artStyle=s;if(s!=='ink'){var mo=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var ns=ms[i].addedNodes;for(var j=0;j<ns.length;j++){var n=ns[j];if(n.nodeType===1){var imgs=n.tagName==='IMG'?[n]:(n.querySelectorAll?n.querySelectorAll('img'):[]);for(var k=0;k<imgs.length;k++){var u=imgs[k].getAttribute('src');if(u&&u.indexOf('/styles/ink/')!==-1){imgs[k].setAttribute('src',u.replace('/styles/ink/','/styles/'+s+'/'));}}}}}});mo.observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',function(){mo.disconnect();},{once:true});}}}catch(e){}})();",
+    ],
   ],
 
   transformHead({ pageData }) {
@@ -92,6 +97,9 @@ export default defineConfig({
 
   markdown: {
     math: true,
+    image: {
+      lazyLoading: true,
+    },
     codeCopyButtonTitle: '클립보드에 복사',
     theme: {
       light: 'github-light',
@@ -128,9 +136,24 @@ export default defineConfig({
           if (tok.type === 'paragraph_open' && i + 1 < tokens.length) {
             const inlineTok = tokens[i + 1];
             if (inlineTok.type === 'inline' && inlineTok.children) {
-              const hasImage = inlineTok.children.some((c) => c.type === 'image');
-              if (hasImage) {
+              const imgChildren = inlineTok.children.filter((c) => c.type === 'image');
+              if (imgChildren.length > 0) {
                 tok.attrJoin('class', 'book-figure-frame');
+                for (const imgTok of imgChildren) {
+                  imgTok.attrSet('loading', 'lazy');
+                  imgTok.attrSet('decoding', 'async');
+                  const srcAttr = imgTok.attrGet('src') || '';
+                  if (srcAttr.includes('cover')) {
+                    imgTok.attrSet('width', '1200');
+                    imgTok.attrSet('height', '1600');
+                  } else if (srcAttr.includes('ch0')) {
+                    imgTok.attrSet('width', '1536');
+                    imgTok.attrSet('height', '1024');
+                  } else if (srcAttr.includes('fig') || srcAttr.includes('diag')) {
+                    imgTok.attrSet('width', '1536');
+                    imgTok.attrSet('height', '1536');
+                  }
+                }
               } else if (
                 /^\*(?:서문\s*그림\.|(?:그림|표|Figure|Fig\.)\s*[0-9A-Za-z-]+)/i.test(
                   inlineTok.content.trim()

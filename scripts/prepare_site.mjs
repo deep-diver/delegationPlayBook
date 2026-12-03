@@ -25,7 +25,7 @@ const PUBLIC_DIR = path.join(DOCS_DIR, 'public');
 const PUBLIC_ASSETS_DIR = path.join(PUBLIC_DIR, 'assets');
 const PUBLIC_STYLES_DIR = path.join(PUBLIC_ASSETS_DIR, 'styles');
 
-const STYLE_VARIANTS = ['comic', 'blueprint'];
+const STYLE_VARIANTS = ['ink', 'comic', 'blueprint'];
 
 const isStrict = process.argv.includes('--strict');
 
@@ -66,6 +66,7 @@ const EXPECTED_ASSETS = [
 const STYLE_ASSET_BASES = EXPECTED_ASSETS.filter(
   (f) => f !== 'cover.png' && f !== 'og_card.png'
 ).map((f) => f.replace(/\.png$/, ''));
+const STYLE_ASSET_SET = new Set(STYLE_ASSET_BASES);
 
 const CHAPTER_PIPELINE = [
   {
@@ -183,6 +184,11 @@ function transformOutsideInlineCode(line) {
         const bookRelMatch = targetPath.match(/^\.\.\/book\/(.+)$/);
         if (bookRelMatch) {
           return `${prefix}./${bookRelMatch[1]}${hashPart}${suffix}`;
+        }
+
+        const assetPngMatch = targetPath.match(/^\.\/assets\/([A-Za-z0-9_-]+)\.png$/);
+        if (assetPngMatch && STYLE_ASSET_SET.has(assetPngMatch[1])) {
+          return `${prefix}/assets/styles/ink/${assetPngMatch[1]}.webp${hashPart}${suffix}`;
         }
 
         return `${prefix}${rawTarget}${suffix}`;
@@ -303,7 +309,7 @@ function syncAssets() {
     );
   }
 
-  // Sync 29 comic + 29 blueprint = 58 WebP art-style variants into public/assets/styles/
+  // Sync 29 ink + 29 comic + 29 blueprint = 87 WebP art-style variants into public/assets/styles/
   let styleCopied = 0;
   const missingStyleAssets = [];
 
@@ -327,11 +333,11 @@ function syncAssets() {
   if (missingStyleAssets.length > 0) {
     if (isStrict) {
       throw new Error(
-        `[prepare_site --strict] Missing ${missingStyleAssets.length}/58 style WebP assets: ${missingStyleAssets.slice(0, 10).join(', ')}${missingStyleAssets.length > 10 ? '...' : ''}`
+        `[prepare_site --strict] Missing ${missingStyleAssets.length}/87 style WebP assets: ${missingStyleAssets.slice(0, 10).join(', ')}${missingStyleAssets.length > 10 ? '...' : ''}`
       );
     } else {
       console.warn(
-        `[prepare_site] Notice: ${styleCopied}/58 style WebP assets synced (${missingStyleAssets.length} still generating).`
+        `[prepare_site] Notice: ${styleCopied}/87 style WebP assets synced (${missingStyleAssets.length} missing).`
       );
     }
   }
@@ -599,7 +605,7 @@ function main() {
   writeLandingPage();
 
   console.log(
-    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/31, style WebPs: ${assetReport.styleCopied}/58, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), full_book: ${chapterReport.fullBookLines} lines.`
+    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/31, style WebPs: ${assetReport.styleCopied}/87, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), full_book: ${chapterReport.fullBookLines} lines.`
   );
 }
 
