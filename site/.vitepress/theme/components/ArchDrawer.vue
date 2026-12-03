@@ -82,12 +82,22 @@ function handleSetAll(e: Event) {
   }
 }
 
+function handleRestore(e: Event) {
+  const custom = e as CustomEvent<{ openIds?: string[] }>;
+  if (Array.isArray(custom.detail?.openIds)) {
+    isOpen.value = custom.detail.openIds.includes(props.id);
+    notifyStateChange();
+  }
+}
+
 onMounted(() => {
   window.addEventListener('arch-drawers:set-all', handleSetAll);
+  window.addEventListener('arch-drawers:restore', handleRestore);
 });
 
 onUnmounted(() => {
   window.removeEventListener('arch-drawers:set-all', handleSetAll);
+  window.removeEventListener('arch-drawers:restore', handleRestore);
 });
 </script>
 
@@ -215,6 +225,7 @@ onUnmounted(() => {
         </div>
 
         <div class="arch-track-panel" role="tabpanel">
+          <div class="arch-track-print-heading">{{ activeTrack.label }}</div>
           <p class="arch-track-summary">{{ activeTrack.summary }}</p>
 
           <div class="arch-tools-row">

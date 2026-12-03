@@ -108,9 +108,38 @@ export default defineConfig({
     config(md) {
       md.core.ruler.after('inline', 'book_editorial_enhancements', (state) => {
         const tokens = state.tokens;
+        const isFullBook = state.env?.relativePath === 'full_book.md';
 
         for (let i = 0; i < tokens.length; i++) {
           const tok = tokens[i];
+
+          // 0. Print pagination & web-only nav cleanup
+          if (isFullBook && tok.type === 'heading_open' && i + 1 < tokens.length) {
+            const headingText = (tokens[i + 1].content || '').trim();
+            const isMajorSection =
+              (tok.tag === 'h2' && (/^서문(?:\.|\s|$)/.test(headingText) || /^차례$/.test(headingText))) ||
+              (tok.tag === 'h1' && /^(?:[1-7]장\.|부록\.)/.test(headingText));
+
+            if (isMajorSection) {
+              tok.attrJoin('class', 'print-chapter-start');
+              if (i > 0 && tokens[i - 1].type === 'hr') {
+                tokens[i - 1].attrJoin('class', 'no-print');
+              }
+            }
+          }
+
+          if (tok.type === 'paragraph_open' && i + 1 < tokens.length) {
+            const navText = (tokens[i + 1].content || '').trim();
+            if (/^\[(?:←\s*이전:|다음:)/.test(navText)) {
+              tok.attrJoin('class', 'no-print book-web-nav-line');
+              if (i > 0 && tokens[i - 1].type === 'hr') {
+                tokens[i - 1].attrJoin('class', 'no-print');
+              }
+              if (i + 3 < tokens.length && tokens[i + 2].type === 'paragraph_close' && tokens[i + 3].type === 'hr') {
+                tokens[i + 3].attrJoin('class', 'no-print');
+              }
+            }
+          }
 
           // 1. Classify epigraphs & editorial callout quotes
           if (tok.type === 'blockquote_open') {

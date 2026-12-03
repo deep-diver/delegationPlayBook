@@ -790,8 +790,72 @@ mjx-container {
 
 .kit-banner-actions {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.kit-banner-btn-row {
+  display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
+}
+
+.print-arch-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.46rem;
+  padding: 0.34rem 0.7rem;
+  border-radius: 6px;
+  border: 1px solid var(--book-border-strong);
+  background: var(--book-paper-elevated);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--book-ink-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.print-arch-option:hover {
+  border-color: var(--book-slate);
+  color: var(--book-ink);
+}
+
+.print-arch-checkbox {
+  width: 0.98rem;
+  height: 0.98rem;
+  accent-color: #2b4c7e;
+  cursor: pointer;
+  margin: 0;
+}
+
+.btn-book:disabled {
+  opacity: 0.72;
+  cursor: wait;
+  transform: none !important;
+}
+
+.arch-track-print-heading {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .kit-banner-actions {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .print-arch-option {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+  }
+
+  .kit-banner-btn-row {
+    flex-direction: column;
+    width: 100%;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -2561,15 +2625,78 @@ mjx-container {
 
 @media print {
   @page {
-    margin: 18mm 16mm;
+    size: A4;
+    margin: 18mm 17mm 20mm 17mm;
+
+    @top-right {
+      content: 'AI 에이전트 위임 플레이북';
+      font-family: 'Noto Serif KR', Georgia, serif;
+      font-size: 8.5pt;
+      color: #6b6860;
+    }
+
+    @bottom-center {
+      content: counter(page);
+      font-family: 'Pretendard Variable', -apple-system, sans-serif;
+      font-size: 9pt;
+      color: #4a4843;
+    }
+  }
+
+  @page :first {
+    @top-right {
+      content: none;
+    }
+
+    @bottom-center {
+      content: none;
+    }
+  }
+
+  :root,
+  .dark {
+    --book-paper: #ffffff;
+    --book-paper-alt: #f7f6f2;
+    --book-paper-elevated: #ffffff;
+    --book-ink: #111111;
+    --book-ink-secondary: #262523;
+    --book-ink-muted: #57544e;
+    --book-slate: #2b4c7e;
+    --book-vermilion: #c92a2a;
+    --book-border: #dcd8cf;
+    --book-border-strong: #bdb8ac;
   }
 
   html,
-  body,
-  .VPContent,
-  .VPDoc {
+  body {
     background: #ffffff !important;
     color: #111111 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Must unwrap flex/overflow containers so Chromium honors break-before: page */
+  html,
+  body,
+  #app,
+  .Layout,
+  .VPContent,
+  .VPDoc,
+  .VPDoc .container,
+  .VPDoc .container > .content,
+  .VPDoc .content-container,
+  .VPDoc main.main,
+  .vp-doc,
+  .vp-doc > div {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
   }
 
   .VPNav,
@@ -2578,55 +2705,260 @@ mjx-container {
   .VPDocAside,
   .VPDocFooter,
   .VPBackdrop,
+  .VPFooter,
   .no-print,
+  .book-web-nav-line,
   .vp-doc .header-anchor,
   .vp-doc p.book-figure-frame::after,
-  .arch-drawer:not(.is-open) {
+  .arch-drawer:not(.is-open),
+  .arch-drawer .arch-tabs,
+  .arch-drawer .arch-section-hint {
     display: none !important;
   }
 
-  .VPContent.has-sidebar {
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-    margin: 0 !important;
-  }
-
-  .VPDoc .container,
-  .VPDoc .container > .content,
-  .VPDoc .content-container {
-    max-width: 100% !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
   .vp-doc {
-    font-size: 10.5pt;
-    line-height: 1.72;
+    font-size: 10.2pt !important;
+    line-height: 1.72 !important;
     color: #111111 !important;
   }
 
-  .vp-doc h1,
-  .vp-doc h2,
-  .vp-doc h3 {
-    color: #000000 !important;
-    break-after: avoid;
-    page-break-after: avoid;
+  .vp-doc > div > * {
+    max-width: 100% !important;
   }
 
+  .vp-doc p,
+  .vp-doc li {
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Clean book typography for links in print (full URLs preserved in Appendix A) */
+  .vp-doc a,
+  .vp-doc a[href^='http'] {
+    color: #111111 !important;
+    text-decoration: none !important;
+    border-bottom: none !important;
+  }
+
+  .vp-doc a[href^='http']::after,
+  .vp-doc .vp-external-link-icon {
+    display: none !important;
+    content: none !important;
+  }
+
+  /* Forced new-page chapter starts in /full_book */
+  .vp-doc .print-chapter-start {
+    break-before: page !important;
+    page-break-before: always !important;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+
+  /* Cover Page 1 layout in /full_book */
+  .vp-doc .book-print-cover {
+    text-align: center;
+    padding-top: 3mm;
+  }
+
+  .vp-doc .book-print-cover h1 {
+    font-size: 18.5pt !important;
+    line-height: 1.32 !important;
+    margin: 0 auto 3mm !important;
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
+    text-align: center;
+  }
+
+  .vp-doc .book-print-cover > p {
+    font-size: 10.5pt !important;
+    line-height: 1.55 !important;
+    color: #363430 !important;
+    margin: 0 auto 4mm !important;
+    text-align: center;
+  }
+
+  .vp-doc .book-print-cover p.book-figure-frame {
+    margin: 3.5mm auto 4.5mm !important;
+  }
+
+  .vp-doc .book-print-cover blockquote.callout-epigraph {
+    margin: 4.5mm auto 0 !important;
+    padding: 3.5mm 5mm !important;
+    max-width: 158mm !important;
+  }
+
+  .vp-doc .book-print-cover blockquote.callout-epigraph p {
+    font-size: 10.2pt !important;
+    line-height: 1.62 !important;
+  }
+
+  /* Headings & Dividers */
+  .vp-doc h1 {
+    font-size: 16.5pt !important;
+    line-height: 1.34 !important;
+    margin: 0 0 5mm !important;
+    padding-bottom: 2.5mm !important;
+    border-bottom: 1.5px solid #111111 !important;
+    color: #000000 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .vp-doc h2 {
+    font-size: 13pt !important;
+    line-height: 1.38 !important;
+    margin: 6.5mm 0 2.8mm !important;
+    padding-top: 0 !important;
+    border-top: none !important;
+    color: #000000 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .vp-doc h3,
+  .vp-doc h4 {
+    font-size: 11pt !important;
+    line-height: 1.42 !important;
+    margin: 4.5mm 0 2mm !important;
+    color: #111111 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  .vp-doc hr {
+    margin: 5mm 0 !important;
+    border: none !important;
+    border-top: 1px solid #d5d1c8 !important;
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* Figures, Tables, Blockquotes — Prevent Caption Orphans & Tune A4 Proportions */
   .vp-doc blockquote,
   .vp-doc table,
   .vp-doc p.book-figure-frame,
   .vp-doc .arch-topology-figure {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
-  .vp-doc p.book-figure-frame img,
+  .vp-doc p.book-figure-frame {
+    margin: 4.5mm auto !important;
+    text-align: center !important;
+  }
+
+  .vp-doc p.book-figure-frame img {
+    display: block !important;
+    margin: 0 auto !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: 110mm !important;
+    max-height: 92mm !important;
+    aspect-ratio: auto !important;
+    padding: 0 !important;
+    border-radius: 4px !important;
+    border: 1px solid #d5d1c8 !important;
+    box-shadow: none !important;
+    background: #faf9f6 !important;
+  }
+
+  /* Cover art on Page 1 (3:4 portrait) */
+  .vp-doc p.book-figure-frame img[src*='cover'] {
+    max-height: 142mm !important;
+    max-width: 106mm !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  /* Chapter opening concept art (3:2 landscape) */
+  .vp-doc p.book-figure-frame img[src*='ch0'] {
+    max-height: 78mm !important;
+    max-width: 148mm !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  /* 1:1 visual cards (fig*, diag*) & 1:1 architecture topology diagrams */
+  .vp-doc p.book-figure-frame img[src*='fig'],
+  .vp-doc p.book-figure-frame img[src*='diag'],
   .vp-doc .arch-topology-img {
-    max-height: 115mm;
-    width: auto;
+    max-height: 88mm !important;
+    max-width: 102mm !important;
+    width: auto !important;
+    height: auto !important;
+    aspect-ratio: auto !important;
     box-shadow: none !important;
     padding: 0 !important;
+  }
+
+  html[data-art-style='blueprint'] .vp-doc p.book-figure-frame img:not([src*='cover']) {
+    background: #0f2544 !important;
+    border-color: #1e3a5f !important;
+  }
+
+  .vp-doc p.book-figure-frame > em,
+  .vp-doc p.book-figure-caption {
+    display: block !important;
+    margin: 2mm auto 0 !important;
+    padding: 0 !important;
+    max-width: 148mm !important;
+    font-size: 8.7pt !important;
+    line-height: 1.48 !important;
+    color: #4a4843 !important;
+    text-align: center !important;
+  }
+
+  .vp-doc table {
+    width: 100% !important;
+    font-size: 8.8pt !important;
+    line-height: 1.45 !important;
+  }
+
+  .vp-doc th,
+  .vp-doc td {
+    padding: 2mm 2.5mm !important;
+  }
+
+  /* Optional Expanded Architecture Drawers in Print */
+  .arch-drawer.is-open {
+    margin: 5mm 0 !important;
+    border: 1px solid #b8b2a6 !important;
+    border-left: 3px solid #2b4c7e !important;
+    border-radius: 6px !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  .arch-drawer.is-open .arch-drawer-header {
+    padding: 3mm 4mm !important;
+    background: #f7f6f2 !important;
+    border-bottom: 1px solid #dcd8cf !important;
+    break-inside: avoid !important;
+    break-after: avoid !important;
+  }
+
+  .arch-drawer.is-open .arch-drawer-body {
+    padding: 3.5mm 4mm !important;
+    gap: 3.5mm !important;
+  }
+
+  .arch-track-print-heading {
+    display: block !important;
+    font-family: var(--vp-font-family-mono);
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #2b4c7e;
+    padding-bottom: 1.5mm;
+    border-bottom: 1px solid #e2dfd7;
+  }
+
+  .arch-pipeline,
+  .arch-step-card,
+  .arch-deepspec-grid,
+  .arch-verify-card,
+  .arch-invariants-box,
+  .arch-gotcha-box {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 }

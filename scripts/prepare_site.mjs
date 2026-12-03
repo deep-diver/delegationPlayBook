@@ -484,6 +484,37 @@ const ARCH_DRAWER_ANCHORS = [
   },
 ];
 
+function wrapFullBookCoverForPrint(markdownContent) {
+  const lines = markdownContent.split('\n');
+  const prefaceIdx = lines.findIndex((l) => /^##\s+서문(?:\.|\s|$)/.test(l.trim()));
+  if (prefaceIdx <= 0) return markdownContent;
+
+  // Find the horizontal rule (`---`) immediately preceding `## 서문`
+  let dividerIdx = -1;
+  for (let i = prefaceIdx - 1; i >= 0; i--) {
+    const t = lines[i].trim();
+    if (t === '') continue;
+    if (/^-{3,}$/.test(t)) {
+      dividerIdx = i;
+    }
+    break;
+  }
+
+  const cutIdx = dividerIdx >= 0 ? dividerIdx : prefaceIdx;
+  const coverLines = lines.slice(0, cutIdx);
+  const restLines = lines.slice(cutIdx);
+
+  return [
+    '<div class="book-print-cover">',
+    '',
+    ...coverLines,
+    '',
+    '</div>',
+    '',
+    ...restLines,
+  ].join('\n');
+}
+
 function injectArchDrawers(markdownContent, anchorsToApply, contextLabel) {
   if (!anchorsToApply || anchorsToApply.length === 0) {
     return { content: markdownContent, injectedCount: 0 };
@@ -604,7 +635,7 @@ function syncChapters() {
       next: false,
     }) +
     `<FullBookBanner />\n\n` +
-    fullBookWithDrawers;
+    wrapFullBookCoverForPrint(fullBookWithDrawers);
 
   fs.writeFileSync(path.join(DOCS_DIR, 'full_book.md'), fullBookWeb, 'utf8');
 

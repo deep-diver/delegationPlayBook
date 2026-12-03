@@ -1,11 +1,150 @@
 <script setup lang="ts">
+import { ref, nextTick, onMounted, onUnmounted } from 'vue';
 import { withBase } from 'vitepress';
 
-function triggerPrint() {
-  if (typeof window !== 'undefined') {
-    window.print();
+const includeArchDrawers = ref(false);
+const isPreparingPrint = ref(false);
+
+let savedOpenIdsBeforePrint: string[] | null = null;
+let idleUpgradeTimer: ReturnType<typeof setTimeout> | null = null;
+
+function getOpenDrawerIds(): string[] {
+  if (typeof document === 'undefined') return [];
+  return Array.from(document.querySelectorAll<HTMLElement>('.arch-drawer.is-open'))
+    .map((el) => el.dataset.archId || '')
+    .filter(Boolean);
+}
+
+function setAllDrawers(open: boolean) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent('arch-drawers:set-all', { detail: { open } }));
+}
+
+function restoreDrawersIfNeeded() {
+  if (typeof window === 'undefined') return;
+  if (savedOpenIdsBeforePrint !== null) {
+    const toRestore = savedOpenIdsBeforePrint;
+    savedOpenIdsBeforePrint = null;
+    window.dispatchEvent(
+      new CustomEvent('arch-drawers:restore', { detail: { openIds: toRestore } })
+    );
   }
 }
+
+function promoteVisibleImagesToEager(): HTMLImageElement[] {
+  if (typeof document === 'undefined') return [];
+  const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('.vp-doc img')).filter(
+    (img) => !img.closest('.no-print') && !img.closest('.arch-drawer:not(.is-open)')
+  );
+
+  for (const img of imgs) {
+    img.loading = 'eager';
+    img.setAttribute('loading', 'eager');
+    const srcAttr = img.getAttribute('src');
+    if (srcAttr && !img.currentSrc && !img.complete) {
+      img.setAttribute('src', srcAttr);
+    }
+  }
+  return imgs;
+}
+
+async function waitForAllVisibleImages(): Promise<void> {
+  const imgs = promoteVisibleImagesToEager();
+
+  await Promise.all(
+    imgs.map(async (img) => {
+      if (!img.complete || img.naturalWidth === 0) {
+        await new Promise<void>((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            img.removeEventListener('load', finish);
+            img.removeEventListener('error', finish);
+            resolve();
+          };
+          img.addEventListener('load', finish, { once: true });
+          img.addEventListener('error', finish, { once: true });
+          setTimeout(finish, 8000);
+        });
+      }
+
+      if (typeof img.decode === 'function') {
+        try {
+          await img.decode();
+        } catch {
+          // Safe fallback if browser skips decode() for cached/offscreen raster
+        }
+      }
+    })
+  );
+}
+
+function handleBeforePrint() {
+  if (savedOpenIdsBeforePrint === null) {
+    savedOpenIdsBeforePrint = getOpenDrawerIds();
+    if (includeArchDrawers.value) {
+      setAllDrawers(true);
+    } else if (savedOpenIdsBeforePrint.length > 0) {
+      setAllDrawers(false);
+    }
+  }
+  promoteVisibleImagesToEager();
+}
+
+function handleAfterPrint() {
+  restoreDrawersIfNeeded();
+}
+
+async function triggerPrint() {
+  if (typeof window === 'undefined' || isPreparingPrint.value) return;
+
+  isPreparingPrint.value = true;
+  try {
+    savedOpenIdsBeforePrint = getOpenDrawerIds();
+
+    if (includeArchDrawers.value) {
+      setAllDrawers(true);
+    } else if (savedOpenIdsBeforePrint.length > 0) {
+      setAllDrawers(false);
+    }
+
+    await nextTick();
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+    await waitForAllVisibleImages();
+    await new Promise<void>((resolve) => setTimeout(resolve, 60));
+
+    window.print();
+  } finally {
+    isPreparingPrint.value = false;
+    restoreDrawersIfNeeded();
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('beforeprint', handleBeforePrint);
+  window.addEventListener('afterprint', handleAfterPrint);
+
+  // Pre-warm main monograph illustrations on /full_book after initial paint so
+  // direct Ctrl/Cmd+P or automated PDF export never encounters unloaded lazy images.
+  idleUpgradeTimer = setTimeout(() => {
+    const proseImgs = Array.from(
+      document.querySelectorAll<HTMLImageElement>('.vp-doc p.book-figure-frame img')
+    );
+    for (const img of proseImgs) {
+      img.loading = 'eager';
+      img.setAttribute('loading', 'eager');
+    }
+  }, 180);
+});
+
+onUnmounted(() => {
+  window.removeEventListener('beforeprint', handleBeforePrint);
+  window.removeEventListener('afterprint', handleAfterPrint);
+  if (idleUpgradeTimer !== null) {
+    clearTimeout(idleUpgradeTimer);
+  }
+});
 </script>
 
 <template>
@@ -14,20 +153,37 @@ function triggerPrint() {
       <div class="kit-banner-eyebrow">COMPLETE EDITION</div>
       <div class="kit-banner-title">전 권 단일 합본 (서문 · 1장~7장 · 부록 전문)</div>
       <p class="kit-banner-desc">
-        서문부터 7장, 부록까지 끊김 없이 한 호흡으로 통독하거나 종이책처럼 인쇄해 두고 읽을 수 있습니다.
+        서문부터 7장, 부록까지 끊김 없이 한 호흡으로 통독하거나 A4 종이책 조판으로 인쇄·PDF 소장할 수 있습니다.
       </p>
     </div>
+
     <div class="kit-banner-actions">
-      <button type="button" class="btn-book btn-primary" @click="triggerPrint">
-        인쇄하여 소장하기
-      </button>
-      <a
-        class="btn-book btn-outline"
-        :href="withBase('/full_book.md')"
-        download="delegation-playbook.md"
-      >
-        원문 텍스트 내려받기
-      </a>
+      <label class="print-arch-option">
+        <input
+          v-model="includeArchDrawers"
+          type="checkbox"
+          class="print-arch-checkbox"
+        />
+        <span>구현 아키텍처 서랍(14종) 포함해 인쇄</span>
+      </label>
+
+      <div class="kit-banner-btn-row">
+        <button
+          type="button"
+          class="btn-book btn-primary"
+          :disabled="isPreparingPrint"
+          @click="triggerPrint"
+        >
+          {{ isPreparingPrint ? '인쇄용 도판 준비 중...' : '인쇄하여 소장하기' }}
+        </button>
+        <a
+          class="btn-book btn-outline"
+          :href="withBase('/full_book.md')"
+          download="delegation-playbook.md"
+        >
+          원문 텍스트 내려받기
+        </a>
+      </div>
     </div>
   </div>
 </template>
