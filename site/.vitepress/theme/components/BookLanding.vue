@@ -1,5 +1,16 @@
 <script setup lang="ts">
+import { onMounted } from 'vue';
 import { withBase } from 'vitepress';
+import {
+  ART_STYLE_OPTIONS,
+  currentArtStyle,
+  initArtStyleFromStorage,
+  setArtStyle,
+} from '../artStyleStore';
+
+onMounted(() => {
+  initArtStyleFromStorage();
+});
 
 interface ChapterCard {
   code: string;
@@ -199,11 +210,38 @@ const chapters: ChapterCard[] = [
         </div>
 
         <div class="landing-drawer-callout">
-          <span class="drawer-callout-badge">⚙ INTERACTIVE EDITION</span>
-          <p>
-            각 장의 실제 사례마다 현존 도구·서비스로 구축하는
-            <strong>‘꺼내보는 구현 아키텍처 서랍 14종’</strong>을 내장했습니다. 본문은 10년 뒤에도 읽히는 이야기 흐름 그대로 읽고, 실제 구축 구조가 궁금한 대목에서만 펼쳐보고 덮어두며 읽을 수 있습니다.
-          </p>
+          <div class="landing-feature-row">
+            <span class="drawer-callout-badge">🎨 3 ART STYLES</span>
+            <p>
+              본문 도판 스물아홉 점을
+              <strong>✒️ 만년필 스케치 · 💬 공감 만화 · 📐 청사진 블루프린트</strong>
+              세 가지 화풍으로 실시간 전환하며 읽고 확대 비교할 수 있습니다.
+            </p>
+            <div class="landing-style-picker" role="group" aria-label="기본 그림 화풍 미리 선택">
+              <button
+                v-for="opt in ART_STYLE_OPTIONS"
+                :key="opt.value"
+                type="button"
+                class="reader-style-btn"
+                :class="{ active: currentArtStyle === opt.value }"
+                :aria-pressed="currentArtStyle === opt.value"
+                @click="setArtStyle(opt.value)"
+              >
+                <span aria-hidden="true">{{ opt.icon }}</span>
+                <span>{{ opt.label }}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="landing-feature-divider" aria-hidden="true"></div>
+
+          <div class="landing-feature-row">
+            <span class="drawer-callout-badge">⚙ 14 BLUEPRINTS</span>
+            <p>
+              각 장의 실제 사례마다 현존 도구·서비스로 구축하는
+              <strong>‘꺼내보는 구현 아키텍처 서랍 14종’</strong>을 내장했습니다. 궁금한 대목에서만 펼쳐보고 덮어두며 읽을 수 있습니다.
+            </p>
+          </div>
         </div>
       </div>
     </section>

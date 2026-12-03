@@ -1,8 +1,18 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import {
+  ART_STYLE_OPTIONS,
+  currentArtStyle,
+  extractStyleAssetBase,
+  resolveStyleAssetUrl,
+  setArtStyle,
+  initArtStyleFromStorage,
+} from '../artStyleStore';
 
 interface GalleryItem {
-  src: string;
+  baseName: string | null;
+  inkSrc: string;
+  fallbackSrc: string;
   alt: string;
   caption: string;
 }
@@ -44,7 +54,23 @@ let lastTapX = 0;
 let lastTapY = 0;
 
 const currentItem = computed<GalleryItem>(() => {
-  return gallery.value[currentIndex.value] || { src: '', alt: '', caption: '' };
+  return (
+    gallery.value[currentIndex.value] || {
+      baseName: null,
+      inkSrc: '',
+      fallbackSrc: '',
+      alt: '',
+      caption: '',
+    }
+  );
+});
+
+const activeImgSrc = computed(() => {
+  const item = currentItem.value;
+  if (item.baseName) {
+    return resolveStyleAssetUrl(item.baseName, currentArtStyle.value, item.inkSrc);
+  }
+  return item.fallbackSrc;
 });
 
 const zoomPercent = computed(() => `${Math.round(scale.value * 100)}%`);
@@ -156,28 +182,26 @@ function extractCaptionForImg(img: HTMLImageElement): string {
   return img.alt || '';
 }
 
+function buildGalleryItem(el: HTMLImageElement): GalleryItem {
+  const baseName = extractStyleAssetBase(el);
+  return {
+    baseName,
+    inkSrc: el.dataset.inkSrc || '',
+    fallbackSrc: el.currentSrc || el.src,
+    alt: el.alt || '',
+    caption: extractCaptionForImg(el),
+  };
+}
+
 function openWithImg(clickedImg: HTMLImageElement, inDoc: Element) {
   const allImgs = Array.from(inDoc.querySelectorAll('img')).filter(
     (el) => !el.closest('a') && !el.closest('.no-print')
   );
 
-  const items: GalleryItem[] = allImgs.map((el) => ({
-    src: el.currentSrc || el.src,
-    alt: el.alt || '',
-    caption: extractCaptionForImg(el),
-  }));
-
+  const items: GalleryItem[] = allImgs.map(buildGalleryItem);
   const idx = Math.max(0, allImgs.indexOf(clickedImg));
-  gallery.value =
-    items.length > 0
-      ? items
-      : [
-          {
-            src: clickedImg.currentSrc || clickedImg.src,
-            alt: clickedImg.alt || '',
-            caption: extractCaptionForImg(clickedImg),
-          },
-        ];
+
+  gallery.value = items.length > 0 ? items : [buildGalleryItem(clickedImg)];
   currentIndex.value = idx;
   resetTransform();
   isOpen.value = true;
@@ -252,7 +276,6 @@ function handleKeydown(e: KeyboardEvent) {
   }
 }
 
-// Desktop wheel zoom
 function handleWheel(e: WheelEvent) {
   const delta = -e.deltaY;
   const step = Math.abs(delta) > 40 ? 0.32 : 0.18;
@@ -260,7 +283,6 @@ function handleWheel(e: WheelEvent) {
   setScaleAroundPoint(nextScale, e.clientX, e.clientY);
 }
 
-// Desktop double-click 1x <-> 2x
 function handleDoubleClick(e: MouseEvent) {
   if (scale.value > 1.05) {
     resetTransform();
@@ -269,7 +291,6 @@ function handleDoubleClick(e: MouseEvent) {
   }
 }
 
-// Desktop mouse pan
 function handleMouseDown(e: MouseEvent) {
   if (e.button !== 0) return;
   mouseDown = true;
@@ -312,7 +333,6 @@ function handleStageClick(e: MouseEvent) {
   }
 }
 
-// Mobile pinch-zoom, drag-pan & double-tap
 function getTouchDist(t1: Touch, t2: Touch): number {
   const dx = t1.clientX - t2.clientX;
   const dy = t1.clientY - t2.clientY;
@@ -379,7 +399,6 @@ function handleTouchMove(e: TouchEvent) {
 
 function handleTouchEnd(e: TouchEvent) {
   if (e.touches.length === 1 && activeTouchMode === 'pinch') {
-    // Transition cleanly from 2-finger pinch down to 1-finger pan
     activeTouchMode = 'single';
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
@@ -400,7 +419,6 @@ function handleTouchEnd(e: TouchEvent) {
         const now = Date.now();
         const tapDist = Math.hypot(endTouch.clientX - lastTapX, endTouch.clientY - lastTapY);
         if (now - lastTapTime < 280 && tapDist < 36) {
-          // Double-tap 1x <-> 2.2x toggle
           lastTapTime = 0;
           if (scale.value > 1.05) {
             resetTransform();
@@ -414,7 +432,6 @@ function handleTouchEnd(e: TouchEvent) {
         lastTapX = endTouch.clientX;
         lastTapY = endTouch.clientY;
       } else if (scale.value <= 1.01 && Math.abs(dx) > 64 && Math.abs(dy) < 48) {
-        // Horizontal swipe at 1x navigates between chapter figures
         if (dx < 0) goNext();
         else goPrev();
       }
@@ -428,6 +445,7 @@ function handleTouchEnd(e: TouchEvent) {
 }
 
 onMounted(() => {
+  initArtStyleFromStorage();
   document.addEventListener('click', handleDocumentClick);
   window.addEventListener('keydown', handleKeydown);
   window.addEventListener('mousemove', handleWindowMouseMove);
@@ -475,6 +493,26 @@ onUnmounted(() => {
               @click="goNext"
             >
               →
+            </button>
+          </div>
+
+          <!-- Real-Time Art Style Comparison Chips inside Lightbox -->
+          <div
+            v-if="currentItem.baseName"
+            class="lightbox-style-group"
+            role="group"
+            aria-label="확대 화풍 전환"
+          >
+            <button
+              v-for="opt in ART_STYLE_OPTIONS"
+              :key="opt.value"
+              type="button"
+              class="lightbox-btn lightbox-style-chip"
+              :class="{ active: currentArtStyle === opt.value }"
+              :aria-pressed="currentArtStyle === opt.value"
+              @click="setArtStyle(opt.value)"
+            >
+              {{ opt.shortLabel }}
             </button>
           </div>
 
@@ -545,9 +583,10 @@ onUnmounted(() => {
         >
           <img
             ref="imgRef"
-            :key="currentItem.src"
+            :key="currentIndex"
             class="book-lightbox-img"
-            :src="currentItem.src"
+            :class="{ 'is-blueprint-art': Boolean(currentItem.baseName) && currentArtStyle === 'blueprint' }"
+            :src="activeImgSrc"
             :alt="currentItem.alt"
             :style="imgTransformStyle"
             draggable="false"
@@ -561,7 +600,7 @@ onUnmounted(() => {
             {{ currentItem.caption }}
           </p>
           <p class="book-lightbox-gesture-hint">
-            두 손가락 확대·이동 · 더블 탭 2× 확대 · 화살표 이전/다음
+            두 손가락 확대·이동 · 더블 탭 2× 확대 · 화살표 이전/다음 · 상단 화풍 비교
           </p>
         </div>
       </div>

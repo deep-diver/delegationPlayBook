@@ -5,14 +5,14 @@ import BookLanding from './components/BookLanding.vue';
 import FullBookBanner from './components/FullBookBanner.vue';
 import ImageLightbox from './components/ImageLightbox.vue';
 import ArchDrawer from './components/ArchDrawer.vue';
-import ArchDrawerToggle from './components/ArchDrawerToggle.vue';
+import BookReaderToolbar from './components/BookReaderToolbar.vue';
 import './custom.css';
 
 export default {
   extends: DefaultTheme,
   Layout() {
     return h(DefaultTheme.Layout, null, {
-      'doc-before': () => h(ArchDrawerToggle),
+      'doc-before': () => h(BookReaderToolbar),
       'layout-bottom': () => h(ImageLightbox),
     });
   },

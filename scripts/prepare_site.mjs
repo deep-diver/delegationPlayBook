@@ -17,11 +17,15 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 const BOOK_DIR = path.join(ROOT_DIR, 'book');
 const BOOK_ASSETS_DIR = path.join(BOOK_DIR, 'assets');
+const BOOK_STYLES_DIR = path.join(BOOK_ASSETS_DIR, 'styles');
 
 const DOCS_DIR = path.join(ROOT_DIR, 'site', 'docs');
 const DOCS_ASSETS_DIR = path.join(DOCS_DIR, 'assets');
 const PUBLIC_DIR = path.join(DOCS_DIR, 'public');
 const PUBLIC_ASSETS_DIR = path.join(PUBLIC_DIR, 'assets');
+const PUBLIC_STYLES_DIR = path.join(PUBLIC_ASSETS_DIR, 'styles');
+
+const STYLE_VARIANTS = ['comic', 'blueprint'];
 
 const isStrict = process.argv.includes('--strict');
 
@@ -58,6 +62,10 @@ const EXPECTED_ASSETS = [
   'diag06_compounding_drawers.png',
   'diag07_human_sanctuary.png',
 ];
+
+const STYLE_ASSET_BASES = EXPECTED_ASSETS.filter(
+  (f) => f !== 'cover.png' && f !== 'og_card.png'
+).map((f) => f.replace(/\.png$/, ''));
 
 const CHAPTER_PIPELINE = [
   {
@@ -295,7 +303,44 @@ function syncAssets() {
     );
   }
 
-  return { totalCopied: existingFiles.length, missingAssets };
+  // Sync 29 comic + 29 blueprint = 58 WebP art-style variants into public/assets/styles/
+  let styleCopied = 0;
+  const missingStyleAssets = [];
+
+  for (const variant of STYLE_VARIANTS) {
+    const destStyleDir = path.join(PUBLIC_STYLES_DIR, variant);
+    fs.mkdirSync(destStyleDir, { recursive: true });
+    const srcStyleDir = path.join(BOOK_STYLES_DIR, variant);
+
+    for (const base of STYLE_ASSET_BASES) {
+      const fileName = `${base}.webp`;
+      const srcWebp = path.join(srcStyleDir, fileName);
+      if (fs.existsSync(srcWebp) && fs.statSync(srcWebp).isFile()) {
+        fs.copyFileSync(srcWebp, path.join(destStyleDir, fileName));
+        styleCopied++;
+      } else {
+        missingStyleAssets.push(`${variant}/${fileName}`);
+      }
+    }
+  }
+
+  if (missingStyleAssets.length > 0) {
+    if (isStrict) {
+      throw new Error(
+        `[prepare_site --strict] Missing ${missingStyleAssets.length}/58 style WebP assets: ${missingStyleAssets.slice(0, 10).join(', ')}${missingStyleAssets.length > 10 ? '...' : ''}`
+      );
+    } else {
+      console.warn(
+        `[prepare_site] Notice: ${styleCopied}/58 style WebP assets synced (${missingStyleAssets.length} still generating).`
+      );
+    }
+  }
+
+  const copiedPngCount = existingFiles.filter((f) =>
+    fs.statSync(path.join(BOOK_ASSETS_DIR, f)).isFile()
+  ).length;
+
+  return { totalCopied: copiedPngCount, missingAssets, styleCopied, missingStyleAssets };
 }
 
 const ARCH_DRAWER_ANCHORS = [
@@ -554,7 +599,7 @@ function main() {
   writeLandingPage();
 
   console.log(
-    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, assets: ${assetReport.totalCopied} (fallbacks: ${assetReport.missingAssets.length}), archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), full_book: ${chapterReport.fullBookLines} lines.`
+    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/31, style WebPs: ${assetReport.styleCopied}/58, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), full_book: ${chapterReport.fullBookLines} lines.`
   );
 }
 

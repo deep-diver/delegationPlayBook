@@ -266,6 +266,33 @@ body {
   color: var(--book-ink);
 }
 
+/* Editorial Inline External Source Citation Links */
+.vp-doc a[href^='http'] {
+  color: var(--book-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(43, 76, 126, 0.36);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: color 0.16s ease, text-decoration-color 0.16s ease, background-color 0.16s ease;
+}
+
+.vp-doc a[href^='http']:hover {
+  color: var(--book-slate);
+  text-decoration-color: var(--book-slate);
+  background-color: var(--book-slate-soft);
+  border-radius: 3px;
+}
+
+.dark .vp-doc a[href^='http'] {
+  text-decoration-color: rgba(130, 169, 227, 0.42);
+}
+
+.dark .vp-doc a[href^='http']:hover {
+  color: var(--book-slate-hover);
+  text-decoration-color: var(--book-slate-hover);
+}
+
 /* --------------------------------------------------------------------------
    Blockquotes & Epigraphs
    -------------------------------------------------------------------------- */
@@ -410,7 +437,7 @@ body {
   box-shadow: 0 10px 30px rgba(26, 26, 26, 0.1);
 }
 
-/* Dark mode: Frame #FAF9F6 pen-and-ink illustrations inside a warm off-white gallery card */
+/* Dark mode: Frame #FAF9F6 pen-and-ink / comic illustrations inside a warm off-white gallery card */
 .dark .vp-doc p.book-figure-frame img,
 .dark .vp-doc > div > p > img {
   background-color: #faf9f6;
@@ -418,6 +445,15 @@ body {
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+}
+
+/* Blueprint Art Style (#0F2544 Prussian Navy): Seamless dark framing with zero white card padding */
+html[data-art-style='blueprint'] .vp-doc p.book-figure-frame img:not([src*='cover']),
+html[data-art-style='blueprint'].dark .vp-doc p.book-figure-frame img:not([src*='cover']) {
+  background-color: #0f2544;
+  padding: 0;
+  border-color: rgba(92, 225, 230, 0.28);
+  box-shadow: 0 10px 30px rgba(8, 18, 34, 0.34);
 }
 
 .vp-doc p.book-figure-caption {
@@ -467,14 +503,27 @@ body {
 }
 
 .lightbox-nav-group,
+.lightbox-style-group,
 .lightbox-zoom-group {
   display: inline-flex;
   align-items: center;
-  gap: 0.32rem;
+  gap: 0.28rem;
   background: rgba(28, 32, 40, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 8px;
   padding: 0.22rem;
+}
+
+.lightbox-style-chip {
+  font-size: 0.77rem !important;
+  padding: 0.4rem 0.56rem !important;
+  color: rgba(250, 249, 246, 0.76) !important;
+}
+
+.lightbox-style-chip.active {
+  background: #2b4c7e !important;
+  border-color: #9ec0f5 !important;
+  color: #ffffff !important;
 }
 
 .lightbox-counter {
@@ -575,6 +624,12 @@ body {
   transform-origin: center center;
   will-change: transform;
   pointer-events: auto;
+}
+
+.book-lightbox-img.is-blueprint-art {
+  background: #0f2544;
+  padding: 0;
+  border: 1px solid rgba(92, 225, 230, 0.34);
 }
 
 .book-lightbox-footer {
@@ -1012,14 +1067,36 @@ mjx-container {
 
 .landing-drawer-callout {
   margin-top: 1.35rem;
-  padding: 1rem 1.3rem;
+  padding: 1.05rem 1.3rem;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1rem;
+  flex-direction: column;
+  gap: 0.85rem;
   background: var(--book-paper-elevated);
   border: 1px solid var(--book-border-strong);
   border-left: 3.5px solid var(--book-slate);
+  border-radius: 8px;
+}
+
+.landing-feature-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.95rem;
+}
+
+.landing-feature-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--book-border);
+}
+
+.landing-style-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.22rem;
+  background: var(--book-paper-alt);
+  border: 1px solid var(--book-border-strong);
   border-radius: 8px;
 }
 
@@ -1365,45 +1442,85 @@ mjx-container {
 }
 
 /* --------------------------------------------------------------------------
-   Collapsible Implementation Architecture Drawers (.arch-drawer & .arch-global-bar)
+   Unified Reader Control Bar (.book-reader-toolbar) & Collapsible Drawers (.arch-drawer)
    -------------------------------------------------------------------------- */
 
-.arch-global-bar {
-  max-width: 700px;
-  margin: 0 auto 1.5rem;
-  padding: 0.62rem 0.95rem;
+.book-reader-toolbar {
+  max-width: 740px;
+  margin: 0 auto 1.55rem;
+  padding: 0.52rem 0.78rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.7rem;
+  gap: 0.6rem 0.85rem;
   background: var(--book-paper-alt);
   border: 1px solid var(--book-border-strong);
   border-left: 3px solid var(--book-slate);
-  border-radius: 8px;
+  border-radius: 9px;
 }
 
-.arch-global-info {
+.reader-style-group {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.48rem;
-  font-size: 0.84rem;
-  line-height: 1.5;
-  color: var(--book-ink-secondary);
+  gap: 0.5rem;
 }
 
-.arch-global-icon {
-  color: var(--book-slate);
-  font-size: 0.95rem;
-  flex-shrink: 0;
-}
-
-.arch-global-text strong {
-  color: var(--book-ink);
+.reader-style-label {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.72rem;
   font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--book-ink-muted);
+  padding-left: 0.15rem;
 }
 
-.arch-global-btn {
+.reader-style-segments {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.2rem;
+  background: var(--book-paper);
+  border: 1px solid var(--book-border);
+  border-radius: 7px;
+}
+
+.reader-style-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--book-ink-secondary);
+  font-family: var(--vp-font-family-base);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1;
+  min-height: 34px;
+  padding: 0.38rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.reader-style-btn:hover {
+  color: var(--book-ink);
+  background: var(--book-slate-soft);
+}
+
+.reader-style-btn.active {
+  background: var(--book-paper-elevated);
+  border-color: var(--book-slate);
+  color: var(--book-slate);
+  font-weight: 700;
+  box-shadow: 0 1px 4px rgba(26, 26, 26, 0.07);
+}
+
+.reader-drawer-bulk-btn {
   appearance: none;
   border: 1px solid var(--book-border-strong);
   background: var(--book-paper-elevated);
@@ -1411,17 +1528,58 @@ mjx-container {
   font-family: var(--vp-font-family-base);
   font-size: 0.79rem;
   font-weight: 700;
-  padding: 0.42rem 0.78rem;
   min-height: 36px;
+  padding: 0.4rem 0.76rem;
   border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.arch-global-btn:hover {
+.reader-drawer-bulk-btn:hover {
   border-color: var(--book-slate);
   background: var(--book-slate-soft);
+}
+
+@media (max-width: 640px) {
+  .book-reader-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.62rem 0.72rem;
+    gap: 0.5rem;
+  }
+
+  .reader-style-group {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.32rem;
+  }
+
+  .reader-style-segments,
+  .landing-style-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: 100%;
+  }
+
+  .reader-style-btn {
+    min-height: 40px;
+    padding: 0.38rem 0.35rem;
+    font-size: 0.78rem;
+  }
+
+  .reader-drawer-bulk-btn {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  html[data-art-style='blueprint'].dark .vp-doc p.book-figure-frame img:not([src*='cover']) {
+    padding: 0;
+  }
 }
 
 .vp-doc > div > .arch-drawer {
