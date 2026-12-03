@@ -323,8 +323,21 @@ body {
 .vp-doc p.book-figure-frame {
   position: relative;
   max-width: 900px;
-  margin: 2.6rem auto 0.45rem;
+  margin: 2.6rem auto 2.4rem;
   text-align: center;
+}
+
+.vp-doc p.book-figure-frame > em {
+  display: block;
+  margin: 0.68rem auto 0.15rem;
+  max-width: 720px;
+  text-align: center;
+  font-style: normal;
+  font-family: var(--book-font-serif);
+  font-size: 0.89rem;
+  line-height: 1.62;
+  color: var(--book-ink-muted);
+  word-break: keep-all;
 }
 
 .vp-doc p.book-figure-frame::after {
@@ -1210,7 +1223,14 @@ mjx-container {
     width: calc(100% + 48px);
     max-width: calc(100% + 48px);
     margin-top: 2rem;
-    margin-bottom: 0.35rem;
+    margin-bottom: 2rem;
+  }
+
+  .vp-doc p.book-figure-frame > em {
+    max-width: 100%;
+    padding: 0 24px;
+    margin-top: 0.58rem;
+    font-size: 0.85rem;
   }
 
   .vp-doc p.book-figure-frame img:not([src*='cover']) {

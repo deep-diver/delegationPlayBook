@@ -101,7 +101,7 @@ const CHAPTER_PIPELINE = [
     dest: '04_last_one_second_check.md',
     route: '/04_last_one_second_check',
     navTitle: '4장. "다 끝났습니다"라는 정중한 거짓말',
-    pageTitle: '4장. "다 끝났습니다"라는 정중한 거짓말 — 400쪽 서류 더미에서 마지막 1초만 사람이 쥐는 기술',
+    pageTitle: '4장. "다 끝났습니다"라는 정중한 거짓말 — 407쪽 서류 더미에서 마지막 1초만 사람이 쥐는 기술',
     description:
       '요구사항 열다섯 개를 슬쩍 빼먹는 거짓 완료와 가짜 인용 스캔들을 넘어, 407쪽 문서 중 애매한 2건만 빨간 테두리로 띄워 1분 만에 검수를 끝내는 기술.',
   },

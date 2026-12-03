@@ -132,7 +132,9 @@ export default defineConfig({
               if (hasImage) {
                 tok.attrJoin('class', 'book-figure-frame');
               } else if (
-                /^\*(?:그림|표|Figure|Fig\.)\s*[0-9A-Za-z-]+/i.test(inlineTok.content.trim())
+                /^\*(?:서문\s*그림\.|(?:그림|표|Figure|Fig\.)\s*[0-9A-Za-z-]+)/i.test(
+                  inlineTok.content.trim()
+                )
               ) {
                 tok.attrJoin('class', 'book-figure-caption');
               }

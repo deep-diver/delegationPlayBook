@@ -145,6 +145,10 @@ function toggleTwoX() {
 
 function extractCaptionForImg(img: HTMLImageElement): string {
   const parentP = img.closest('p');
+  const inlineEm = parentP?.querySelector('em');
+  if (inlineEm && inlineEm.textContent?.trim()) {
+    return inlineEm.textContent.trim();
+  }
   const nextEl = parentP?.nextElementSibling;
   if (nextEl && nextEl.classList.contains('book-figure-caption')) {
     return nextEl.textContent?.trim() || img.alt || '';
