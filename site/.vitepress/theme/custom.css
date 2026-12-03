@@ -1664,6 +1664,26 @@ mjx-container {
   border-radius: 999px;
 }
 
+.arch-updated-tag {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #2e6f5e;
+  background: rgba(46, 111, 94, 0.1);
+  border: 1px solid rgba(46, 111, 94, 0.28);
+  padding: 0.1rem 0.46rem;
+  border-radius: 999px;
+}
+
+.dark .arch-updated-tag {
+  color: #7bd4bc;
+  background: rgba(46, 111, 94, 0.22);
+  border-color: rgba(123, 212, 188, 0.34);
+}
+
 .arch-case-ref {
   font-size: 0.76rem;
   font-weight: 500;
@@ -1861,6 +1881,22 @@ mjx-container {
   word-break: keep-all;
 }
 
+.arch-stage-protocol {
+  margin-top: auto;
+  padding: 0.14rem 0.4rem;
+  align-self: flex-start;
+  border-radius: 4px;
+  background: var(--book-paper-elevated);
+  border: 1px solid var(--book-border-strong);
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--book-slate);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .arch-stage-arrow {
   display: flex;
   align-items: center;
@@ -2009,7 +2045,121 @@ mjx-container {
   word-break: keep-all;
 }
 
-/* 3. Invariants & Gotcha */
+/* 3. Deep Architecture Specification (3-Column Grid) */
+.arch-deepspec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.58rem;
+}
+
+.arch-deepspec-card {
+  padding: 0.78rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--book-border-strong);
+  border-top-width: 3px;
+  background: var(--book-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 0.34rem;
+  min-width: 0;
+}
+
+.arch-deepspec-card.spec-boundary {
+  border-top-color: #c84b31;
+}
+
+.arch-deepspec-card.spec-contract {
+  border-top-color: #2b4c7e;
+}
+
+.arch-deepspec-card.spec-control {
+  border-top-color: #2e6f5e;
+}
+
+.dark .arch-deepspec-card.spec-control {
+  border-top-color: #5bb39b;
+}
+
+.arch-deepspec-label {
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--book-ink);
+}
+
+.arch-deepspec-card.spec-boundary .arch-deepspec-label {
+  color: var(--book-vermilion);
+}
+
+.arch-deepspec-card.spec-contract .arch-deepspec-label {
+  color: var(--book-slate);
+}
+
+.arch-deepspec-card.spec-control .arch-deepspec-label {
+  color: #2e6f5e;
+}
+
+.dark .arch-deepspec-card.spec-control .arch-deepspec-label {
+  color: #7bd4bc;
+}
+
+.arch-deepspec-text {
+  margin: 0 !important;
+  font-size: 0.82rem !important;
+  line-height: 1.58 !important;
+  color: var(--book-ink-secondary);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 4. Monospace Topology & Boundary Diagram */
+.arch-topology-wrap {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--book-border-strong);
+  background: #f1efe8;
+  overflow: hidden;
+}
+
+.dark .arch-topology-wrap {
+  background: #10151f;
+  border-color: #2f394a;
+}
+
+.vp-doc .arch-topology-pre {
+  margin: 0 !important;
+  padding: 0.85rem 1rem !important;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.74rem;
+  line-height: 1.54;
+  color: #1c2433;
+  background: transparent !important;
+}
+
+.dark .vp-doc .arch-topology-pre {
+  color: #dce6f7;
+}
+
+.vp-doc .arch-topology-pre code {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: transparent !important;
+  padding: 0 !important;
+  white-space: pre;
+}
+
+@media (max-width: 760px) {
+  .arch-deepspec-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 5. Invariants & Gotcha */
 .arch-section-bottom {
   gap: 0.7rem;
 }

@@ -2,6 +2,7 @@ export interface ArchStage {
   step: string;
   title: string;
   detail: string;
+  protocol?: string;
   tone: 'neutral' | 'ai' | 'gate' | 'human';
 }
 
@@ -12,14 +13,23 @@ export interface StackTrack {
   howItWorks: string[];
 }
 
+export interface DeepSpecItem {
+  category: 'boundary' | 'contract' | 'control';
+  label: string;
+  spec: string;
+}
+
 export interface ArchBlueprint {
   id: string;
   chapter: number;
   caseRef: string;
   title: string;
   teaser: string;
+  updatedAt?: string;
   pipeline: ArchStage[];
   tracks: [StackTrack, StackTrack];
+  deepSpec?: [DeepSpecItem, DeepSpecItem, DeepSpecItem];
+  topology?: string;
   invariants: string[];
   gotcha: string;
 }

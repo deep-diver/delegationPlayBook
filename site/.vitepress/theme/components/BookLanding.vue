@@ -236,10 +236,10 @@ const chapters: ChapterCard[] = [
           <div class="landing-feature-divider" aria-hidden="true"></div>
 
           <div class="landing-feature-row">
-            <span class="drawer-callout-badge">⚙ 14 BLUEPRINTS</span>
+            <span class="drawer-callout-badge">⚙ 14 BLUEPRINTS · 2026.12</span>
             <p>
-              각 장의 실제 사례마다 현존 도구·서비스로 구축하는
-              <strong>‘꺼내보는 구현 아키텍처 서랍 14종’</strong>을 내장했습니다. 궁금한 대목에서만 펼쳐보고 덮어두며 읽을 수 있습니다.
+              각 장의 실제 사례마다 2026년 최신 현존 도구·프로토콜로 구축하는
+              <strong>‘꺼내보는 심화 아키텍처 서랍 14종’</strong>(파이프라인 · 2트랙 스택 · 심화 제어 명세 · 토폴로지 도식)을 내장했습니다. 궁금한 대목에서만 펼쳐보고 덮어두며 읽을 수 있습니다.
             </p>
           </div>
         </div>

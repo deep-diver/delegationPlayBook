@@ -83,6 +83,9 @@ onUnmounted(() => {
       <div class="arch-header-main">
         <div class="arch-header-meta">
           <span class="arch-badge">⚙ 실제 구현 아키텍처</span>
+          <span v-if="blueprint.updatedAt" class="arch-updated-tag">
+            {{ blueprint.updatedAt }}
+          </span>
           <span class="arch-case-ref">{{ blueprint.caseRef }}</span>
         </div>
         <div class="arch-title">{{ blueprint.title }}</div>
@@ -96,7 +99,7 @@ onUnmounted(() => {
 
     <!-- Expanded Blueprint Content -->
     <div v-show="isOpen" class="arch-drawer-body">
-      <!-- 1. Responsive Pipeline Diagram -->
+      <!-- 1. Responsive Pipeline Diagram (+ per-stage protocol chip) -->
       <div class="arch-section">
         <div class="arch-section-head">
           <span class="arch-section-eyebrow">01 · SYSTEM PIPELINE</span>
@@ -114,6 +117,9 @@ onUnmounted(() => {
               <div class="arch-stage-step">{{ stage.step }}</div>
               <div class="arch-stage-title">{{ stage.title }}</div>
               <div class="arch-stage-detail">{{ stage.detail }}</div>
+              <span v-if="stage.protocol" class="arch-stage-protocol">
+                {{ stage.protocol }}
+              </span>
             </div>
             <div
               v-if="idx < blueprint.pipeline.length - 1"
@@ -170,10 +176,51 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- 3. Architectural Invariants & Operational Gotcha -->
+      <!-- 3. Deep Architecture Specification (3-Column Grid: Boundary / Contract / Control) -->
+      <div v-if="blueprint.deepSpec && blueprint.deepSpec.length" class="arch-section">
+        <div class="arch-section-head">
+          <span class="arch-section-eyebrow">03 · DEEP ARCHITECTURE SPEC · 심화 제어 명세</span>
+        </div>
+
+        <div class="arch-deepspec-grid">
+          <div
+            v-for="item in blueprint.deepSpec"
+            :key="item.category + item.label"
+            class="arch-deepspec-card"
+            :class="`spec-${item.category}`"
+          >
+            <div class="arch-deepspec-label">{{ item.label }}</div>
+            <p class="arch-deepspec-text">{{ item.spec }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Monospace Topology & Boundary Diagram -->
+      <div v-if="blueprint.topology" class="arch-section">
+        <div class="arch-section-head">
+          <span class="arch-section-eyebrow">
+            {{ blueprint.deepSpec?.length ? '04' : '03' }} · TOPOLOGY &amp; BOUNDARY · 아키텍처 토폴로지 도식
+          </span>
+        </div>
+
+        <div class="arch-topology-wrap">
+          <pre class="arch-topology-pre"><code>{{ blueprint.topology }}</code></pre>
+        </div>
+      </div>
+
+      <!-- 5. Architectural Invariants & Operational Gotcha -->
       <div class="arch-section arch-section-bottom">
         <div class="arch-invariants-box">
-          <div class="arch-section-eyebrow">03 · CORE INVARIANTS · 흔들리지 않는 설계 원칙</div>
+          <div class="arch-section-eyebrow">
+            {{
+              blueprint.deepSpec?.length && blueprint.topology
+                ? '05'
+                : blueprint.deepSpec?.length || blueprint.topology
+                  ? '04'
+                  : '03'
+            }}
+            · CORE INVARIANTS · 흔들리지 않는 설계 원칙
+          </div>
           <ul class="arch-invariants-list">
             <li v-for="(inv, iIdx) in blueprint.invariants" :key="iIdx">
               <span class="arch-check" aria-hidden="true">✓</span>
@@ -188,7 +235,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- 4. Bottom Quick-Fold Button -->
+      <!-- 6. Bottom Quick-Fold Button -->
       <div class="arch-drawer-footer no-print">
         <button type="button" class="arch-fold-btn" @click="closeFromBottom">
           서랍 덮어두기 ▴
