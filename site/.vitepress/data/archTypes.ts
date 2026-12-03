@@ -29,7 +29,9 @@ export interface ArchBlueprint {
   pipeline: ArchStage[];
   tracks: [StackTrack, StackTrack];
   deepSpec?: [DeepSpecItem, DeepSpecItem, DeepSpecItem];
-  topology?: string;
+  topologyImage: string;
+  topologyCaption: string;
+  verifyChecklist: string[];
   invariants: string[];
   gotcha: string;
 }

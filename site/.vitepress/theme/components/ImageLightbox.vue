@@ -11,6 +11,7 @@ import {
 
 interface GalleryItem {
   baseName: string | null;
+  isArchDiagram: boolean;
   inkSrc: string;
   fallbackSrc: string;
   alt: string;
@@ -57,6 +58,7 @@ const currentItem = computed<GalleryItem>(() => {
   return (
     gallery.value[currentIndex.value] || {
       baseName: null,
+      isArchDiagram: false,
       inkSrc: '',
       fallbackSrc: '',
       alt: '',
@@ -170,6 +172,15 @@ function toggleTwoX() {
 }
 
 function extractCaptionForImg(img: HTMLImageElement): string {
+  const archFig = img.closest('.arch-topology-figure');
+  if (archFig) {
+    const capText = archFig.querySelector('.arch-topology-caption-text');
+    if (capText && capText.textContent?.trim()) {
+      return capText.textContent.trim();
+    }
+    return img.alt || '';
+  }
+
   const parentP = img.closest('p');
   const inlineEm = parentP?.querySelector('em');
   if (inlineEm && inlineEm.textContent?.trim()) {
@@ -184,10 +195,14 @@ function extractCaptionForImg(img: HTMLImageElement): string {
 
 function buildGalleryItem(el: HTMLImageElement): GalleryItem {
   const baseName = extractStyleAssetBase(el);
+  const isArchDiagram = Boolean(
+    el.classList.contains('arch-topology-img') || el.closest('.arch-topology-figure')
+  );
   return {
     baseName,
+    isArchDiagram,
     inkSrc: el.dataset.inkSrc || '',
-    fallbackSrc: el.currentSrc || el.src,
+    fallbackSrc: el.currentSrc || el.getAttribute('src') || el.src,
     alt: el.alt || '',
     caption: extractCaptionForImg(el),
   };
@@ -195,7 +210,10 @@ function buildGalleryItem(el: HTMLImageElement): GalleryItem {
 
 function openWithImg(clickedImg: HTMLImageElement, inDoc: Element) {
   const allImgs = Array.from(inDoc.querySelectorAll('img')).filter(
-    (el) => !el.closest('a') && !el.closest('.no-print')
+    (el) =>
+      !el.closest('a') &&
+      !el.closest('.no-print') &&
+      !el.closest('.arch-drawer:not(.is-open)')
   );
 
   const items: GalleryItem[] = allImgs.map(buildGalleryItem);
@@ -243,7 +261,7 @@ function handleDocumentClick(e: MouseEvent) {
   if (target.tagName === 'IMG') {
     img = target as HTMLImageElement;
   } else {
-    const frame = target.closest('.book-figure-frame');
+    const frame = target.closest('.book-figure-frame, .arch-topology-figure');
     if (frame) {
       img = frame.querySelector('img');
     }
@@ -585,7 +603,10 @@ onUnmounted(() => {
             ref="imgRef"
             :key="currentIndex"
             class="book-lightbox-img"
-            :class="{ 'is-blueprint-art': Boolean(currentItem.baseName) && currentArtStyle === 'blueprint' }"
+            :class="{
+              'is-blueprint-art': Boolean(currentItem.baseName) && currentArtStyle === 'blueprint',
+              'is-arch-diagram': currentItem.isArchDiagram,
+            }"
             :src="activeImgSrc"
             :alt="currentItem.alt"
             :style="imgTransformStyle"
@@ -600,7 +621,11 @@ onUnmounted(() => {
             {{ currentItem.caption }}
           </p>
           <p class="book-lightbox-gesture-hint">
-            두 손가락 확대·이동 · 더블 탭 2× 확대 · 화살표 이전/다음 · 상단 화풍 비교
+            두 손가락 확대·이동 · 더블 탭 2× 확대 · 화살표 이전/다음<template
+              v-if="currentItem.baseName"
+            >
+              · 상단 화풍 비교
+            </template>
           </p>
         </div>
       </div>

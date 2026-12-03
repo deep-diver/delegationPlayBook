@@ -18,12 +18,14 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 const BOOK_DIR = path.join(ROOT_DIR, 'book');
 const BOOK_ASSETS_DIR = path.join(BOOK_DIR, 'assets');
 const BOOK_STYLES_DIR = path.join(BOOK_ASSETS_DIR, 'styles');
+const BOOK_ARCH_DIR = path.join(BOOK_ASSETS_DIR, 'arch');
 
 const DOCS_DIR = path.join(ROOT_DIR, 'site', 'docs');
 const DOCS_ASSETS_DIR = path.join(DOCS_DIR, 'assets');
 const PUBLIC_DIR = path.join(DOCS_DIR, 'public');
 const PUBLIC_ASSETS_DIR = path.join(PUBLIC_DIR, 'assets');
 const PUBLIC_STYLES_DIR = path.join(PUBLIC_ASSETS_DIR, 'styles');
+const PUBLIC_ARCH_DIR = path.join(PUBLIC_ASSETS_DIR, 'arch');
 
 const STYLE_VARIANTS = ['ink', 'comic', 'blueprint'];
 
@@ -342,11 +344,58 @@ function syncAssets() {
     }
   }
 
+  // Sync 14 architecture topology & trust boundary WebP diagrams into public/assets/arch/
+  let archCopied = 0;
+  const missingArchAssets = [];
+  fs.mkdirSync(PUBLIC_ARCH_DIR, { recursive: true });
+
+  for (const anchor of ARCH_DRAWER_ANCHORS) {
+    const fileName = `${anchor.id}.webp`;
+    const srcArch = path.join(BOOK_ARCH_DIR, fileName);
+    if (fs.existsSync(srcArch) && fs.statSync(srcArch).isFile()) {
+      fs.copyFileSync(srcArch, path.join(PUBLIC_ARCH_DIR, fileName));
+      archCopied++;
+    } else {
+      missingArchAssets.push(`arch/${fileName}`);
+    }
+  }
+
+  if (missingArchAssets.length > 0) {
+    if (isStrict) {
+      throw new Error(
+        `[prepare_site --strict] Missing ${missingArchAssets.length}/${ARCH_DRAWER_ANCHORS.length} architecture topology WebP assets: ${missingArchAssets.join(', ')}`
+      );
+    } else {
+      console.warn(
+        `[prepare_site] Notice: ${archCopied}/${ARCH_DRAWER_ANCHORS.length} architecture topology WebP assets synced (${missingArchAssets.length} missing).`
+      );
+    }
+  }
+
+  if (isStrict && fs.existsSync(BOOK_ARCH_DIR)) {
+    const expectedArchSet = new Set(ARCH_DRAWER_ANCHORS.map((a) => `${a.id}.webp`));
+    const extraArchFiles = fs
+      .readdirSync(BOOK_ARCH_DIR)
+      .filter((f) => !f.startsWith('.') && !expectedArchSet.has(f));
+    if (extraArchFiles.length > 0) {
+      throw new Error(
+        `[prepare_site --strict] Unexpected extra files in book/assets/arch/: ${extraArchFiles.join(', ')}`
+      );
+    }
+  }
+
   const copiedPngCount = existingFiles.filter((f) =>
     fs.statSync(path.join(BOOK_ASSETS_DIR, f)).isFile()
   ).length;
 
-  return { totalCopied: copiedPngCount, missingAssets, styleCopied, missingStyleAssets };
+  return {
+    totalCopied: copiedPngCount,
+    missingAssets,
+    styleCopied,
+    missingStyleAssets,
+    archCopied,
+    missingArchAssets,
+  };
 }
 
 const ARCH_DRAWER_ANCHORS = [
@@ -605,7 +654,7 @@ function main() {
   writeLandingPage();
 
   console.log(
-    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/31, style WebPs: ${assetReport.styleCopied}/87, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), full_book: ${chapterReport.fullBookLines} lines.`
+    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/31, style WebPs: ${assetReport.styleCopied}/87, arch WebPs: ${assetReport.archCopied}/${ARCH_DRAWER_ANCHORS.length}, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), full_book: ${chapterReport.fullBookLines} lines.`
   );
 }
 

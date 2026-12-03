@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { withBase } from 'vitepress';
 import { ARCH_BLUEPRINTS_BY_ID } from '../../data/archBlueprints';
 import type { ArchBlueprint } from '../../data/archTypes';
 
@@ -10,6 +11,7 @@ const props = defineProps<{
 const isOpen = ref(false);
 const activeTab = ref<0 | 1>(0);
 const drawerEl = ref<HTMLElement | null>(null);
+const checkedVerify = ref<Record<number, boolean>>({});
 
 const blueprint = computed<ArchBlueprint | undefined>(() => {
   return ARCH_BLUEPRINTS_BY_ID[props.id];
@@ -19,6 +21,30 @@ const activeTrack = computed(() => {
   if (!blueprint.value) return null;
   return blueprint.value.tracks[activeTab.value] || blueprint.value.tracks[0];
 });
+
+const resolvedTopologySrc = computed(() => {
+  if (!blueprint.value) return '';
+  const raw = blueprint.value.topologyImage || `/assets/arch/${blueprint.value.id}.webp`;
+  if (
+    raw.startsWith('http://') ||
+    raw.startsWith('https://') ||
+    raw.startsWith('/delegationPlayBook/')
+  ) {
+    return raw;
+  }
+  return withBase(raw);
+});
+
+const completedVerifyCount = computed(() => {
+  return Object.values(checkedVerify.value).filter(Boolean).length;
+});
+
+function toggleVerifyItem(idx: number) {
+  checkedVerify.value = {
+    ...checkedVerify.value,
+    [idx]: !checkedVerify.value[idx],
+  };
+}
 
 function notifyStateChange() {
   if (typeof window !== 'undefined') {
@@ -97,12 +123,12 @@ onUnmounted(() => {
       </span>
     </button>
 
-    <!-- Expanded Blueprint Content -->
+    <!-- Expanded Practical Blueprint Content -->
     <div v-show="isOpen" class="arch-drawer-body">
       <!-- 1. Responsive Pipeline Diagram (+ per-stage protocol chip) -->
       <div class="arch-section">
         <div class="arch-section-head">
-          <span class="arch-section-eyebrow">01 · SYSTEM PIPELINE</span>
+          <span class="arch-section-eyebrow">01 · SYSTEM PIPELINE · 한눈에 보는 실행 흐름</span>
           <div class="arch-tone-legend" aria-hidden="true">
             <span class="legend-dot tone-neutral">입력·저장</span>
             <span class="legend-dot tone-ai">AI 추론</span>
@@ -133,14 +159,47 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- 2. Two-Tab Execution Environment Switcher -->
-      <div v-if="activeTrack" class="arch-section">
+      <!-- 2. Generated Architecture & Trust Boundary Diagram (1:1 WebP + Lightbox Zoom) -->
+      <div v-if="resolvedTopologySrc" class="arch-section">
         <div class="arch-section-head">
-          <span class="arch-section-eyebrow">02 · IMPLEMENTATION STACK</span>
-          <span class="arch-section-hint">내 환경에 맞는 탭을 골라 확인하세요</span>
+          <span class="arch-section-eyebrow">
+            02 · TOPOLOGY &amp; BOUNDARY · 아키텍처·신뢰 경계 도판
+          </span>
+          <span class="arch-section-hint no-print">도판을 누르면 크게 확대됩니다</span>
         </div>
 
-        <div class="arch-tabs" role="tablist" aria-label="구현 수준 선택">
+        <figure class="arch-topology-figure">
+          <div class="arch-topology-img-frame">
+            <img
+              class="arch-topology-img"
+              :src="resolvedTopologySrc"
+              :alt="`${blueprint.title} 아키텍처 및 신뢰 경계 도판`"
+              width="1536"
+              height="1536"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <figcaption class="arch-topology-caption">
+            <span class="arch-topology-caption-text">
+              {{
+                blueprint.topologyCaption ||
+                `${blueprint.title} — 핵심 신뢰 경계와 데이터 흐름 구조도`
+              }}
+            </span>
+            <span class="arch-topology-zoom-pill no-print">⤢ 터치·클릭해 크게 보기</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- 3. Two-Tab Practical Step-by-Step Setup Guide -->
+      <div v-if="activeTrack" class="arch-section">
+        <div class="arch-section-head">
+          <span class="arch-section-eyebrow">03 · PRACTICAL GUIDE · 따라 하는 실전 세팅 절차</span>
+          <span class="arch-section-hint">내 환경에 맞는 트랙을 골라 순서대로 세팅하세요</span>
+        </div>
+
+        <div class="arch-tabs" role="tablist" aria-label="구현 환경 선택">
           <button
             v-for="(track, tIdx) in blueprint.tracks"
             :key="track.label"
@@ -168,18 +227,24 @@ onUnmounted(() => {
           </div>
 
           <ol class="arch-how-list">
-            <li v-for="(stepText, sIdx) in activeTrack.howItWorks" :key="sIdx">
-              <span class="arch-how-num">{{ sIdx + 1 }}</span>
+            <li
+              v-for="(stepText, sIdx) in activeTrack.howItWorks"
+              :key="sIdx"
+              class="arch-step-card"
+            >
+              <span class="arch-step-badge">STEP {{ sIdx + 1 }}</span>
               <span class="arch-how-text">{{ stepText }}</span>
             </li>
           </ol>
         </div>
       </div>
 
-      <!-- 3. Deep Architecture Specification (3-Column Grid: Boundary / Contract / Control) -->
+      <!-- 4. Deep Architecture Specification (3-Column Grid: Boundary / Contract / Control) -->
       <div v-if="blueprint.deepSpec && blueprint.deepSpec.length" class="arch-section">
         <div class="arch-section-head">
-          <span class="arch-section-eyebrow">03 · DEEP ARCHITECTURE SPEC · 심화 제어 명세</span>
+          <span class="arch-section-eyebrow">
+            04 · CORE GUARDRAILS · 권한 경계 · 데이터 계약 · 장애 제어
+          </span>
         </div>
 
         <div class="arch-deepspec-grid">
@@ -195,32 +260,46 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- 4. Monospace Topology & Boundary Diagram -->
-      <div v-if="blueprint.topology" class="arch-section">
+      <!-- 5. Pre-Flight Verification Checklist (3 Hands-On Tests Before Going Live) -->
+      <div
+        v-if="blueprint.verifyChecklist && blueprint.verifyChecklist.length"
+        class="arch-section"
+      >
         <div class="arch-section-head">
           <span class="arch-section-eyebrow">
-            {{ blueprint.deepSpec?.length ? '04' : '03' }} · TOPOLOGY &amp; BOUNDARY · 아키텍처 토폴로지 도식
+            {{ blueprint.deepSpec?.length ? '05' : '04' }} · PRE-FLIGHT CHECKLIST · 가동 전 검증 테스트 3가지
+          </span>
+          <span class="arch-verify-progress no-print">
+            눌러서 점검 · {{ completedVerifyCount }}/{{ blueprint.verifyChecklist.length }} 확인
           </span>
         </div>
 
-        <div class="arch-topology-wrap">
-          <pre class="arch-topology-pre"><code>{{ blueprint.topology }}</code></pre>
+        <div class="arch-verify-list" role="group" aria-label="가동 전 실전 검증 테스트">
+          <button
+            v-for="(testItem, vIdx) in blueprint.verifyChecklist"
+            :key="vIdx"
+            type="button"
+            role="checkbox"
+            class="arch-verify-card"
+            :class="{ 'is-checked': Boolean(checkedVerify[vIdx]) }"
+            :aria-checked="Boolean(checkedVerify[vIdx])"
+            @click="toggleVerifyItem(vIdx)"
+          >
+            <span class="arch-verify-box" aria-hidden="true">
+              {{ checkedVerify[vIdx] ? '✓' : '' }}
+            </span>
+            <span class="arch-verify-content">
+              <span class="arch-verify-tag">TEST {{ vIdx + 1 }}</span>
+              <span class="arch-verify-text">{{ testItem }}</span>
+            </span>
+          </button>
         </div>
       </div>
 
-      <!-- 5. Architectural Invariants & Operational Gotcha -->
+      <!-- 6. Core Invariants & Practical Gotcha -->
       <div class="arch-section arch-section-bottom">
         <div class="arch-invariants-box">
-          <div class="arch-section-eyebrow">
-            {{
-              blueprint.deepSpec?.length && blueprint.topology
-                ? '05'
-                : blueprint.deepSpec?.length || blueprint.topology
-                  ? '04'
-                  : '03'
-            }}
-            · CORE INVARIANTS · 흔들리지 않는 설계 원칙
-          </div>
+          <div class="arch-section-eyebrow">CORE INVARIANTS · 흔들리지 않는 설계 원칙</div>
           <ul class="arch-invariants-list">
             <li v-for="(inv, iIdx) in blueprint.invariants" :key="iIdx">
               <span class="arch-check" aria-hidden="true">✓</span>
@@ -230,12 +309,12 @@ onUnmounted(() => {
         </div>
 
         <div class="arch-gotcha-box">
-          <span class="arch-gotcha-label">실전 주의점</span>
+          <span class="arch-gotcha-label">실전 함정</span>
           <p class="arch-gotcha-text">{{ blueprint.gotcha }}</p>
         </div>
       </div>
 
-      <!-- 6. Bottom Quick-Fold Button -->
+      <!-- 7. Bottom Quick-Fold Button -->
       <div class="arch-drawer-footer no-print">
         <button type="button" class="arch-fold-btn" @click="closeFromBottom">
           서랍 덮어두기 ▴
