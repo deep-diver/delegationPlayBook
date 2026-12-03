@@ -298,8 +298,135 @@ function syncAssets() {
   return { totalCopied: existingFiles.length, missingAssets };
 }
 
+const ARCH_DRAWER_ANCHORS = [
+  {
+    id: 'ch01-mail-triage',
+    src: '01_do_it_myself_trap.md',
+    afterLine:
+      '*그림 1-3. 매일 5분씩 평생 잡무를 끌어안는 가파른 직선과, 첫 사흘의 세팅 뒤 완만해져 매주 6시간을 남겨주는 편집자석의 시간 격차*',
+  },
+  {
+    id: 'ch01-workslop-gate',
+    src: '01_do_it_myself_trap.md',
+    afterLine:
+      '*그림 1-4. 컨베이어 벨트 앞의 검수 판사 자리에서 내려와, 80점 초안을 10분만 다듬는 편집자석으로 옮겨 앉을 때 내 시간이 남는다*',
+  },
+  {
+    id: 'ch02-reverse-interview',
+    src: '02_alien_intern_briefing.md',
+    afterLine:
+      '*그림 2-3. 한 줄 지시로 뻔한 평균값 글을 받는 대신, AI가 먼저 나를 취재해 머릿속 빈칸을 채우게 만들면 결과물의 결이 달라진다*',
+  },
+  {
+    id: 'ch02-voice-style-pipeline',
+    src: '02_alien_intern_briefing.md',
+    afterLine:
+      '*그림 2-4. 백지 매뉴얼 앞에서 막막해하는 대신 먼저 질문을 받고, 음성 메모와 옛 글을 건넨 뒤 세 줄 복창과 10분 샘플로 방향을 맞춘다*',
+  },
+  {
+    id: 'ch03-draft-only-inbox',
+    src: '03_safe_first_step.md',
+    afterLine: '우리가 \'보내기\' 버튼까지 한꺼번에 넘겨주려 했기 때문이다.',
+  },
+  {
+    id: 'ch03-readonly-briefing',
+    src: '03_safe_first_step.md',
+    afterLine:
+      '*그림 3-3. 쏟아지는 메일 더미를 아침 브리핑과 임시보관함 초안, 약어 질문으로 걸러 받으면 사람은 30초 검토 후 직접 발송만 누르면 된다*',
+  },
+  {
+    id: 'ch04-offline-grid-verifier',
+    src: '04_last_one_second_check.md',
+    afterLine:
+      '1인 사업자나 운영 담당자라면 오늘 들어온 고객 문의 서른 건을 대화창에 붙여 넣고, 단순 안내 건은 아래로 접어 둔 채 환불 조짐이나 납기 변경이 담긴 애매한 두 건만 원문 그대로 맨 위로 뽑게 하면 1초 만에 가장 급한 불부터 끄게 된다.',
+  },
+  {
+    id: 'ch04-deterministic-split',
+    src: '04_last_one_second_check.md',
+    afterLine:
+      '*그림 4-4. 수식 대조와 원문 발췌는 기계에게 시키고, 사람은 맨 위에 올라온 애매한 예외 항목만 마지막 1초에 판정한다*',
+  },
+  {
+    id: 'ch05-async-sandbox',
+    src: '05_overnight_brakes.md',
+    afterLine:
+      '*그림 5-3. 5초마다 화면을 지키는 자판기 구경을 멈추고, 핵심 조건 세 가지만 답한 뒤 자리를 비워 결과물만 검수하는 비동기 위임*',
+  },
+  {
+    id: 'ch05-circuit-breakers',
+    src: '05_overnight_brakes.md',
+    afterLine:
+      '*그림 5-4. 화면 앞을 떠나기 전에 반드시 걸어두어야 할 3회 실패 정지선, 일·월 예산 차단기, 금요일 생존 신호의 삼중 안전장치*',
+  },
+  {
+    id: 'ch06-context-hygiene',
+    src: '06_compounding_notes.md',
+    afterLine:
+      '*그림 6-2. 창을 닫으면 증발하는 채팅창 사과 쳇바퀴에서 빠져나오려면, 내가 고친 차이를 한 줄 원칙으로 뽑아 영구 기준 노트에 적립해야 한다*',
+  },
+  {
+    id: 'ch06-three-drawers',
+    src: '06_compounding_notes.md',
+    afterLine:
+      '매번 배경 설명을 복사해 붙여넣던 채팅 상대가 비로소 내 서류 캐비닛을 꿰뚫는 전속 AI 비서로 승격된 순간이었다.',
+  },
+  {
+    id: 'ch07-human-in-the-loop',
+    src: '07_human_last_line.md',
+    afterLine:
+      '내 손의 감각을 주기적으로 벼려둘 때 비로소 기계가 내놓은 결과물의 무게를 정확히 재는 눈이 평생 살아남는다.',
+  },
+  {
+    id: 'ch07-four-week-stack',
+    src: '07_human_last_line.md',
+    afterLine:
+      '평생 혼자 뛰던 실무자의 일상은 거창한 결심이 아니라 이 조용한 30분의 첫 바퀴와 4주의 작은 계단에서 바뀐다.',
+  },
+];
+
+function injectArchDrawers(markdownContent, anchorsToApply, contextLabel) {
+  if (!anchorsToApply || anchorsToApply.length === 0) {
+    return { content: markdownContent, injectedCount: 0 };
+  }
+
+  const lines = markdownContent.split('\n');
+  const matchCounts = new Map(anchorsToApply.map((a) => [a.id, 0]));
+  const out = [];
+
+  for (const line of lines) {
+    out.push(line);
+    const trimmed = line.trim();
+    for (const anchor of anchorsToApply) {
+      if (trimmed === anchor.afterLine) {
+        out.push('', `<ArchDrawer id="${anchor.id}" />`);
+        matchCounts.set(anchor.id, (matchCounts.get(anchor.id) || 0) + 1);
+      }
+    }
+  }
+
+  const unmatched = [];
+  for (const anchor of anchorsToApply) {
+    const count = matchCounts.get(anchor.id) || 0;
+    if (count !== 1) {
+      unmatched.push(`${anchor.id} (matched ${count}x)`);
+    }
+  }
+
+  if (unmatched.length > 0) {
+    const msg = `[prepare_site] Anchor mismatch in ${contextLabel}: ${unmatched.join(', ')}`;
+    if (isStrict) {
+      throw new Error(msg);
+    }
+    console.warn(msg);
+  }
+
+  const totalInjected = Array.from(matchCounts.values()).reduce((sum, n) => sum + n, 0);
+  return { content: out.join('\n'), injectedCount: totalInjected };
+}
+
 function syncChapters() {
   const missingChapters = [];
+  let chapterDrawersInjected = 0;
 
   for (let i = 0; i < CHAPTER_PIPELINE.length; i++) {
     const item = CHAPTER_PIPELINE[i];
@@ -329,6 +456,14 @@ function syncChapters() {
     }
 
     const transformed = transformMarkdownContent(rawContent);
+    const chapterAnchors = ARCH_DRAWER_ANCHORS.filter((a) => a.src === item.src);
+    const { content: withDrawers, injectedCount } = injectArchDrawers(
+      transformed,
+      chapterAnchors,
+      `book/${item.src}`
+    );
+    chapterDrawersInjected += injectedCount;
+
     const frontmatter = buildFrontmatter({
       title: item.pageTitle,
       description: item.description,
@@ -336,7 +471,7 @@ function syncChapters() {
       next: nextItem,
     });
 
-    fs.writeFileSync(destPath, frontmatter + transformed, 'utf8');
+    fs.writeFileSync(destPath, frontmatter + withDrawers, 'utf8');
   }
 
   if (isStrict && missingChapters.length > 0) {
@@ -353,6 +488,13 @@ function syncChapters() {
   const rawFullBook = fs.readFileSync(fullBookSrc, 'utf8');
   fs.copyFileSync(fullBookSrc, path.join(PUBLIC_DIR, 'full_book.md'));
 
+  const transformedFullBook = transformMarkdownContent(rawFullBook);
+  const { content: fullBookWithDrawers, injectedCount: fullBookDrawers } = injectArchDrawers(
+    transformedFullBook,
+    ARCH_DRAWER_ANCHORS,
+    'book/full_book.md'
+  );
+
   const fullBookWeb =
     buildFrontmatter({
       title: '전 권 통독 합본 — 평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북',
@@ -362,11 +504,16 @@ function syncChapters() {
       next: false,
     }) +
     `<FullBookBanner />\n\n` +
-    transformMarkdownContent(rawFullBook);
+    fullBookWithDrawers;
 
   fs.writeFileSync(path.join(DOCS_DIR, 'full_book.md'), fullBookWeb, 'utf8');
 
-  return { missingChapters, fullBookLines: rawFullBook.split('\n').length };
+  return {
+    missingChapters,
+    fullBookLines: rawFullBook.split('\n').length,
+    chapterDrawersInjected,
+    fullBookDrawers,
+  };
 }
 
 function writeLandingPage() {
@@ -407,7 +554,7 @@ function main() {
   writeLandingPage();
 
   console.log(
-    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, assets: ${assetReport.totalCopied} (fallbacks: ${assetReport.missingAssets.length}), full_book: ${chapterReport.fullBookLines} lines.`
+    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, assets: ${assetReport.totalCopied} (fallbacks: ${assetReport.missingAssets.length}), archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), full_book: ${chapterReport.fullBookLines} lines.`
   );
 }
 

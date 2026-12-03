@@ -161,8 +161,8 @@ const chapters: ChapterCard[] = [
               />
             </div>
             <div class="cover-caption">
-              <span>21 REAL CASES · 29 ILLUSTRATIONS</span>
-              <span>서문 · 전 7장 · 부록 · 도판 29점 수록</span>
+              <span>21 CASES · 29 VISUALS · 14 BLUEPRINTS</span>
+              <span>서문 · 전 7장 · 도판 29점 · 구현 서랍 14종</span>
             </div>
           </a>
         </div>
@@ -196,6 +196,14 @@ const chapters: ChapterCard[] = [
               3회 실패 정지와 요금 한도 차단기를 걸고 화면 앞을 떠나며, 창을 닫기 전 10초 동안 수정한 차이를 세 칸 서랍에 적립한다. 그렇게 되찾은 주당 6시간의 여백 위에서 위로와 우선순위, 최종 서명만큼은 내 손으로 지킨다.
             </p>
           </div>
+        </div>
+
+        <div class="landing-drawer-callout">
+          <span class="drawer-callout-badge">⚙ INTERACTIVE EDITION</span>
+          <p>
+            각 장의 실제 사례마다 현존 도구·서비스로 구축하는
+            <strong>‘꺼내보는 구현 아키텍처 서랍 14종’</strong>을 내장했습니다. 본문은 10년 뒤에도 읽히는 이야기 흐름 그대로 읽고, 실제 구축 구조가 궁금한 대목에서만 펼쳐보고 덮어두며 읽을 수 있습니다.
+          </p>
         </div>
       </div>
     </section>
