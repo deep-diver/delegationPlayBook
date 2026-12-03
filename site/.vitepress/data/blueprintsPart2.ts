@@ -416,7 +416,7 @@ export const blueprintsPart2: ArchBlueprint[] = [
         howItWorks: [
           '1번 서랍(전역 맞춤 지침 · 15줄 안팎): 계정의 공통 맞춤 지침에는 직무, 주 독자, 결론 선행 순서, 짧은 호흡, 미확인 수치 빈칸 기준처럼 모든 업무에 변함없이 쓰이는 얇은 나침반만 고정한다.',
           '2번 서랍(진행 중 과제 공간): 현재 매달리는 단일 과제의 목표·마감·어제 확정된 결정 5줄만 Claude Projects/Cowork나 ChatGPT Projects의 활성 과제 메모에 두고, 과제가 끝나면 즉시 보관함 폴더로 내려 맥락 오염을 차단한다.',
-          '3번 서랍(역할별 Skills·근거 서재 분리): Gmail·Docs·Drive 어디서나 `/`·`@`로 인라인 중첩 호출되는 Gemini Skills, Google Workspace Studio의 Ask NotebookLM 플로우, 역할별 Claude Projects와 NotebookLM에 보고·영업·응대·정산 절차서를 모자 단위로 쪼개 둔다.',
+          '3번 서랍(역할별 Skills·근거 서재 분리): Gmail·Docs·Drive 어디서나 슬래시(/)나 골뱅이(@)로 인라인 중첩 호출되는 Gemini Skills, Google Workspace Studio의 Ask NotebookLM 플로우, 역할별 Claude Projects와 NotebookLM에 보고·영업·응대·정산 절차서를 모자 단위로 쪼개 둔다.',
           '사내 보안망 1단계 치환 운용: 프로젝트 공간이나 스킬을 쓸 수 없는 일반 대화창이라면 1번 서랍 15줄만 메모장에 고정하고, 2·3번 서랍은 로컬 폴더에 역할별 텍스트 파일로 저장해 해당 업무 시작 시 필요한 1장만 복사해 붙여 넣는다.',
         ],
       },
