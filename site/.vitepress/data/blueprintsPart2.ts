@@ -440,8 +440,8 @@ export const blueprintsPart2: ArchBlueprint[] = [
   },
   {
     id: 'ch07-human-in-the-loop',
-    chapter: 7,
-    caseRef: '7.1~7.2절 · 에어캐나다 판결 · 법률 AI 디자이너 사라의 오류 비용 경계선 & 4대 성역 · 의도적 비위임',
+    chapter: 10,
+    caseRef: '10.1~10.2절 · 에어캐나다 판결 · 법률 AI 디자이너 사라의 오류 비용 경계선 & 4대 성역 · 의도적 비위임',
     title: '고위험 영역 인간 승인 게이트(HITL) & 결론 차단 실전 세팅',
     teaser: '성능이 아니라 오류 비용으로 위임선을 긋고, 단정 결론 필드 제거·exit code 2 차단·승인 장벽으로 4대 성역을 지키는 세팅 가이드',
     updatedAt: '2026.12 최신 기준',
@@ -551,8 +551,8 @@ export const blueprintsPart2: ArchBlueprint[] = [
   },
   {
     id: 'ch07-four-week-stack',
-    chapter: 7,
-    caseRef: '7.3절 · 팀 페리스 가역적 실험 · 월요일 아침 30분 첫 바퀴 & 4주 확장 사다리',
+    chapter: 10,
+    caseRef: '10.3절 · 팀 페리스 가역적 실험 · 월요일 아침 30분 첫 바퀴 & 4주 확장 사다리',
     title: '1주 차 → 4주 차 2026년 최신 도구 단계별 스택 진화 실전 로드맵',
     teaser: '첫날부터 무리한 자동화를 짓지 않고, 1주 웹 채팅에서 4주 클라우드 에이전트·microVM·4중 브레이커·OTel까지 매주 1계단씩 올리는 세팅 가이드',
     updatedAt: '2026.12 최신 기준',

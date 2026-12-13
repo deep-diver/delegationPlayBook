@@ -13,7 +13,7 @@ export default defineConfig({
   title: 'AI 에이전트 위임 플레이북',
   titleTemplate: ':title — AI 에이전트 위임 플레이북',
   description:
-    '설명할 시간에 내가 하고 말던 습관을 버리고 진짜 내 시간을 되찾는 첫 위임의 기록. 스물한 건의 실제 실패와 돌파 사례로 읽는 디지털 단행본.',
+    '설명할 시간에 내가 하고 말던 습관을 버리고 진짜 내 시간을 되찾는 첫 위임의 기록. 3부 10장·16만 자·서른네 묶음의 실제 실패와 돌파 사례로 읽는 디지털 단행본.',
   cleanUrls: true,
   lastUpdated: false,
 
@@ -118,7 +118,7 @@ export default defineConfig({
             const headingText = (tokens[i + 1].content || '').trim();
             const isMajorSection =
               (tok.tag === 'h2' && (/^서문(?:\.|\s|$)/.test(headingText) || /^차례$/.test(headingText))) ||
-              (tok.tag === 'h1' && /^(?:[1-7]장\.|부록\.)/.test(headingText));
+              (tok.tag === 'h1' && /^(?:(?:10|[1-9])장\.|부록\.)/.test(headingText));
 
             if (isMajorSection) {
               tok.attrJoin('class', 'print-chapter-start');
@@ -204,7 +204,7 @@ export default defineConfig({
       { text: '표지', link: '/' },
       { text: '서문', link: '/preface' },
       {
-        text: '전체 목차',
+        text: '전체 목차 (10장)',
         items: [
           { text: '서문 · 왜 일 잘하던 사람일수록 더 지치는가', link: '/preface' },
           { text: '1장 · "설명할 시간에 내가 하고 말지"', link: '/01_do_it_myself_trap' },
@@ -213,8 +213,11 @@ export default defineConfig({
           { text: '4장 · "다 끝났습니다"라는 정중한 거짓말', link: '/04_last_one_second_check' },
           { text: '5장 · 새벽 1시, 초록불 아래 타버린 6,500만 원', link: '/05_overnight_brakes' },
           { text: '6장 · "당신이 전적으로 옳습니다"의 늪', link: '/06_compounding_notes' },
-          { text: '7장 · 그래도 이 문장만큼은 직접 써라', link: '/07_human_last_line' },
-          { text: '부록 · 실제 사례 출처 노트 & 한 줄 지시 문장 15선', link: '/appendix_references' },
+          { text: '7장 · "한 놈에게 다 시키지 마라"', link: '/07_multi_agent_orchestration' },
+          { text: '8장 · "팀장님, 이거 AI가 쓴 건가요?"', link: '/08_team_delegation_culture' },
+          { text: '9장 · 월요일부터 금요일까지 — 다섯 직군 실전 해부', link: '/09_five_roles_in_practice' },
+          { text: '10장 · 그래도 이 문장만큼은 직접 써라', link: '/10_human_last_line' },
+          { text: '부록 · 실제 사례 출처 노트 & 한 줄 지시 문장 21선', link: '/appendix_references' },
         ],
       },
       { text: '전 권 통독', link: '/full_book' },
@@ -229,26 +232,34 @@ export default defineConfig({
         ],
       },
       {
-        text: '제1부 · 손을 떼고 안전하게 첫발 떼기',
+        text: '1부 · 내 손에서 일을 떼어내는 법',
         items: [
           { text: '1장. "설명할 시간에 내가 하고 말지"', link: '/01_do_it_myself_trap' },
           { text: '2장. "그냥 알아서 정리해 줘"의 배신', link: '/02_alien_intern_briefing' },
           { text: '3장. "사고 나면 시말서는 제 이름으로 쓰잖아요"', link: '/03_safe_first_step' },
+          { text: '4장. "다 끝났습니다"라는 정중한 거짓말', link: '/04_last_one_second_check' },
         ],
       },
       {
-        text: '제2부 · 확인하고 자리 비우고 복리로 쌓기',
+        text: '2부 · 밤새 굴리고 복리로 키우는 법',
         items: [
-          { text: '4장. "다 끝났습니다"라는 정중한 거짓말', link: '/04_last_one_second_check' },
           { text: '5장. 새벽 1시, 초록불 아래 타버린 6,500만 원', link: '/05_overnight_brakes' },
           { text: '6장. "당신이 전적으로 옳습니다"의 늪', link: '/06_compounding_notes' },
-          { text: '7장. 그래도 이 문장만큼은 직접 써라', link: '/07_human_last_line' },
+          { text: '7장. "한 놈에게 다 시키지 마라"', link: '/07_multi_agent_orchestration' },
+        ],
+      },
+      {
+        text: '3부 · 혼자를 넘어 팀과 일상의 실전으로',
+        items: [
+          { text: '8장. "팀장님, 이거 AI가 쓴 건가요?"', link: '/08_team_delegation_culture' },
+          { text: '9장. 월요일부터 금요일까지 — 다섯 직군 실전 해부', link: '/09_five_roles_in_practice' },
+          { text: '10장. 그래도 이 문장만큼은 직접 써라', link: '/10_human_last_line' },
         ],
       },
       {
         text: '부록 및 합본',
         items: [
-          { text: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 15선', link: '/appendix_references' },
+          { text: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 21선', link: '/appendix_references' },
           { text: '전 권 통독 합본', link: '/full_book' },
         ],
       },

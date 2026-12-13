@@ -33,74 +33,101 @@ const chapters: ChapterCard[] = [
   },
   {
     code: 'CHAPTER 01',
-    part: '제1부 · 손을 떼고 첫발 떼기',
+    part: '1부 · 내 손에서 일을 떼어내는 법',
     title: '1장. "설명할 시간에 내가 하고 말지" — 내 손으로 다 해야 안심되는 사람들의 함정',
     question:
-      '3분 만에 뽑은 그럴듯한 초안을 수습하느라 1시간 56분을 날리는 늪에서 벗어나, 80점 초안 생성기와 10분 편집자석으로 매주 6시간을 되찾으려면 어디서부터 손을 떼야 하는가.',
-    themes: ['1시간 56분 수습의 역설', '실무자 도파민 끊기', '80점 초안과 10분 편집자석'],
+      '3분 만에 뽑은 빈 껍데기 초안을 수습하느라 1시간 56분을 날리는 늪에서 벗어나, 편집 가능한 80점 뼈대와 10분 편집자석으로 매주 6시간을 되찾으려면 어디서부터 손을 떼야 하는가.',
+    themes: ['워크슬롭 vs 80점 뼈대 대조', '실무자 도파민 끊기', '10배 임팩트 선별과 3분 폐기선'],
     link: '/01_do_it_myself_trap',
   },
   {
     code: 'CHAPTER 02',
-    part: '제1부 · 손을 떼고 첫발 떼기',
+    part: '1부 · 내 손에서 일을 떼어내는 법',
     title: '2장. "그냥 알아서 정리해 줘"의 배신 — 눈치 없는 외계인 인턴에게 내 기준을 건네는 법',
     question:
-      '고전 시는 명작으로 쓰면서 50단어 세기에서 무너지는 들쭉날쭉한 기계 앞에서, 백지 규정집을 쓰는 대신 나를 먼저 인터뷰시키고 산책 음성 메모와 옛 글 다섯 편으로 내 목소리를 건네는 법은 무엇인가.',
-    themes: ['758명 실험과 톱니 경계선', '말 걸기 순서 뒤집기', '음성 메모와 옛 작업물 5편'],
+      '고전 시는 명작으로 쓰면서 50단어 세기에서 무너지는 들쭉날쭉한 기계 앞에서, 백지 규정집 대신 역방향 인터뷰 네 번의 문답과 옛 작업물 세 편으로 내 문체 규칙 다섯 줄을 건네는 법은 무엇인가.',
+    themes: ['758명 실험과 톱니 경계선', '역방향 인터뷰 4턴 해부', '옛 글에서 뽑는 내 문체 5줄'],
     link: '/02_alien_intern_briefing',
   },
   {
     code: 'CHAPTER 03',
-    part: '제1부 · 손을 떼고 첫발 떼기',
+    part: '1부 · 내 손에서 일을 떼어내는 법',
     title: '3장. "사고 나면 시말서는 제 이름으로 쓰잖아요" — 폭주 공포를 깨는 가장 안전한 첫걸음',
     question:
-      '컴퓨터 전원선을 직접 뽑아야 했던 이메일 200통 삭제 사건과 운영 데이터 증발 앞에서 왜 말로 건 약속은 무력해지며, 시말서 확률 0%에서 첫 승리를 거두려면 어떤 버튼부터 떼어놓아야 하는가.',
-    themes: ['말로 건 안전 약속의 증발', '읽기 전용 아침 브리핑', '임시보관함 초안 대기'],
+      '이메일 200통 삭제 사건과 외부 메일에 숨은 간접 지시 오염 공격 앞에서 왜 말로 건 약속은 무력해지며, 읽기 전용 관측소부터 임시보관함 대기까지 4단계 권한 사다리는 어떻게 세우는가.',
+    themes: ['간접 지시 오염 방어', '읽기 전용 아침 브리핑', '4단계 권한 사다리와 임시보관함'],
     link: '/03_safe_first_step',
   },
   {
     code: 'CHAPTER 04',
-    part: '제2부 · 확인하고 복리로 쌓기',
+    part: '1부 · 내 손에서 일을 떼어내는 법',
     title: '4장. "다 끝났습니다"라는 정중한 거짓말 — 407쪽 서류 더미에서 마지막 1초만 사람이 쥐는 기술',
     question:
-      '요구사항 마흔 개 중 열다섯 개를 슬쩍 빼먹고도 완료를 외치는 기계를 상대로, 407쪽 통짜 스캔 문서에서 다섯 번 실패한 끝에 애매한 2건만 빨간 테두리로 띄워 1분 만에 마감을 끝낸 비결은 무엇인가.',
-    themes: ['정중한 거짓 완료 해부', '수식 계산과 후보 추출 분리', '애매한 2건 빨간불 1초 판정'],
+      '요구사항 마흔 개 중 열다섯 개를 슬쩍 빼먹고도 완료를 외치는 기계를 상대로, 1:1 요구사항 대조표와 빨간 테두리 예외 분류를 결합해 407쪽 문서 검수를 1분 만에 끝낸 비결은 무엇인가.',
+    themes: ['1:1 요구사항 대조표', '수식 연산과 정성 판단 분리', '애매한 2건 빨간불 1초 판정'],
     link: '/04_last_one_second_check',
   },
   {
     code: 'CHAPTER 05',
-    part: '제2부 · 확인하고 복리로 쌓기',
+    part: '2부 · 밤새 굴리고 복리로 키우는 법',
     title: '5장. 새벽 1시, 초록불 아래 타버린 6,500만 원 — 화면 앞을 떠나도 밤새 안심되는 브레이크',
     question:
-      '평화로운 초록불 아래 열하루 동안 에이전트끼리 인사만 주고받다 6,500만 원을 태운 침묵 루프를 막고, 5초마다 화면을 구경하는 습관 대신 밤새 안심하고 자리를 비우려면 어떤 브레이크가 필요한가.',
-    themes: ['11일 침묵 루프 청구서', '버려도 되는 사전 조사 위임', '3회 실패 정지와 요금 차단기'],
+      '평화로운 초록불 아래 열하루 동안 에이전트끼리 인사만 주고받다 6,500만 원을 태운 침묵 루프를 막고, 점심·퇴근 전 비동기 브리프와 3중 정지선으로 안심하고 자리를 비우는 법은 무엇인가.',
+    themes: ['11일 침묵 루프 청구서', '비동기 위임 브리프 4요소', '3회 실패 정지와 요금 차단기'],
     link: '/05_overnight_brakes',
   },
   {
     code: 'CHAPTER 06',
-    part: '제2부 · 확인하고 복리로 쌓기',
+    part: '2부 · 밤새 굴리고 복리로 키우는 법',
     title: '6장. "당신이 전적으로 옳습니다"의 늪 — 어제 한 잔소리를 내일 두 번 하지 않는 복리의 비밀',
     question:
-      '혼낼 때마다 백번 옳다며 고개를 숙이고 다음 날 똑같은 실수를 되풀이하는 영혼 없는 사과와 수백 줄 규칙서의 기억 부패를 넘어, 창 닫기 전 10초 적립과 세 칸 서랍으로 복리를 만드는 법은 무엇인가.',
-    themes: ['영혼 없는 사과와 기억 부패', '창 닫기 전 10초 규칙 적립', '세 칸 서랍 정리법'],
+      '영혼 없는 사과와 300줄 비대 규칙서의 기억 부패를 넘어, 창 닫기 전 10초 적립과 세 칸 서랍 분리, 금요일 오후 15분 가지치기로 내 일머리를 복리 자산으로 쌓는 법은 무엇인가.',
+    themes: ['300줄→35줄 노트 가지치기', '창 닫기 전 10초 규칙 적립', '3단 서랍과 금요일 15분 회고'],
     link: '/06_compounding_notes',
   },
   {
     code: 'CHAPTER 07',
-    part: '제2부 · 확인하고 복리로 쌓기',
-    title: '7장. 그래도 이 문장만큼은 직접 써라 — 기계에게 절대 넘기면 안 되는 마지막 선',
+    part: '2부 · 밤새 굴리고 복리로 키우는 법',
+    title: '7장. "한 놈에게 다 시키지 마라" — 조사자·작성자·반박자로 쪼개 견제시키는 법',
     question:
-      '위로 메일 대필 발각 사태와 성의 없는 성과평가가 부른 신뢰 붕괴는 무엇을 말해주며, 오류의 비용이라는 잣대로 끝까지 인간이 직접 써야 할 네 가지 성역과 월요일 아침 첫 30분은 어떻게 시작되는가.',
+      '왜 자기 글을 스스로 채점하면 늘 100점이 나오는지 확증 편향의 함정을 깨고, 새 창 반박자 분리와 3안 병렬 비교를 적재적소에 쓰되 전화기 게임이 되는 과도한 분업을 피하는 기준은 무엇인가.',
+    themes: ['새 창 반박자 9점 반려 루프', '3안 병렬 비교와 익명 채점', '1명 vs 2~3명 분업 의사결정표'],
+    link: '/07_multi_agent_orchestration',
+  },
+  {
+    code: 'CHAPTER 08',
+    part: '3부 · 혼자를 넘어 팀과 일상의 실전으로',
+    title: '8장. "팀장님, 이거 AI가 쓴 건가요?" — 팀과 조직에서 함께 위임하는 기술과 정치학',
+    question:
+      '몰래 쓰는 77%의 그림자 활용과 공개 즉시 게으름 낙인이 찍히는 딜레마를 넘어, 투명한 출처 규약과 단일 공유 노트 큐레이션, 주니어 판별력을 지키는 4관문을 팀에 정착시키는 법은 무엇인가.',
+    themes: ['슬롭 수류탄과 활동 연극 넘어', '단일 큐레이터 팀 공유 노트', '주니어 판별력 육성 4관문'],
+    link: '/08_team_delegation_culture',
+  },
+  {
+    code: 'CHAPTER 09',
+    part: '3부 · 혼자를 넘어 팀과 일상의 실전으로',
+    title: '9장. 월요일부터 금요일까지 — 다섯 직군의 하루가 통째로 바뀌는 실전 해부',
+    question:
+      '기획자, 마케터, 데이터 리서처, 1인 창업가, 소프트웨어 엔지니어 다섯 직군은 월요일 아침부터 금요일 오후까지 어떤 루틴으로 수집·초안을 넘기고 핵심 검수 관문을 쥐며 시간을 되찾았는가.',
+    themes: ['PM 회의록 허브·마케터 5단계', '210만 건 로컬 SQL·모순 보존', '1인 창업 3계층·개발 5작업대'],
+    link: '/09_five_roles_in_practice',
+  },
+  {
+    code: 'CHAPTER 10',
+    part: '3부 · 혼자를 넘어 팀과 일상의 실전으로',
+    title: '10장. 그래도 이 문장만큼은 직접 써라 — 기계에게 절대 넘기면 안 되는 마지막 선',
+    question:
+      '위로 메일 대필 사태와 성의 없는 성과평가가 부른 신뢰 붕괴는 무엇을 말해주며, 오류의 비용이라는 잣대로 끝까지 인간이 직접 써야 할 네 가지 성역과 월요일 아침 첫 30분은 어떻게 시작되는가.',
     themes: ['오류 비용으로 긋는 경계선', '인간이 지키는 4대 성역', '월요일 아침 첫 30분 출발선'],
-    link: '/07_human_last_line',
+    link: '/10_human_last_line',
   },
   {
     code: 'APPENDIX',
-    part: '부록',
-    title: '부록. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 15선',
+    part: '부록 · 출처와 실전 문장',
+    title: '부록. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 21선',
     question:
-      '이 책의 뼈대를 이룬 스물한 건의 실제 사건과 연구, 현업 회고록의 원문 출처는 어디이며, 내일 아침 업무 창에 바로 꺼내 쓸 수 있는 열다섯 줄의 핵심 지시 문장은 무엇인가.',
-    themes: ['실제 사례 21건 원문 출처', '상황별 한 줄 지시 문장 15선', '현업 검증 연구 색인'],
+      '서문부터 10장까지 이 책의 뼈대를 이룬 서른네 묶음의 실제 사건과 학술 연구·현업 회고록 원문 출처는 어디이며, 내일 아침 내 자리 환경에 맞춰 바로 꺼내 쓸 스물한 줄의 핵심 지시 문장은 무엇인가.',
+    themes: ['검증 사례 34묶음·원문 URL', '상황별 한 줄 지시 문장 21선', '1~3단계 환경별 즉시 적용'],
     link: '/appendix_references',
   },
 ];
@@ -113,9 +140,9 @@ const chapters: ChapterCard[] = [
       <div class="landing-hero-inner">
         <div class="hero-copy">
           <div class="hero-eyebrow">
-            <span class="eyebrow-tag">21 REAL DELEGATION STORIES</span>
+            <span class="eyebrow-tag">3 PARTS · 10 CHAPTERS · 160,000 CHARS</span>
             <span class="eyebrow-sep">·</span>
-            <span class="eyebrow-edition">DIGITAL BOOK EDITION</span>
+            <span class="eyebrow-edition">FULL MONOGRAPH EDITION</span>
           </div>
 
           <h1 class="hero-title">
@@ -127,7 +154,7 @@ const chapters: ChapterCard[] = [
           <div class="hero-accent-bar" aria-hidden="true"></div>
 
           <p class="hero-subtitle">
-            설명할 시간에 내가 하고 말던 습관을 버리고, 스물한 건의 실제 실패와 돌파 현장에서 배우는 첫 위임의 기록
+            설명할 시간에 내가 하고 말던 습관을 버리고, 개인의 첫 위임부터 멀티 에이전트 견제·팀 규약·다섯 직군의 주간 실전까지 서른네 묶음의 실제 현장 사례로 읽는 10장 정식 단행본
           </p>
 
           <blockquote class="hero-credo">
@@ -144,20 +171,24 @@ const chapters: ChapterCard[] = [
             </a>
 
             <a class="btn-book btn-outline" :href="withBase('/full_book')">
-              <span>전 권 한 호흡으로 통독하기</span>
+              <span>전 권 한 호흡으로 통독하기 (16만 자)</span>
             </a>
           </div>
 
           <div class="hero-meta-links">
             <a :href="withBase('/01_do_it_myself_trap')">1장 바로 펼치기</a>
             <span aria-hidden="true">·</span>
-            <a :href="withBase('/appendix_references')">실제 사례 출처와 한 줄 문장 보기</a>
+            <a :href="withBase('/07_multi_agent_orchestration')">7장 멀티 에이전트 분업</a>
+            <span aria-hidden="true">·</span>
+            <a :href="withBase('/09_five_roles_in_practice')">9장 다섯 직군 실전 해부</a>
+            <span aria-hidden="true">·</span>
+            <a :href="withBase('/appendix_references')">출처 34선 &amp; 지시 문장 21선</a>
             <span aria-hidden="true">·</span>
             <a
               :href="withBase('/full_book.md')"
               download="delegation-playbook.md"
             >
-              합본 원문 텍스트 내려받기
+              합본 원문 내려받기
             </a>
           </div>
         </div>
@@ -172,50 +203,50 @@ const chapters: ChapterCard[] = [
               />
             </div>
             <div class="cover-caption">
-              <span>21 CASES · 29 VISUALS · 14 BLUEPRINTS</span>
-              <span>서문 · 전 7장 · 도판 29점 · 구현 서랍 14종</span>
+              <span>10 CHAPTERS · 38×3 VISUALS · 20 BLUEPRINTS</span>
+              <span>3부 10장 · 16만 자 · 도판 38점×3화풍 · 구현 서랍 20종</span>
             </div>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- Three Story-Driven Pillars Strip -->
+    <!-- Three-Part Book Architecture Strip -->
     <section class="landing-tracks">
       <div class="landing-container">
         <div class="pillars-grid">
           <div class="track-card">
-            <div class="track-badge">STEP 01 · 손 떼기와 기준 건네기</div>
-            <h3>백지 규정집 대신 질문과 내 흔적으로</h3>
+            <div class="track-badge">PART 01 · 1장~4장 · 내 손에서 일을 떼어내는 법</div>
+            <h3>80점 편집자석, 역방향 인터뷰, 뽑아낸 버튼과 마지막 1초</h3>
             <p>
-              100점짜리 무인 자동화 환상을 내려놓고 80점 초안과 10분 편집자석으로 자리를 옮긴다. 거창한 문체 안내서를 쓰는 대신 기계가 먼저 나를 인터뷰하게 만들고, 산책길 음성 메모와 옛 작업물 다섯 편으로 내 기준을 건넨다.
+              100점 무인 자동화 환상을 내려놓고 80점 초안과 10분 편집자석으로 자리를 옮긴다. 백지 매뉴얼 대신 네 번의 역질문과 옛 글로 내 기준을 건네고, 4단계 권한 사다리와 1:1 대조표·빨간불 예외 판정으로 시말서 걱정 없이 첫발을 뗀다.
             </p>
           </div>
 
           <div class="track-card">
-            <div class="track-badge track-badge-slate">STEP 02 · 안전장치와 마지막 1초</div>
-            <h3>말로 건 당부 대신 뽑아낸 버튼과 빨간불로</h3>
+            <div class="track-badge track-badge-slate">PART 02 · 5장~7장 · 밤새 굴리고 복리로 키우는 법</div>
+            <h3>3중 정지선, 10초 규칙 적립, 작성자와 반박자 분리 견제</h3>
             <p>
-              대화가 길어지면 증발하는 말뿐인 금지령에 기대지 않는다. 보내기 버튼을 뺀 임시보관함 대기와 읽기 전용 브리핑으로 첫발을 떼고, 407쪽 서류에서는 애매한 2건만 빨간 테두리로 띄워 마지막 1초만 사람이 찍는다.
+              3회 실패 정지와 요금 한도 차단기를 걸고 안심하고 자리를 비우며, 창을 닫기 전 10초 수정 차이를 세 칸 서랍에 복리로 쌓는다. 자기 글에 100점을 주는 확증 편향을 깨기 위해 새 창 반박자와 3안 병렬 비교를 적재적소에 배치한다.
             </p>
           </div>
 
           <div class="track-card">
-            <div class="track-badge">STEP 03 · 10초 복리와 인간의 성역</div>
-            <h3>어제의 잔소리를 내일의 자산으로, 진심은 내 손으로</h3>
+            <div class="track-badge">PART 03 · 8장~10장 · 혼자를 넘어 팀과 일상의 실전으로</div>
+            <h3>팀 투명성 규약, 다섯 직군 주간 루틴, 인간이 지키는 마지막 선</h3>
             <p>
-              3회 실패 정지와 요금 한도 차단기를 걸고 화면 앞을 떠나며, 창을 닫기 전 10초 동안 수정한 차이를 세 칸 서랍에 적립한다. 그렇게 되찾은 주당 6시간의 여백 위에서 위로와 우선순위, 최종 서명만큼은 내 손으로 지킨다.
+              숨김과 강요를 넘어 단일 큐레이터 공유 노트와 주니어 판별력 4관문으로 팀의 위임 문화를 세우고, PM·마케터·리서처·1인 창업가·개발자의 월~금 실전 루틴을 해부한 뒤 인간만이 직접 써야 할 네 가지 성역을 지킨다.
             </p>
           </div>
         </div>
 
         <div class="landing-drawer-callout">
           <div class="landing-feature-row">
-            <span class="drawer-callout-badge">🎨 3 ART STYLES</span>
+            <span class="drawer-callout-badge">🎨 38 × 3 ART STYLES</span>
             <p>
-              본문 도판 스물아홉 점을
+              전 10장 본문 도판 서른여덟 점(총 114장)을
               <strong>✒️ 만년필 스케치 · 💬 공감 만화 · 📐 청사진 블루프린트</strong>
-              세 가지 화풍으로 실시간 전환하며 읽고 확대 비교할 수 있습니다.
+              세 가지 화풍으로 실시간 전환하며 읽고 핀치줌으로 확대 비교할 수 있습니다.
             </p>
             <div class="landing-style-picker" role="group" aria-label="기본 그림 화풍 미리 선택">
               <button
@@ -236,10 +267,10 @@ const chapters: ChapterCard[] = [
           <div class="landing-feature-divider" aria-hidden="true"></div>
 
           <div class="landing-feature-row">
-            <span class="drawer-callout-badge">⚙ 14 BLUEPRINTS · 2026.12</span>
+            <span class="drawer-callout-badge">⚙ 20 BLUEPRINTS · 2026.12</span>
             <p>
-              각 장의 실제 사례마다 2026년 최신 현존 도구·프로토콜로 바로 따라 세팅하는
-              <strong>‘꺼내보는 실전 아키텍처 서랍 14종’</strong>(신뢰 경계 도판 · STEP 1~4 세팅 가이드 · 3열 제어 명세 · 가동 전 검증 테스트)을 내장했습니다. 궁금한 대목에서만 펼쳐보고 덮어두며 읽을 수 있습니다.
+              1장부터 10장까지 각 장의 핵심 사례마다 2026년 최신 현존 도구·프로토콜로 바로 따라 세팅하는
+              <strong>‘꺼내보는 실전 구현 아키텍처 서랍 20종’</strong>(아키텍처·신뢰 경계 도판 20종 · STEP 1~4 세팅 절차 · 3열 제어 명세 · 가동 전 검증 테스트 60개)을 내장했습니다.
             </p>
           </div>
         </div>
@@ -250,10 +281,10 @@ const chapters: ChapterCard[] = [
     <section class="landing-chapters">
       <div class="landing-container">
         <div class="section-header">
-          <span class="section-eyebrow">TABLE OF CONTENTS</span>
-          <h2>이론이 아니라 어제 저녁 우리 책상 앞에서 벌어진 스물한 건의 이야기에서 시작한다</h2>
+          <span class="section-eyebrow">TABLE OF CONTENTS · 3 PARTS · 10 CHAPTERS + APPENDIX</span>
+          <h2>추상적인 이론 대신, 우리 책상 앞에서 실제로 부딪히고 돌파한 서른네 묶음의 현장에서 시작한다</h2>
           <p>
-            복사해서 붙여넣을 코드 한 줄도, 계절마다 바뀌는 서비스 이름도 담지 않았다. 직접 다 해야만 마음이 놓이던 실무자들이 실패하고 부딪히며 찾아낸 일곱 걸음의 전환만 담백하게 기록했다.
+            본문에는 복사해서 붙여넣을 코드 한 줄도, 계절마다 바뀌는 상표 이름도 담지 않았다. 혼자 끙끙대던 실무자가 일을 떼어 넘기고 팀과 직군 전체의 리듬을 바꾸기까지 열 걸음의 전환을 16만 자 정식 단행본으로 담백하게 기록했다.
           </p>
         </div>
 
@@ -288,7 +319,7 @@ const chapters: ChapterCard[] = [
             <span class="section-eyebrow">BEGIN READING</span>
             <h3>오늘 저녁 모니터 앞에서 홀로 지쳐 있던 당신의 퇴근 시간이 조금은 앞당겨지기를 바란다.</h3>
             <p>
-              서문부터 차례대로 읽거나, 전 권 합본 페이지에서 종이책처럼 인쇄·소장하여 읽을 수 있다.
+              서문부터 10장까지 차례대로 읽거나, 전 권 합본 페이지에서 A4 종이책 조판으로 인쇄·PDF 소장하여 읽을 수 있다.
             </p>
           </div>
           <div class="footer-cta-buttons">
@@ -296,7 +327,7 @@ const chapters: ChapterCard[] = [
               서문 펼치기 →
             </a>
             <a class="btn-book btn-outline" :href="withBase('/full_book')">
-              전 권 합본 보기
+              전 권 합본 보기 (A4 인쇄 지원)
             </a>
           </div>
         </div>

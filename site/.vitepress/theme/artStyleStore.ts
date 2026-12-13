@@ -35,6 +35,15 @@ export const STYLE_ASSET_LIST = [
   'diag05_async_brakes',
   'diag06_compounding_drawers',
   'diag07_human_sanctuary',
+  'ch07_multi_agent',
+  'fig07m_critic_split',
+  'diag07m_when_to_split',
+  'ch08_team_charter',
+  'fig08_stigma_vs_charter',
+  'diag08_junior_skill_ladder',
+  'ch09_five_desks',
+  'fig09_five_roles_matrix',
+  'diag09_weekly_rhythm',
 ] as const;
 
 export const STYLE_ASSET_BASES = new Set<string>(STYLE_ASSET_LIST);

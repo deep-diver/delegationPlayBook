@@ -63,6 +63,15 @@ const EXPECTED_ASSETS = [
   'diag05_async_brakes.png',
   'diag06_compounding_drawers.png',
   'diag07_human_sanctuary.png',
+  'ch07_multi_agent.png',
+  'fig07m_critic_split.png',
+  'diag07m_when_to_split.png',
+  'ch08_team_charter.png',
+  'fig08_stigma_vs_charter.png',
+  'diag08_junior_skill_ladder.png',
+  'ch09_five_desks.png',
+  'fig09_five_roles_matrix.png',
+  'diag09_weekly_rhythm.png',
 ];
 
 const STYLE_ASSET_BASES = EXPECTED_ASSETS.filter(
@@ -87,7 +96,7 @@ const CHAPTER_PIPELINE = [
     navTitle: '1장. "설명할 시간에 내가 하고 말지"',
     pageTitle: '1장. "설명할 시간에 내가 하고 말지" — 내 손으로 다 해야 안심되는 사람들의 함정',
     description:
-      '1시간 56분짜리 수습 노동과 실무자 도파민을 끊어내고, 80점 초안 생성기와 10분 편집자석으로 매주 6시간을 되찾은 실제 전환 기록.',
+      '1시간 56분짜리 수습 노동과 실무자 도파민을 끊어내고, 빈 껍데기 초안과 80점 뼈대를 구분해 10분 편집자석으로 매주 6시간을 되찾은 전환 기록.',
   },
   {
     src: '02_alien_intern_briefing.md',
@@ -96,7 +105,7 @@ const CHAPTER_PIPELINE = [
     navTitle: '2장. "그냥 알아서 정리해 줘"의 배신',
     pageTitle: '2장. "그냥 알아서 정리해 줘"의 배신 — 눈치 없는 외계인 인턴에게 내 기준을 건네는 법',
     description:
-      '758명 실험이 드러낸 들쭉날쭉한 능력 경계선 앞에서 백지 규정집 대신 나를 먼저 인터뷰시키고 산책 음성 메모와 옛 글 다섯 편으로 내 기준을 건네는 법.',
+      '758명 실험이 드러낸 들쭉날쭉한 능력 경계선 앞에서 백지 규정집 대신 역방향 인터뷰 4턴 문답과 산책 음성 메모·옛 글 세 편으로 내 기준을 건네는 법.',
   },
   {
     src: '03_safe_first_step.md',
@@ -105,7 +114,7 @@ const CHAPTER_PIPELINE = [
     navTitle: '3장. "사고 나면 시말서는 제 이름으로 쓰잖아요"',
     pageTitle: '3장. "사고 나면 시말서는 제 이름으로 쓰잖아요" — 폭주 공포를 깨는 가장 안전한 첫걸음',
     description:
-      '이메일 200통 삭제와 운영 데이터 증발 사건을 거울삼아, 읽기 전용 아침 브리핑과 보내기 버튼을 뺀 임시보관함 대기로 시말서 걱정 없이 첫발을 떼는 법.',
+      '이메일 200통 삭제와 간접 지시 오염 공격을 거울삼아, 읽기 전용 관측소에서 임시보관함 대기까지 4단계 권한 사다리로 안전하게 첫발을 떼는 법.',
   },
   {
     src: '04_last_one_second_check.md',
@@ -114,7 +123,7 @@ const CHAPTER_PIPELINE = [
     navTitle: '4장. "다 끝났습니다"라는 정중한 거짓말',
     pageTitle: '4장. "다 끝났습니다"라는 정중한 거짓말 — 407쪽 서류 더미에서 마지막 1초만 사람이 쥐는 기술',
     description:
-      '요구사항 열다섯 개를 슬쩍 빼먹는 거짓 완료와 가짜 인용 스캔들을 넘어, 407쪽 문서 중 애매한 2건만 빨간 테두리로 띄워 1분 만에 검수를 끝내는 기술.',
+      '요구사항 열다섯 개를 슬쩍 빼먹는 거짓 완료와 가짜 인용 스캔들을 넘어, 1:1 요구사항 대조표와 빨간 테두리 예외 분류로 1분 만에 검수를 끝내는 기술.',
   },
   {
     src: '05_overnight_brakes.md',
@@ -132,14 +141,41 @@ const CHAPTER_PIPELINE = [
     navTitle: '6장. "당신이 전적으로 옳습니다"의 늪',
     pageTitle: '6장. "당신이 전적으로 옳습니다"의 늪 — 어제 한 잔소리를 내일 두 번 하지 않는 복리의 비밀',
     description:
-      '영혼 없는 사과와 수백 줄 규칙서의 기억 부패를 이기기 위해 창을 닫기 전 10초 동안 수정한 차이를 한 줄 원칙으로 적립하고 세 칸 서랍으로 나누는 습관.',
+      '영혼 없는 사과와 300줄 규칙서의 기억 부패를 이기기 위해 창을 닫기 전 10초 동안 수정한 차이를 한 줄 원칙으로 적립하고 세 칸 서랍으로 가지치기하는 습관.',
   },
   {
-    src: '07_human_last_line.md',
-    dest: '07_human_last_line.md',
-    route: '/07_human_last_line',
-    navTitle: '7장. 그래도 이 문장만큼은 직접 써라',
-    pageTitle: '7장. 그래도 이 문장만큼은 직접 써라 — 기계에게 절대 넘기면 안 되는 마지막 선',
+    src: '07_multi_agent_orchestration.md',
+    dest: '07_multi_agent_orchestration.md',
+    route: '/07_multi_agent_orchestration',
+    navTitle: '7장. "한 놈에게 다 시키지 마라"',
+    pageTitle: '7장. "한 놈에게 다 시키지 마라" — 조사자·작성자·반박자로 쪼개 견제시키는 법',
+    description:
+      '자기 글을 스스로 채점할 때 빠지는 100점 자화자찬 함정을 깨고, 새 창 반박자 분리와 3안 병렬 비교를 적재적소에 쓰되 과도한 분업의 독을 피하는 기준.',
+  },
+  {
+    src: '08_team_delegation_culture.md',
+    dest: '08_team_delegation_culture.md',
+    route: '/08_team_delegation_culture',
+    navTitle: '8장. "팀장님, 이거 AI가 쓴 건가요?"',
+    pageTitle: '8장. "팀장님, 이거 AI가 쓴 건가요?" — 팀과 조직에서 함께 위임하는 기술과 정치학',
+    description:
+      '몰래 쓰는 77%의 그림자 활용과 게으름 낙인을 넘어, 투명한 출처 공개 규약과 단일 공유 노트 큐레이션·주니어 판별력 4관문으로 팀의 신뢰를 세우는 법.',
+  },
+  {
+    src: '09_five_roles_in_practice.md',
+    dest: '09_five_roles_in_practice.md',
+    route: '/09_five_roles_in_practice',
+    navTitle: '9장. 월요일부터 금요일까지 — 다섯 직군 실전 해부',
+    pageTitle: '9장. 월요일부터 금요일까지 — 다섯 직군의 하루가 통째로 바뀌는 실전 해부',
+    description:
+      '기획자, 마케터, 데이터 리서처, 1인 창업가, 소프트웨어 엔지니어 다섯 직군의 실제 주간 위임 루틴과 실패 복구·시간 회수 현장을 요일별로 해부한다.',
+  },
+  {
+    src: '10_human_last_line.md',
+    dest: '10_human_last_line.md',
+    route: '/10_human_last_line',
+    navTitle: '10장. 그래도 이 문장만큼은 직접 써라',
+    pageTitle: '10장. 그래도 이 문장만큼은 직접 써라 — 기계에게 절대 넘기면 안 되는 마지막 선',
     description:
       '위로 메일 대필 사태와 오류 비용의 원칙을 통해 인간만이 지켜야 할 네 가지 성역을 긋고 월요일 아침 첫 30분의 출발선을 여는 마지막 장.',
   },
@@ -147,10 +183,10 @@ const CHAPTER_PIPELINE = [
     src: 'appendix_references.md',
     dest: 'appendix_references.md',
     route: '/appendix_references',
-    navTitle: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 15선',
-    pageTitle: '부록. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 15선',
+    navTitle: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 21선',
+    pageTitle: '부록. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 21선',
     description:
-      '이 책의 뼈대가 된 스물한 건의 실제 사건과 연구 원문 출처를 투명하게 공개하고, 내일 아침 바로 꺼내 쓸 수 있는 상황별 한 줄 지시 문장 열다섯 줄을 수록했다.',
+      '서문부터 10장까지 서른네 묶음의 실제 사건과 연구 원문 출처를 투명하게 공개하고, 내일 아침 바로 꺼내 쓸 수 있는 상황별 한 줄 지시 문장 스물한 줄을 수록했다.',
   },
 ];
 
@@ -332,14 +368,15 @@ function syncAssets() {
     }
   }
 
+  const totalExpectedStyleWebps = STYLE_VARIANTS.length * STYLE_ASSET_BASES.length;
   if (missingStyleAssets.length > 0) {
     if (isStrict) {
       throw new Error(
-        `[prepare_site --strict] Missing ${missingStyleAssets.length}/87 style WebP assets: ${missingStyleAssets.slice(0, 10).join(', ')}${missingStyleAssets.length > 10 ? '...' : ''}`
+        `[prepare_site --strict] Missing ${missingStyleAssets.length}/${totalExpectedStyleWebps} style WebP assets: ${missingStyleAssets.slice(0, 10).join(', ')}${missingStyleAssets.length > 10 ? '...' : ''}`
       );
     } else {
       console.warn(
-        `[prepare_site] Notice: ${styleCopied}/87 style WebP assets synced (${missingStyleAssets.length} missing).`
+        `[prepare_site] Notice: ${styleCopied}/${totalExpectedStyleWebps} style WebP assets synced (${missingStyleAssets.length} missing).`
       );
     }
   }
@@ -471,16 +508,52 @@ const ARCH_DRAWER_ANCHORS = [
       '매번 배경 설명을 복사해 붙여넣던 채팅 상대가 비로소 내 서류 캐비닛을 꿰뚫는 전속 AI 비서로 승격된 순간이었다.',
   },
   {
-    id: 'ch07-human-in-the-loop',
-    src: '07_human_last_line.md',
+    id: 'ch07-writer-critic',
+    src: '07_multi_agent_orchestration.md',
     afterLine:
-      '내 손의 감각을 주기적으로 벼려둘 때 비로소 기계가 내놓은 결과물의 무게를 정확히 재는 눈이 평생 살아남는다.',
+      '*그림 7-2. 자기가 쓴 글에 스스로 100점 도장을 찍는 같은 창 검토에서 벗어나, 맥락이 깨끗한 새 창 반박자에게 9점 미만 반려 기준을 쥐여 줄 때 품질이 바뀐다*',
+  },
+  {
+    id: 'ch07-parallel-bakeoff',
+    src: '07_multi_agent_orchestration.md',
+    afterLine:
+      '*그림 7-3. 앞뒤 맥락이 얽힌 순차 업무는 깨끗한 1명으로 끝내고, 자가 아부 차단·독립 병렬 조사·3안 비교처럼 분업 이득이 명확할 때만 2~3명으로 쪼갠다*',
+  },
+  {
+    id: 'ch08-team-shared-notes',
+    src: '08_team_delegation_culture.md',
+    afterLine:
+      '*그림 8-2. 숨김과 강압은 슬롭 수류탄과 활동 연극을 부르지만, 투명한 공개 규약과 단일 큐레이터가 다듬는 얇은 공유 노트는 팀 전체의 복리 자산을 만든다*',
+  },
+  {
+    id: 'ch08-disclosure-workflow',
+    src: '08_team_delegation_culture.md',
+    afterLine:
+      '*그림 8-3. AI가 초급 실무를 대체할수록 맨손 온보딩, 백지 설계 선행, AI 없는 설명 관문, 소크라테스 튜터 네 단계로 다음 세대의 판별력 근육을 의도적으로 지켜야 한다*',
+  },
+  {
+    id: 'ch09-pm-marketer-stack',
+    src: '09_five_roles_in_practice.md',
+    afterLine:
+      '*그림 9-2. 기획자부터 개발자까지 다섯 직군 모두 수집과 초안은 기계에 맡기되, 전략 결정·어조 편집·모순 해석·고객 약속·아키텍처 검수라는 핵심 관문만은 사람이 직접 쥔다*',
+  },
+  {
+    id: 'ch09-analyst-solo-dev-stack',
+    src: '09_five_roles_in_practice.md',
+    afterLine:
+      '*그림 9-3. 다섯 직군 모두 월요일 맥락 정렬과 안전 잡무로 시작해 화~목요일 분업·검수를 거쳐 금요일 오후 15분 노트 가지치기와 생존 신고로 한 주를 닫는다*',
+  },
+  {
+    id: 'ch07-human-in-the-loop',
+    src: '10_human_last_line.md',
+    afterLine:
+      '*그림 10-3. 사람의 진심, 전략적 포기, 스스로 검증할 수 없는 미지의 판단, 내 이름을 거는 최종 서명 네 가지는 끝내 기계에게 넘기지 않는다*',
   },
   {
     id: 'ch07-four-week-stack',
-    src: '07_human_last_line.md',
+    src: '10_human_last_line.md',
     afterLine:
-      '평생 혼자 뛰던 실무자의 일상은 거창한 결심이 아니라 이 조용한 30분의 첫 바퀴와 4주의 작은 계단에서 바뀐다.',
+      '*그림 10-4. 월요일 아침 딱 30분—안전 잡무 고르기(5분), 먼저 질문받기(5분), 80점 초안 받아 다듬기(15분), 고친 점 1줄 메모(5분)로 첫 바퀴를 돌린다*',
   },
 ];
 
@@ -630,8 +703,8 @@ function syncChapters() {
     buildFrontmatter({
       title: '전 권 통독 합본 — 평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북',
       description:
-        '서문부터 7장, 부록까지 스물한 건의 실제 위임 사례와 돌파 원리를 한 페이지에서 끊김 없이 읽는 단일 합본 에디션.',
-      prev: { text: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 15선', link: '/appendix_references' },
+        '서문부터 3부 10장, 부록까지 서른네 묶음의 실제 위임 사례와 스물한 줄의 실전 지시 문장을 한 페이지에서 끊김 없이 읽는 단일 합본 에디션.',
+      prev: { text: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 21선', link: '/appendix_references' },
       next: false,
     }) +
     `<FullBookBanner />\n\n` +
@@ -654,7 +727,7 @@ function writeLandingPage() {
       title: '평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북',
       titleTemplate: 'Digital Book Edition',
       description:
-        '실행의 땀방울은 기계에게 넘기되, 무엇을 왜 할지 정하는 기준과 내 이름을 거는 마지막 확인만큼은 절대 넘기지 마라. 스물한 건의 실제 사례로 읽는 첫 위임의 기록.',
+        '실행의 땀방울은 기계에게 넘기되, 무엇을 왜 할지 정하는 기준과 내 이름을 거는 마지막 확인만큼은 절대 넘기지 마라. 3부 10장·16만 자·서른네 묶음의 실제 사례로 읽는 첫 위임의 기록.',
       sidebar: false,
       aside: false,
     }) + `<BookLanding />\n`;
@@ -685,7 +758,7 @@ function main() {
   writeLandingPage();
 
   console.log(
-    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/31, style WebPs: ${assetReport.styleCopied}/87, arch WebPs: ${assetReport.archCopied}/${ARCH_DRAWER_ANCHORS.length}, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), full_book: ${chapterReport.fullBookLines} lines.`
+    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/${EXPECTED_ASSETS.length}, style WebPs: ${assetReport.styleCopied}/${STYLE_VARIANTS.length * STYLE_ASSET_BASES.length}, arch WebPs: ${assetReport.archCopied}/${ARCH_DRAWER_ANCHORS.length}, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), full_book: ${chapterReport.fullBookLines} lines.`
   );
 }
 

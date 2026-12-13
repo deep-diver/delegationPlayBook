@@ -150,10 +150,10 @@ onUnmounted(() => {
 <template>
   <div class="kit-banner no-print">
     <div class="kit-banner-info">
-      <div class="kit-banner-eyebrow">COMPLETE EDITION</div>
-      <div class="kit-banner-title">전 권 단일 합본 (서문 · 1장~7장 · 부록 전문)</div>
+      <div class="kit-banner-eyebrow">COMPLETE EDITION · 3 PARTS · 10 CHAPTERS</div>
+      <div class="kit-banner-title">전 권 단일 합본 (서문 · 1장~10장 · 부록 전문 · 16만 자)</div>
       <p class="kit-banner-desc">
-        서문부터 7장, 부록까지 끊김 없이 한 호흡으로 통독하거나 A4 종이책 조판으로 인쇄·PDF 소장할 수 있습니다.
+        서문부터 10장, 부록까지 끊김 없이 한 호흡으로 통독하거나 A4 종이책 조판으로 인쇄·PDF 소장할 수 있습니다.
       </p>
     </div>
 
@@ -164,7 +164,7 @@ onUnmounted(() => {
           type="checkbox"
           class="print-arch-checkbox"
         />
-        <span>구현 아키텍처 서랍(14종) 포함해 인쇄</span>
+        <span>구현 아키텍처 서랍(20종) 포함해 인쇄</span>
       </label>
 
       <div class="kit-banner-btn-row">
