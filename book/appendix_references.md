@@ -108,7 +108,7 @@
 ### 7장. "한 놈에게 다 시키지 마라" — 조사자·작성자·반박자로 쪼개 견제시키는 법
 
 20. **단일 에이전트 자가 평가 편향과 독립 평가자 분리 & 이해관계자 레드팀·9점 미만 반려 위원회**
-    - Prithvi Rajasekaran (Anthropic Labs), "Harness design for long-running application development", 2026 ([연구 원문](https://www.anthropic.com/research/harness-design-for-long-running-application-development))
+    - Prithvi Rajasekaran (Anthropic Labs), "Harness design for long-running application development", 2026 ([연구 원문](https://www.anthropic.com/research/harness-design-long-running-apps))
     - Anthropic Engineering, "Claude Code: Best practices for agentic coding" ([가이드 원문](https://www.anthropic.com/engineering/claude-code-best-practices))
     - Carl Vellotti, "Claude Code for Product Managers", ccforpms.com ([코스 원문](https://ccforpms.com/)) 및 Alex Lieberman, "Alex Lieberman's 6-Step Workflow to Beat AI Slop", How I AI / ChatPRD ([원문 보기](https://www.chatprd.ai/how-i-ai/alex-liebermans-6-step-workflow-to-beat-ai-slop))
 
@@ -118,8 +118,8 @@
 
 22. **병렬 3안 익명 동료 평가 위원회 & 4~5개 병렬 시안 베이크오프**
     - Andrej Karpathy, "llm-council", GitHub 오픈소스 프로젝트 ([저장소 보기](https://github.com/karpathy/llm-council))
-    - Lenny Rachitsky (Lazar Jovanovic 출연), "The Rise of the Professional Vibe Coder", Lenny's Newsletter, 2026 ([원문 보기](https://www.lennysnewsletter.com/p/the-rise-of-the-professional-vibe-coder))
-    - Cursor 공식 블로그, "Introducing Cursor 2.0 and Composer", 2025 ([원문 보기](https://www.cursor.com/blog/cursor-2-0)) 및 "Best practices for coding with agents", 2026 ([원문 보기](https://www.cursor.com/blog/best-practices-for-coding-with-agents))
+    - Lenny Rachitsky (Lazar Jovanovic 출연), "The Rise of the Professional Vibe Coder", Lenny's Newsletter, 2026 ([원문 보기](https://www.lennysnewsletter.com/p/getting-paid-to-vibe-code))
+    - Cursor 공식 블로그, "Introducing Cursor 2.0 and Composer", 2025 ([원문 보기](https://cursor.com/blog/2-0)) 및 "Best practices for coding with agents", 2026 ([원문 보기](https://cursor.com/blog/agent-best-practices))
 
 23. **멀티 에이전트 남발 반례 — 전화기 게임 · 실패율 60~85% · 멀티 에이전트 삭제 후 +18%p 반등**
     - Walden Yan (Cognition Labs), "Don't Build Multi-Agents", 2025 ([원문 보기](https://www.cognition.ai/blog/dont-build-multi-agents))

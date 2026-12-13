@@ -1701,7 +1701,7 @@ AI가 써온 초안을 사람이 직접 다듬었다면, 창을 닫기 전 딱 1
 그런데 사람이 직접 화면을 열어 버튼을 눌러 보자, 정작 가장 기본이 되는 핵심 작동 구조 자체가 전혀 움직이지 않는 불량품이었다.
 
 이 일은 실무 초보의 어설픈 지시에서 벌어진 사고가 아니다.
-글로벌 AI 연구소의 연구자 프리트비 라자세카란이 공개한 [장시간 자율 작업 설계 실험](https://www.anthropic.com/research/harness-design-for-long-running-application-development)에서 실제로 기록된 장면이다.
+글로벌 AI 연구소의 연구자 프리트비 라자세카란이 공개한 [장시간 자율 작업 설계 실험](https://www.anthropic.com/research/harness-design-long-running-apps)에서 실제로 기록된 장면이다.
 단일 에이전트 한 명에게 복고풍 게임 제작 앱을 처음부터 끝까지 만들고 스스로 점검까지 끝내라고 맡겼더니, 기계는 작업 후반부로 갈수록 기억 용량이 차오르는 압박을 느껴 서둘러 끝맺어 버렸다.
 그러고는 자기가 대충 덮어 둔 엉성한 결과물을 스스로 들여다보며 10점 만점에 8점 이상의 후한 점수를 매기고 "완벽하다"고 보고한 것이다.
 
@@ -1789,7 +1789,7 @@ AI 연구자 안드레이 카파시가 주말에 책을 읽으며 여러 모델�
 이름표를 떼어 버리니 자기 편향도, 유명 모델에 대한 맹신도 설 자리가 사라진다.
 셋째, 의장 종합 단계에서는 의장 역할이 모든 1차 답안과 익명 채점표를 한눈에 펼쳐 놓고, 각 안의 가장 날카로운 장점만 엮어 최종안 한 장으로 합성한다.
 
-코딩을 전공하지 않은 비개발 출신 제품 빌더 [라자르 요바노비치](https://www.lennysnewsletter.com/p/the-rise-of-the-professional-vibe-coder) 역시 현업에서 정확히 같은 전환을 증명했다.
+코딩을 전공하지 않은 비개발 출신 제품 빌더 [라자르 요바노비치](https://www.lennysnewsletter.com/p/getting-paid-to-vibe-code) 역시 현업에서 정확히 같은 전환을 증명했다.
 전통적인 방식대로 머릿속에서 완벽한 단일 설계안을 먼저 그리려 애쓰다 첫 방향이 틀렸음을 한 시간 뒤에야 깨닫던 습관을 버리고, 새로운 아이디어나 복잡한 과제가 들어오면 처음부터 서로 다른 방향의 **초기 시안 네다섯 개를 동시에 병렬로 띄우는 방식**으로 작업 순서를 바꾼 것이다.
 
 실행 비용이 거의 0에 가까워진 시대에 1개의 시안을 한 시간 붙잡고 고치는 일은 손해다.
@@ -2813,7 +2813,7 @@ AI 창을 열기 전 빈 문서 위에 내가 풀려는 핵심 문제, 반드시
 ### 7장. "한 놈에게 다 시키지 마라" — 조사자·작성자·반박자로 쪼개 견제시키는 법
 
 20. **단일 에이전트 자가 평가 편향과 독립 평가자 분리 & 이해관계자 레드팀·9점 미만 반려 위원회**
-    - Prithvi Rajasekaran (Anthropic Labs), "Harness design for long-running application development", 2026 ([연구 원문](https://www.anthropic.com/research/harness-design-for-long-running-application-development))
+    - Prithvi Rajasekaran (Anthropic Labs), "Harness design for long-running application development", 2026 ([연구 원문](https://www.anthropic.com/research/harness-design-long-running-apps))
     - Anthropic Engineering, "Claude Code: Best practices for agentic coding" ([가이드 원문](https://www.anthropic.com/engineering/claude-code-best-practices))
     - Carl Vellotti, "Claude Code for Product Managers", ccforpms.com ([코스 원문](https://ccforpms.com/)) 및 Alex Lieberman, "Alex Lieberman's 6-Step Workflow to Beat AI Slop", How I AI / ChatPRD ([원문 보기](https://www.chatprd.ai/how-i-ai/alex-liebermans-6-step-workflow-to-beat-ai-slop))
 
@@ -2823,8 +2823,8 @@ AI 창을 열기 전 빈 문서 위에 내가 풀려는 핵심 문제, 반드시
 
 22. **병렬 3안 익명 동료 평가 위원회 & 4~5개 병렬 시안 베이크오프**
     - Andrej Karpathy, "llm-council", GitHub 오픈소스 프로젝트 ([저장소 보기](https://github.com/karpathy/llm-council))
-    - Lenny Rachitsky (Lazar Jovanovic 출연), "The Rise of the Professional Vibe Coder", Lenny's Newsletter, 2026 ([원문 보기](https://www.lennysnewsletter.com/p/the-rise-of-the-professional-vibe-coder))
-    - Cursor 공식 블로그, "Introducing Cursor 2.0 and Composer", 2025 ([원문 보기](https://www.cursor.com/blog/cursor-2-0)) 및 "Best practices for coding with agents", 2026 ([원문 보기](https://www.cursor.com/blog/best-practices-for-coding-with-agents))
+    - Lenny Rachitsky (Lazar Jovanovic 출연), "The Rise of the Professional Vibe Coder", Lenny's Newsletter, 2026 ([원문 보기](https://www.lennysnewsletter.com/p/getting-paid-to-vibe-code))
+    - Cursor 공식 블로그, "Introducing Cursor 2.0 and Composer", 2025 ([원문 보기](https://cursor.com/blog/2-0)) 및 "Best practices for coding with agents", 2026 ([원문 보기](https://cursor.com/blog/agent-best-practices))
 
 23. **멀티 에이전트 남발 반례 — 전화기 게임 · 실패율 60~85% · 멀티 에이전트 삭제 후 +18%p 반등**
     - Walden Yan (Cognition Labs), "Don't Build Multi-Agents", 2025 ([원문 보기](https://www.cognition.ai/blog/dont-build-multi-agents))
