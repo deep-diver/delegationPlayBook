@@ -677,9 +677,10 @@ function computePageDimensions() {
     boardOuterW.value = outerW;
     boardOuterH.value = outerH;
     sheetPadX.value = padX;
-    // Running header (34px) + Bottom folio (30px) + vertical padding (28px) = 92px
-    pageBodyWidth.value = Math.max(240, innerSheetW - padX * 2);
-    pageBodyHeight.value = Math.max(220, innerSheetH - 92);
+    // Top pad (20) + Running head (28) + Head-to-body gap (24) + Body-to-folio gap (16) + Folio (24) + Bottom pad (18) = 130px
+    // Subtract 1px from width for .paper-verso border-right so measurer never underestimates line wraps
+    pageBodyWidth.value = Math.max(240, innerSheetW - padX * 2 - 1);
+    pageBodyHeight.value = Math.max(200, innerSheetH - 130);
   } else {
     // Single-sheet mobile/tablet mode
     const outerW = Math.min(600, viewportWidth.value - 20);
@@ -689,9 +690,9 @@ function computePageDimensions() {
     boardOuterW.value = outerW;
     boardOuterH.value = outerH;
     sheetPadX.value = padX;
-    // Running header (30px) + Bottom folio (28px) + vertical padding (20px) = 78px
-    pageBodyWidth.value = Math.max(220, outerW - padX * 2);
-    pageBodyHeight.value = Math.max(220, outerH - 78);
+    // Border (2) + Top pad (15) + Running head (26) + Head-to-body gap (17) + Body-to-folio gap (12) + Folio (22) + Bottom pad (13) = 107px
+    pageBodyWidth.value = Math.max(220, outerW - padX * 2 - 2);
+    pageBodyHeight.value = Math.max(180, outerH - 107);
   }
 }
 
@@ -784,7 +785,7 @@ async function runPagination(preserveCurrentPosition = true) {
   if (!measurer || gen !== layoutGeneration) return;
 
   const blocks = expandSectionBlocks(bookData.value, currentArtStyle.value);
-  const maxBodyH = Math.max(200, pageBodyHeight.value - 12); // 12px safety buffer prevents subpixel/font-swap clipping
+  const maxBodyH = Math.max(180, pageBodyHeight.value - 18); // 18px safety buffer guarantees zero bottom clipping across all desktop/mobile pages
 
   // Render all normalized blocks inside hidden measurer in one batch for fast, exact measurement
   measurer.style.width = `${pageBodyWidth.value}px`;
