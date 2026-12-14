@@ -582,22 +582,60 @@ function expandSectionBlocks(data: ReaderBookData, style: ArtStyle): NormalizedB
           const rows = tbodyEl
             ? (Array.from(tbodyEl.children).filter((r) => r.tagName === 'TR') as HTMLElement[])
             : [];
-          if (rows.length >= 2) {
+          if (rows.length >= 1) {
+            const thEls = theadEl ? (Array.from(theadEl.querySelectorAll('th')) as HTMLElement[]) : [];
             const colCount =
-              theadEl?.querySelectorAll('th').length ||
-              rows[0]?.querySelectorAll('td, th').length ||
-              0;
+              thEls.length || rows[0]?.querySelectorAll('td, th').length || 0;
+            const isNumericFirstCol =
+              colCount >= 2 &&
+              rows.every((tr) => /^\d+$/.test((tr.children[0]?.textContent || '').trim()));
+
             let colgroupHtml = '';
-            if (colCount === 5) {
-              colgroupHtml =
-                '<colgroup><col style="width:8%" /><col style="width:21%" /><col style="width:22%" /><col style="width:30%" /><col style="width:19%" /></colgroup>';
-            } else if (colCount > 1) {
-              const pct = (100 / colCount).toFixed(2);
-              colgroupHtml = `<colgroup>${Array.from({ length: colCount }, () => `<col style="width:${pct}%" />`).join('')}</colgroup>`;
+            if (colCount >= 2) {
+              const weights: number[] = [];
+              for (let c = 0; c < colCount; c += 1) {
+                if (c === 0 && isNumericFirstCol) {
+                  weights.push(0);
+                  continue;
+                }
+                const hLen = (thEls[c]?.textContent || '').trim().length;
+                let sumBody = 0;
+                for (const tr of rows) {
+                  sumBody += ((tr.children[c]?.textContent || '').trim()).length;
+                }
+                const avgBody = sumBody / Math.max(1, rows.length);
+                weights.push(Math.sqrt(Math.max(hLen * 1.3, avgBody)) + 2.3);
+              }
+
+              const pcts = new Array<number>(colCount).fill(0);
+              if (isNumericFirstCol) {
+                const fixedFirst = 8;
+                pcts[0] = fixedFirst;
+                const remBudget = 100 - fixedFirst;
+                const minCol = colCount >= 5 ? 17 : 18;
+                const weightSum = weights.slice(1).reduce((a, b) => a + b, 0) || 1;
+                const raw = weights.slice(1).map((w) => Math.max(minCol, (w / weightSum) * remBudget));
+                const rawSum = raw.reduce((a, b) => a + b, 0) || 1;
+                for (let c = 1; c < colCount; c += 1) {
+                  pcts[c] = Number(((raw[c - 1] / rawSum) * remBudget).toFixed(2));
+                }
+              } else {
+                const minCol = colCount === 3 ? 19 : colCount === 4 ? 17 : 14;
+                const weightSum = weights.reduce((a, b) => a + b, 0) || 1;
+                const raw = weights.map((w) => Math.max(minCol, (w / weightSum) * 100));
+                const rawSum = raw.reduce((a, b) => a + b, 0) || 1;
+                for (let c = 0; c < colCount; c += 1) {
+                  pcts[c] = Number(((raw[c] / rawSum) * 100).toFixed(2));
+                }
+              }
+
+              colgroupHtml = `<colgroup>${pcts.map((p) => `<col style="width:${p}%" />`).join('')}</colgroup>`;
             }
+
             const theadHtml = theadEl ? theadEl.outerHTML : '';
+            const numCls = isNumericFirstCol ? ' has-num-col' : '';
             rows.forEach((tr, rIdx) => {
-              const sliceHtml = `<div class="reader-table-wrap"><table class="reader-table-slice">${colgroupHtml}${theadHtml}<tbody>${tr.outerHTML}</tbody></table></div>`;
+              const sliceHtml = `<div class="reader-table-wrap"><table class="reader-table-slice${numCls}" data-cols="${colCount}">${colgroupHtml}${theadHtml}<tbody>${tr.outerHTML}</tbody></table></div>`;
               pushBlock(`${sec.id}-b${blkIdx}-tr${rIdx}`, blkIdx, 'table', sliceHtml);
             });
             return;

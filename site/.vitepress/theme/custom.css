@@ -4848,18 +4848,25 @@ mjx-container {
   border-bottom: 1.5px solid var(--page-ink);
 }
 
+.reader-prose table th,
+.reader-prose table td {
+  box-sizing: border-box;
+  white-space: normal !important;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+
 .reader-prose th {
   background: var(--page-quote-bg);
   font-weight: 700;
   text-align: left;
   padding: 0.36rem 0.44rem;
   border-bottom: 1px solid var(--page-rule);
-  white-space: nowrap;
 }
 
 .reader-prose td {
-  padding: 0.36rem 0.44rem;
-  vertical-align: top;
+  padding: 0.38rem 0.44rem;
   border-bottom: 1px solid var(--page-rule);
 }
 
@@ -4867,20 +4874,19 @@ mjx-container {
   table-layout: fixed;
 }
 
-.reader-prose table.reader-table-slice th {
-  white-space: normal;
-  word-break: keep-all;
-}
-
-.reader-prose table.reader-table-slice th:first-child,
-.reader-prose table.reader-table-slice td:first-child {
+/* Center & monospace 1st column ONLY on numeric-index tables (e.g. Appendix E 1~10) */
+.reader-prose table.reader-table-slice.has-num-col th:first-child,
+.reader-prose table.reader-table-slice.has-num-col td:first-child {
   text-align: center !important;
-  white-space: nowrap;
   font-family: var(--vp-font-family-mono);
 }
 
 @media (max-width: 640px) {
-  .reader-prose table.reader-table-slice {
+  .reader-prose table.reader-table-slice[data-cols='4'] {
+    min-width: 420px;
+  }
+
+  .reader-prose table.reader-table-slice[data-cols='5'] {
     min-width: 480px;
   }
 }
