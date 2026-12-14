@@ -390,7 +390,10 @@ function applyArtStyleToBlockHtml(rawHtml: string, style: ArtStyle): string {
   });
 }
 
-// Split oversized top-level lists (> 4 items) into atomic list chunks so long lists paginate like a real book
+// Fine-grained book-grade atomic block splitter:
+// 1. Splits every <ol>/<ul> into per-<li> slices with exact start="N" numbering so lists fill remaining page space cleanly.
+// 2. Splits multi-part <blockquote> templates (e.g. Appendix D) into cohesive sub-section slices.
+// 3. Splits multi-row <table> blocks (e.g. Appendix E) into 2-row slices with repeated <thead>.
 function expandSectionBlocks(data: ReaderBookData, style: ArtStyle): NormalizedBlock[] {
   const result: NormalizedBlock[] = [];
   if (typeof document === 'undefined') return result;
@@ -400,26 +403,34 @@ function expandSectionBlocks(data: ReaderBookData, style: ArtStyle): NormalizedB
   data.sections.forEach((sec, secIdx) => {
     let isFirstOfSection = true;
 
+    const pushBlock = (
+      uid: string,
+      blkIdx: number,
+      kind: ReaderBlock['kind'],
+      htmlStr: string
+    ) => {
+      result.push({
+        uid,
+        sectionIndex: secIdx,
+        sectionId: sec.id,
+        partLabel: sec.partLabel,
+        sectionTitle: sec.title,
+        blockIndexInSection: blkIdx,
+        isSectionStart: isFirstOfSection,
+        kind,
+        rawHtml: htmlStr,
+        styledHtml: applyArtStyleToBlockHtml(htmlStr, style),
+      });
+      isFirstOfSection = false;
+    };
+
     // Prepend an authentic chapter title header block at the start of every section
     const headerHtml = `<header class="reader-chapter-opener">
       <div class="reader-opener-part">${escapeHtml(sec.partLabel)}</div>
       <h1 class="reader-opener-title">${escapeHtml(sec.title)}</h1>
       <div class="reader-opener-rule" aria-hidden="true"></div>
     </header>`;
-
-    result.push({
-      uid: `${sec.id}-opener`,
-      sectionIndex: secIdx,
-      sectionId: sec.id,
-      partLabel: sec.partLabel,
-      sectionTitle: sec.title,
-      blockIndexInSection: 0,
-      isSectionStart: true,
-      kind: 'heading',
-      rawHtml: headerHtml,
-      styledHtml: headerHtml,
-    });
-    isFirstOfSection = false;
+    pushBlock(`${sec.id}-opener`, 0, 'heading', headerHtml);
 
     sec.blocks.forEach((blk, blkIdx) => {
       // Skip duplicate H1 if prepare_site included chapter's H1 inside blocks
@@ -427,52 +438,174 @@ function expandSectionBlocks(data: ReaderBookData, style: ArtStyle): NormalizedB
         return;
       }
 
+      // 1. Atomic per-<li> splitting for <ol> and <ul> with preserved start="N"
       if (blk.kind === 'list') {
         scratch.innerHTML = blk.html;
         const listEl = scratch.firstElementChild as HTMLElement | null;
         if (listEl && (listEl.tagName === 'UL' || listEl.tagName === 'OL')) {
           const children = Array.from(listEl.children).filter((c) => c.tagName === 'LI');
-          if (children.length > 3) {
+          if (children.length >= 1) {
             const isOrdered = listEl.tagName === 'OL';
             const baseStart = isOrdered ? Number(listEl.getAttribute('start') || '1') : 1;
-            const CHUNK_SIZE = 2;
-            for (let c = 0; c < children.length; c += CHUNK_SIZE) {
-              const slice = children.slice(c, c + CHUNK_SIZE);
+            const isChecklist =
+              !isOrdered &&
+              children.some((li) => /^[□☐✓☑]\s/.test((li.textContent || '').trim()));
+
+            children.forEach((li, itemOffset) => {
               const tag = isOrdered ? 'ol' : 'ul';
-              const startAttr = isOrdered ? ` start="${baseStart + c}"` : '';
-              const chunkHtml = `<${tag}${startAttr}>${slice.map((li) => li.outerHTML).join('')}</${tag}>`;
-              result.push({
-                uid: `${sec.id}-b${blkIdx}-c${c}`,
-                sectionIndex: secIdx,
-                sectionId: sec.id,
-                partLabel: sec.partLabel,
-                sectionTitle: sec.title,
-                blockIndexInSection: blkIdx,
-                isSectionStart: isFirstOfSection,
-                kind: 'list',
-                rawHtml: chunkHtml,
-                styledHtml: applyArtStyleToBlockHtml(chunkHtml, style),
-              });
-              isFirstOfSection = false;
-            }
+              const itemNumber = baseStart + itemOffset;
+              const startAttr = isOrdered ? ` start="${itemNumber}"` : '';
+              const cls = isOrdered
+                ? 'reader-ol-slice'
+                : isChecklist
+                  ? 'reader-checklist-ul'
+                  : 'reader-ul-slice';
+
+              // If an ordered list item contains a nested <ul> with >= 2 citations (e.g. Appendix A),
+              // keep the item title + first citation attached to <ol start="N"> and emit remaining citations
+              // as aligned continuation sub-items so even 360px mobile pages never orphan headings or clip tall items.
+              const directNestedUl = isOrdered
+                ? (Array.from(li.children).find((c) => c.tagName === 'UL') as HTMLElement | undefined)
+                : undefined;
+              const nestedBullets = directNestedUl
+                ? (Array.from(directNestedUl.children).filter(
+                    (c) => c.tagName === 'LI'
+                  ) as HTMLElement[])
+                : [];
+
+              const hasBlockquoteAndUl =
+                isOrdered &&
+                directNestedUl &&
+                Array.from(li.children).some((c) => c.tagName === 'BLOCKQUOTE');
+
+              if (isOrdered && directNestedUl && (nestedBullets.length >= 2 || hasBlockquoteAndUl)) {
+                const liClone = li.cloneNode(true) as HTMLElement;
+                const cloneUl = Array.from(liClone.children).find((c) => c.tagName === 'UL');
+                const startBulletIdx = hasBlockquoteAndUl ? 0 : 1;
+                if (cloneUl) {
+                  if (hasBlockquoteAndUl) {
+                    cloneUl.remove();
+                  } else {
+                    cloneUl.innerHTML = nestedBullets[0].outerHTML;
+                  }
+                }
+                const headChunkHtml = `<ol class="${cls}"${startAttr}>${liClone.outerHTML}</ol>`;
+                pushBlock(`${sec.id}-b${blkIdx}-li${itemOffset}-n0`, blkIdx, 'list', headChunkHtml);
+
+                for (let nb = startBulletIdx; nb < nestedBullets.length; nb += 1) {
+                  const subHtml = `<div class="reader-nested-sublist"><ul>${nestedBullets[nb].outerHTML}</ul></div>`;
+                  pushBlock(
+                    `${sec.id}-b${blkIdx}-li${itemOffset}-n${nb + 1}`,
+                    blkIdx,
+                    'list',
+                    subHtml
+                  );
+                }
+                return;
+              }
+
+              const chunkHtml = `<${tag} class="${cls}"${startAttr}>${li.outerHTML}</${tag}>`;
+              pushBlock(`${sec.id}-b${blkIdx}-li${itemOffset}`, blkIdx, 'list', chunkHtml);
+            });
             return;
           }
         }
       }
 
-      result.push({
-        uid: `${sec.id}-b${blkIdx}`,
-        sectionIndex: secIdx,
-        sectionId: sec.id,
-        partLabel: sec.partLabel,
-        sectionTitle: sec.title,
-        blockIndexInSection: blkIdx,
-        isSectionStart: isFirstOfSection,
-        kind: blk.kind,
-        rawHtml: blk.html,
-        styledHtml: applyArtStyleToBlockHtml(blk.html, style),
-      });
-      isFirstOfSection = false;
+      // 2. Multi-section <blockquote> splitting (e.g. Appendix D templates, max 2 list items per slice for 360px mobile safety)
+      if (blk.kind === 'quote') {
+        scratch.innerHTML = blk.html;
+        const quoteEl = scratch.firstElementChild as HTMLElement | null;
+        if (quoteEl && quoteEl.tagName === 'BLOCKQUOTE' && quoteEl.children.length >= 2) {
+          const qChildren = Array.from(quoteEl.children) as HTMLElement[];
+          const groups: string[] = [];
+          let idx = 0;
+          while (idx < qChildren.length) {
+            const cur = qChildren[idx];
+            const next = idx + 1 < qChildren.length ? qChildren[idx + 1] : null;
+            if (cur.tagName === 'P' && next && (next.tagName === 'UL' || next.tagName === 'OL')) {
+              const lTag = next.tagName.toLowerCase();
+              const lItems = Array.from(next.children).filter((c) => c.tagName === 'LI');
+              const baseStart = lTag === 'ol' ? Number(next.getAttribute('start') || '1') : 1;
+              if (lItems.length > 2) {
+                const firstTwo = lItems.slice(0, 2).map((li) => li.outerHTML).join('');
+                const start0 = lTag === 'ol' ? ` start="${baseStart}"` : '';
+                groups.push(`${cur.outerHTML}<${lTag}${start0}>${firstTwo}</${lTag}>`);
+                for (let k = 2; k < lItems.length; k += 2) {
+                  const chunk = lItems.slice(k, k + 2).map((li) => li.outerHTML).join('');
+                  const startK = lTag === 'ol' ? ` start="${baseStart + k}"` : '';
+                  groups.push(`<${lTag}${startK}>${chunk}</${lTag}>`);
+                }
+              } else {
+                groups.push(cur.outerHTML + next.outerHTML);
+              }
+              idx += 2;
+            } else if (cur.tagName === 'UL' || cur.tagName === 'OL') {
+              const lTag = cur.tagName.toLowerCase();
+              const lItems = Array.from(cur.children).filter((c) => c.tagName === 'LI');
+              const baseStart = lTag === 'ol' ? Number(cur.getAttribute('start') || '1') : 1;
+              for (let k = 0; k < lItems.length; k += 2) {
+                const chunk = lItems.slice(k, k + 2).map((li) => li.outerHTML).join('');
+                const startK = lTag === 'ol' ? ` start="${baseStart + k}"` : '';
+                groups.push(`<${lTag}${startK}>${chunk}</${lTag}>`);
+              }
+              idx += 1;
+            } else {
+              groups.push(cur.outerHTML);
+              idx += 1;
+            }
+          }
+
+          if (groups.length >= 2) {
+            groups.forEach((innerHtml, gIdx) => {
+              const posCls =
+                gIdx === 0
+                  ? 'is-quote-first'
+                  : gIdx === groups.length - 1
+                    ? 'is-quote-last'
+                    : 'is-quote-mid';
+              const sliceHtml = `<blockquote class="reader-quote-slice ${posCls}">${innerHtml}</blockquote>`;
+              pushBlock(`${sec.id}-b${blkIdx}-q${gIdx}`, blkIdx, 'quote', sliceHtml);
+            });
+            return;
+          }
+        }
+      }
+
+      // 3. Multi-row <table> splitting (1 row per slice; adjacent slices on same page fuse seamlessly into 1 table!)
+      if (blk.kind === 'table') {
+        scratch.innerHTML = blk.html;
+        const tableEl = scratch.querySelector('table');
+        if (tableEl) {
+          const theadEl = tableEl.querySelector('thead');
+          const tbodyEl = tableEl.querySelector('tbody');
+          const rows = tbodyEl
+            ? (Array.from(tbodyEl.children).filter((r) => r.tagName === 'TR') as HTMLElement[])
+            : [];
+          if (rows.length >= 2) {
+            const colCount =
+              theadEl?.querySelectorAll('th').length ||
+              rows[0]?.querySelectorAll('td, th').length ||
+              0;
+            let colgroupHtml = '';
+            if (colCount === 5) {
+              colgroupHtml =
+                '<colgroup><col style="width:8%" /><col style="width:21%" /><col style="width:22%" /><col style="width:30%" /><col style="width:19%" /></colgroup>';
+            } else if (colCount > 1) {
+              const pct = (100 / colCount).toFixed(2);
+              colgroupHtml = `<colgroup>${Array.from({ length: colCount }, () => `<col style="width:${pct}%" />`).join('')}</colgroup>`;
+            }
+            const theadHtml = theadEl ? theadEl.outerHTML : '';
+            rows.forEach((tr, rIdx) => {
+              const sliceHtml = `<div class="reader-table-wrap"><table class="reader-table-slice">${colgroupHtml}${theadHtml}<tbody>${tr.outerHTML}</tbody></table></div>`;
+              pushBlock(`${sec.id}-b${blkIdx}-tr${rIdx}`, blkIdx, 'table', sliceHtml);
+            });
+            return;
+          }
+        }
+      }
+
+      pushBlock(`${sec.id}-b${blkIdx}`, blkIdx, blk.kind, blk.html);
     });
   });
 
@@ -636,7 +769,8 @@ async function runPagination(preserveCurrentPosition = true) {
 
   if (gen !== layoutGeneration) return;
 
-  const INTER_BLOCK_GAP = 12;
+  const INTER_BLOCK_GAP = 10;
+  const LIST_SLICE_GAP = 6;
   const pages: BookPage[] = [];
   let curItems: PageItem[] = [];
   let curUsedH = 0;
@@ -646,6 +780,48 @@ async function runPagination(preserveCurrentPosition = true) {
   let curSecTitle = '';
   let curFirstBlockIdx = 0;
   let curIsChapterStart = false;
+
+  function gapBetween(prevKind: ReaderBlock['kind'] | null, nextKind: ReaderBlock['kind']): number {
+    if (!prevKind) return 0;
+    if (prevKind === 'table' && nextKind === 'table') return 0;
+    if (prevKind === 'list' && nextKind === 'list') return LIST_SLICE_GAP;
+    if (prevKind === 'quote' && nextKind === 'quote') return LIST_SLICE_GAP;
+    return INTER_BLOCK_GAP;
+  }
+
+  // Compute exact vertical height required to keep a heading chain together with its first content item
+  function computeHeadingKeepChainHeight(startIdx: number): number {
+    const secId = blocks[startIdx].sectionId;
+    let total = heights[startIdx];
+    let j = startIdx + 1;
+
+    // Chain consecutive headings (e.g. H2 -> H3)
+    while (j < blocks.length && blocks[j].sectionId === secId && blocks[j].kind === 'heading') {
+      total += INTER_BLOCK_GAP + heights[j];
+      j += 1;
+    }
+
+    // Attach the first content block immediately below the heading(s)
+    if (j < blocks.length && blocks[j].sectionId === secId) {
+      total += INTER_BLOCK_GAP + heights[j];
+      // If that first block is a brief 1-2 line lead-in paragraph before a list/quote/table, keep the first item too if it fits a page
+      if (
+        blocks[j].kind === 'paragraph' &&
+        heights[j] <= 84 &&
+        j + 1 < blocks.length &&
+        blocks[j + 1].sectionId === secId &&
+        blocks[j + 1].kind !== 'heading' &&
+        blocks[j + 1].kind !== 'hr'
+      ) {
+        const withFollow = total + INTER_BLOCK_GAP + heights[j + 1];
+        if (withFollow <= maxBodyH) {
+          total = withFollow;
+        }
+      }
+    }
+
+    return total;
+  }
 
   function flushPage() {
     if (curItems.length === 0) return;
@@ -679,18 +855,36 @@ async function runPagination(preserveCurrentPosition = true) {
       curIsChapterStart = true;
     }
 
-    const gap = curItems.length > 0 ? INTER_BLOCK_GAP : 0;
+    // Rule 1b: Never place a redundant <hr> as the very first item of a fresh page,
+    // or as a trailing orphan at the bottom of a page when the next block will break to a new page.
+    if (blk.kind === 'hr') {
+      if (curItems.length === 0) {
+        continue;
+      }
+      if (i + 1 < blocks.length && blocks[i + 1].sectionId === blk.sectionId) {
+        const prevKind = curItems[curItems.length - 1].kind;
+        const g1 = gapBetween(prevKind, 'hr');
+        const nextBlk = blocks[i + 1];
+        const nextRequired =
+          nextBlk.kind === 'heading'
+            ? computeHeadingKeepChainHeight(i + 1)
+            : heights[i + 1];
+        if (curUsedH + g1 + h + INTER_BLOCK_GAP + Math.min(nextRequired, maxBodyH) > maxBodyH) {
+          flushPage();
+          continue;
+        }
+      } else {
+        continue;
+      }
+    }
 
-    // Rule 2: Prevent orphaned subheadings at the bottom of a page (keep heading with next block)
-    if (
-      curItems.length > 0 &&
-      blk.kind === 'heading' &&
-      !blk.isSectionStart &&
-      i + 1 < blocks.length &&
-      blocks[i + 1].sectionId === blk.sectionId
-    ) {
-      const nextH = Math.min(heights[i + 1], maxBodyH * 0.45);
-      if (curUsedH + gap + h + INTER_BLOCK_GAP + nextH > maxBodyH) {
+    const prevKind = curItems.length > 0 ? curItems[curItems.length - 1].kind : null;
+    const gap = gapBetween(prevKind, blk.kind);
+
+    // Rule 2: Prevent ANY orphaned heading (H2/H3/H4) at the bottom of a page
+    if (curItems.length > 0 && blk.kind === 'heading' && !blk.isSectionStart) {
+      const chainH = computeHeadingKeepChainHeight(i);
+      if (curUsedH + gap + Math.min(chainH, maxBodyH) > maxBodyH) {
         flushPage();
         curSecIdx = blk.sectionIndex;
         curSecId = blk.sectionId;
@@ -700,7 +894,8 @@ async function runPagination(preserveCurrentPosition = true) {
       }
     }
 
-    const effectiveGap = curItems.length > 0 ? INTER_BLOCK_GAP : 0;
+    const effectivePrevKind = curItems.length > 0 ? curItems[curItems.length - 1].kind : null;
+    const effectiveGap = gapBetween(effectivePrevKind, blk.kind);
 
     // Rule 3: If block does not fit in remaining space on a non-empty page, start a fresh page
     if (curItems.length > 0 && curUsedH + effectiveGap + h > maxBodyH) {
@@ -712,9 +907,10 @@ async function runPagination(preserveCurrentPosition = true) {
       curFirstBlockIdx = blk.blockIndexInSection;
     }
 
-    // Rule 4: Safety net for oversized single blocks (e.g. giant 10-row table or 35-line template quote)
+    // Rule 4: Safety net for any single atomic block taller than 1 full page
     const exceedsSinglePage = h > maxBodyH;
-    const addedGap = curItems.length > 0 ? INTER_BLOCK_GAP : 0;
+    const finalPrevKind = curItems.length > 0 ? curItems[curItems.length - 1].kind : null;
+    const addedGap = gapBetween(finalPrevKind, blk.kind);
 
     if (curItems.length === 0) {
       curSecIdx = blk.sectionIndex;

@@ -19,6 +19,21 @@ export interface DeepSpecItem {
   spec: string;
 }
 
+export type RealRecipeKind =
+  | '오픈소스 레포'
+  | '공식 쿡북'
+  | '실무자 레시피'
+  | '워크플로우 템플릿';
+
+export interface RealRecipe {
+  title: string;
+  author: string;
+  kind: RealRecipeKind;
+  year: string;
+  summary: string;
+  url: string;
+}
+
 export interface ArchBlueprint {
   id: string;
   chapter: number;
@@ -32,6 +47,7 @@ export interface ArchBlueprint {
   topologyImage: string;
   topologyCaption: string;
   verifyChecklist: string[];
+  realRecipes?: RealRecipe[];
   invariants: string[];
   gotcha: string;
 }

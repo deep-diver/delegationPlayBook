@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { withBase } from 'vitepress';
 import { ARCH_BLUEPRINTS_BY_ID } from '../../data/archBlueprints';
-import type { ArchBlueprint } from '../../data/archTypes';
+import type { ArchBlueprint, RealRecipeKind } from '../../data/archTypes';
 
 const props = defineProps<{
   id: string;
@@ -38,6 +38,28 @@ const resolvedTopologySrc = computed(() => {
 const completedVerifyCount = computed(() => {
   return Object.values(checkedVerify.value).filter(Boolean).length;
 });
+
+const recipesSectionNumber = computed(() => {
+  let num = 4;
+  if (blueprint.value?.deepSpec?.length) num += 1;
+  if (blueprint.value?.verifyChecklist?.length) num += 1;
+  return String(num).padStart(2, '0');
+});
+
+function recipeKindClass(kind: RealRecipeKind): string {
+  switch (kind) {
+    case '오픈소스 레포':
+      return 'kind-repo';
+    case '공식 쿡북':
+      return 'kind-cookbook';
+    case '실무자 레시피':
+      return 'kind-practitioner';
+    case '워크플로우 템플릿':
+      return 'kind-workflow';
+    default:
+      return 'kind-repo';
+  }
+}
 
 function toggleVerifyItem(idx: number) {
   checkedVerify.value = {
@@ -304,6 +326,50 @@ onUnmounted(() => {
               <span class="arch-verify-text">{{ testItem }}</span>
             </span>
           </button>
+        </div>
+      </div>
+
+      <!-- 6. Verified Hands-On Public Recipes & Playbooks (rendered ONLY when realRecipes exist) -->
+      <div
+        v-if="blueprint.realRecipes && blueprint.realRecipes.length > 0"
+        class="arch-section arch-recipes-section"
+      >
+        <div class="arch-section-head">
+          <span class="arch-section-eyebrow">
+            {{ recipesSectionNumber }} · HANDS-ON PLAYBOOK · 실제 공개 레시피 · 핸즈온 플레이북
+          </span>
+          <span class="arch-section-hint no-print">검증된 1차 구현 자료·레시피</span>
+        </div>
+
+        <div class="arch-recipes-list">
+          <article
+            v-for="(recipe, rIdx) in blueprint.realRecipes"
+            :key="recipe.url + rIdx"
+            class="arch-recipe-card"
+          >
+            <div class="arch-recipe-main">
+              <div class="arch-recipe-meta">
+                <span class="arch-recipe-kind" :class="recipeKindClass(recipe.kind)">
+                  {{ recipe.kind }}
+                </span>
+                <span class="arch-recipe-author">
+                  {{ recipe.author }} · {{ recipe.year }}
+                </span>
+              </div>
+              <div class="arch-recipe-title">{{ recipe.title }}</div>
+              <p class="arch-recipe-summary">{{ recipe.summary }}</p>
+            </div>
+
+            <a
+              class="arch-recipe-link no-print"
+              :href="recipe.url"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>원문 레시피 열기</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </article>
         </div>
       </div>
 
