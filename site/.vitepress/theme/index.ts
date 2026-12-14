@@ -6,6 +6,8 @@ import FullBookBanner from './components/FullBookBanner.vue';
 import ImageLightbox from './components/ImageLightbox.vue';
 import ArchDrawer from './components/ArchDrawer.vue';
 import BookReaderToolbar from './components/BookReaderToolbar.vue';
+import ChecklistCard from './components/ChecklistCard.vue';
+import TemplateCard from './components/TemplateCard.vue';
 import './custom.css';
 
 export default {
@@ -20,5 +22,7 @@ export default {
     app.component('BookLanding', BookLanding);
     app.component('FullBookBanner', FullBookBanner);
     app.component('ArchDrawer', ArchDrawer);
+    app.component('ChecklistCard', ChecklistCard);
+    app.component('TemplateCard', TemplateCard);
   },
 } satisfies Theme;

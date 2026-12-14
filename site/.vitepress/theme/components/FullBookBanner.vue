@@ -150,10 +150,10 @@ onUnmounted(() => {
 <template>
   <div class="kit-banner no-print">
     <div class="kit-banner-info">
-      <div class="kit-banner-eyebrow">COMPLETE EDITION · 3 PARTS · 10 CHAPTERS</div>
-      <div class="kit-banner-title">전 권 단일 합본 (서문 · 1장~10장 · 부록 전문 · 16만 자)</div>
+      <div class="kit-banner-eyebrow">COMPLETE EDITION · 3 PARTS · 10 CHAPTERS + 2 APPENDICES</div>
+      <div class="kit-banner-title">전 권 단일 합본 (서문 · 1장~10장 · 부록 1·2 전문 · 17.3만 자)</div>
       <p class="kit-banner-desc">
-        서문부터 10장, 부록까지 끊김 없이 한 호흡으로 통독하거나 A4 종이책 조판으로 인쇄·PDF 소장할 수 있습니다.
+        서문부터 10장, 출처·지시 문장 21선, 책상 옆 실전 도구함(체크리스트·문서 템플릿·응급 처방표)까지 한 호흡으로 통독하거나 A4 종이책 조판으로 인쇄·PDF 소장할 수 있습니다.
       </p>
     </div>
 

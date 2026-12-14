@@ -118,7 +118,7 @@ export default defineConfig({
             const headingText = (tokens[i + 1].content || '').trim();
             const isMajorSection =
               (tok.tag === 'h2' && (/^서문(?:\.|\s|$)/.test(headingText) || /^차례$/.test(headingText))) ||
-              (tok.tag === 'h1' && /^(?:(?:10|[1-9])장\.|부록\.)/.test(headingText));
+              (tok.tag === 'h1' && /^(?:(?:10|[1-9])장\.|부록(?:\s*\d+)?\.)/.test(headingText));
 
             if (isMajorSection) {
               tok.attrJoin('class', 'print-chapter-start');
@@ -217,7 +217,8 @@ export default defineConfig({
           { text: '8장 · "팀장님, 이거 AI가 쓴 건가요?"', link: '/08_team_delegation_culture' },
           { text: '9장 · 월요일부터 금요일까지 — 다섯 직군 실전 해부', link: '/09_five_roles_in_practice' },
           { text: '10장 · 그래도 이 문장만큼은 직접 써라', link: '/10_human_last_line' },
-          { text: '부록 · 실제 사례 출처 노트 & 한 줄 지시 문장 21선', link: '/appendix_references' },
+          { text: '부록 1 · 사례 출처 노트 & 지시 문장 21선', link: '/appendix_references' },
+          { text: '부록 2 · 책상 옆 실전 도구함 (체크리스트·템플릿·처방표)', link: '/appendix_toolkit' },
         ],
       },
       { text: '전 권 통독', link: '/full_book' },
@@ -259,7 +260,8 @@ export default defineConfig({
       {
         text: '부록 및 합본',
         items: [
-          { text: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 21선', link: '/appendix_references' },
+          { text: '부록 1. 사례 출처 노트 & 지시 문장 21선', link: '/appendix_references' },
+          { text: '부록 2. 책상 옆 실전 도구함 (체크리스트·템플릿·처방표)', link: '/appendix_toolkit' },
           { text: '전 권 통독 합본', link: '/full_book' },
         ],
       },

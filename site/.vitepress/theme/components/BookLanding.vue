@@ -122,13 +122,22 @@ const chapters: ChapterCard[] = [
     link: '/10_human_last_line',
   },
   {
-    code: 'APPENDIX',
-    part: '부록 · 출처와 실전 문장',
-    title: '부록. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 21선',
+    code: 'APPENDIX 01',
+    part: '부록 1 · 출처와 실전 문장',
+    title: '부록 1. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 21선',
     question:
       '서문부터 10장까지 이 책의 뼈대를 이룬 서른네 묶음의 실제 사건과 학술 연구·현업 회고록 원문 출처는 어디이며, 내일 아침 내 자리 환경에 맞춰 바로 꺼내 쓸 스물한 줄의 핵심 지시 문장은 무엇인가.',
     themes: ['검증 사례 34묶음·원문 URL', '상황별 한 줄 지시 문장 21선', '1~3단계 환경별 즉시 적용'],
     link: '/appendix_references',
+  },
+  {
+    code: 'APPENDIX 02',
+    part: '부록 2 · 책상 옆 실전 도구함',
+    title: '부록 2. 책상 옆 실전 도구함 — 체크리스트 3종 · 문서 템플릿 4종 · 증상별 응급 처방표 10선',
+    question:
+      '월요일 아침 출근해 바로 눌러 점검하거나 A4 한 장씩 인쇄해 붙여두는 30초·1분·금요일 15분 체크리스트와 원클릭 복사 문서 서식 4종, 현장에서 막혔을 때 즉시 찾아 쓰는 10가지 응급 처방은 무엇인가.',
+    themes: ['인터랙티브 체크리스트 3종(20문항)', '원클릭 복사 실전 템플릿 4종', '증상별 응급 처방표 10선'],
+    link: '/appendix_toolkit',
   },
 ];
 </script>
@@ -140,7 +149,7 @@ const chapters: ChapterCard[] = [
       <div class="landing-hero-inner">
         <div class="hero-copy">
           <div class="hero-eyebrow">
-            <span class="eyebrow-tag">3 PARTS · 10 CHAPTERS · 160,000 CHARS</span>
+            <span class="eyebrow-tag">3 PARTS · 10 CHAPTERS + TOOLKIT · 173,000 CHARS</span>
             <span class="eyebrow-sep">·</span>
             <span class="eyebrow-edition">FULL MONOGRAPH EDITION</span>
           </div>
@@ -171,7 +180,7 @@ const chapters: ChapterCard[] = [
             </a>
 
             <a class="btn-book btn-outline" :href="withBase('/full_book')">
-              <span>전 권 한 호흡으로 통독하기 (16만 자)</span>
+              <span>전 권 한 호흡으로 통독하기 (17.3만 자)</span>
             </a>
           </div>
 
@@ -182,7 +191,7 @@ const chapters: ChapterCard[] = [
             <span aria-hidden="true">·</span>
             <a :href="withBase('/09_five_roles_in_practice')">9장 다섯 직군 실전 해부</a>
             <span aria-hidden="true">·</span>
-            <a :href="withBase('/appendix_references')">출처 34선 &amp; 지시 문장 21선</a>
+            <a :href="withBase('/appendix_toolkit')">책상 옆 실전 도구함(체크리스트·템플릿)</a>
             <span aria-hidden="true">·</span>
             <a
               :href="withBase('/full_book.md')"
@@ -204,7 +213,7 @@ const chapters: ChapterCard[] = [
             </div>
             <div class="cover-caption">
               <span>10 CHAPTERS · 38×3 VISUALS · 20 BLUEPRINTS</span>
-              <span>3부 10장 · 16만 자 · 도판 38점×3화풍 · 구현 서랍 20종</span>
+              <span>3부 10장+부록 2종 · 17.3만 자 · 서랍 20종 · 도구함 17종</span>
             </div>
           </a>
         </div>
@@ -273,6 +282,16 @@ const chapters: ChapterCard[] = [
               <strong>‘꺼내보는 실전 구현 아키텍처 서랍 20종’</strong>(아키텍처·신뢰 경계 도판 20종 · STEP 1~4 세팅 절차 · 3열 제어 명세 · 가동 전 검증 테스트 60개)을 내장했습니다.
             </p>
           </div>
+
+          <div class="landing-feature-divider" aria-hidden="true"></div>
+
+          <div class="landing-feature-row">
+            <span class="drawer-callout-badge">🧰 DESK TOOLKIT · C · D · E</span>
+            <p>
+              월요일 아침 바로 쓰는
+              <strong>‘부록 2 책상 옆 실전 도구함’</strong>(인터랙티브 체크리스트 3종 20문항 · 원클릭 복사 문서 템플릿 4종 · 증상별 응급 처방표 10선)을 웹과 A4 인쇄용 서식으로 함께 수록했습니다.
+            </p>
+          </div>
         </div>
       </div>
     </section>
@@ -281,10 +300,10 @@ const chapters: ChapterCard[] = [
     <section class="landing-chapters">
       <div class="landing-container">
         <div class="section-header">
-          <span class="section-eyebrow">TABLE OF CONTENTS · 3 PARTS · 10 CHAPTERS + APPENDIX</span>
+          <span class="section-eyebrow">TABLE OF CONTENTS · 3 PARTS · 10 CHAPTERS + 2 APPENDICES</span>
           <h2>추상적인 이론 대신, 우리 책상 앞에서 실제로 부딪히고 돌파한 서른네 묶음의 현장에서 시작한다</h2>
           <p>
-            본문에는 복사해서 붙여넣을 코드 한 줄도, 계절마다 바뀌는 상표 이름도 담지 않았다. 혼자 끙끙대던 실무자가 일을 떼어 넘기고 팀과 직군 전체의 리듬을 바꾸기까지 열 걸음의 전환을 16만 자 정식 단행본으로 담백하게 기록했다.
+            본문에는 복사해서 붙여넣을 코드 한 줄도, 계절마다 바뀌는 상표 이름도 담지 않았다. 혼자 끙끙대던 실무자가 일을 떼어 넘기고 팀과 직군 전체의 리듬을 바꾸기까지 열 걸음의 전환과 책상 옆 실전 도구함을 17.3만 자 정식 단행본으로 담백하게 기록했다.
           </p>
         </div>
 

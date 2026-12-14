@@ -183,10 +183,19 @@ const CHAPTER_PIPELINE = [
     src: 'appendix_references.md',
     dest: 'appendix_references.md',
     route: '/appendix_references',
-    navTitle: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 21선',
-    pageTitle: '부록. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 21선',
+    navTitle: '부록 1. 사례 출처 노트 & 지시 문장 21선',
+    pageTitle: '부록 1. 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 21선',
     description:
       '서문부터 10장까지 서른네 묶음의 실제 사건과 연구 원문 출처를 투명하게 공개하고, 내일 아침 바로 꺼내 쓸 수 있는 상황별 한 줄 지시 문장 스물한 줄을 수록했다.',
+  },
+  {
+    src: 'appendix_toolkit.md',
+    dest: 'appendix_toolkit.md',
+    route: '/appendix_toolkit',
+    navTitle: '부록 2. 책상 옆 실전 도구함 (체크리스트·템플릿·처방표)',
+    pageTitle: '부록 2. 책상 옆 실전 도구함 — 체크리스트 3종 · 문서 템플릿 4종 · 증상별 응급 처방표 10선',
+    description:
+      '월요일 아침 책상 옆에 두고 바로 체크하거나 A4 한 장씩 인쇄해 쓰는 실전 체크리스트 3종, 원클릭 복사 문서 템플릿 4종, 증상별 응급 처방표 10선.',
   },
 ];
 
@@ -588,6 +597,201 @@ function wrapFullBookCoverForPrint(markdownContent) {
   ].join('\n');
 }
 
+function escapeHtmlAttr(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+const CHECKLIST_ID_MAP = {
+  'C-1': { id: 'c1-pre-delegate', expectedItems: 7 },
+  'C-2': { id: 'c2-pre-send', expectedItems: 7 },
+  'C-3': { id: 'c3-friday-review', expectedItems: 6 },
+};
+
+const TEMPLATE_ID_MAP = {
+  'D-1': 'd1-starter-notes',
+  'D-2': 'd2-team-charter',
+  'D-3': 'd3-async-brief',
+  'D-4': 'd4-four-week-tracker',
+};
+
+function transformToolkitMarkdown(markdownContent, contextLabel) {
+  const lines = markdownContent.split('\n');
+  const out = [];
+
+  const checklistCounts = {};
+  const wrappedTemplates = [];
+  let appendixERows = 0;
+  let inAppendixE = false;
+
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (/^##\s+부록\s+E\./.test(trimmed)) {
+      inAppendixE = true;
+      out.push(line);
+      i++;
+      continue;
+    }
+
+    if (inAppendixE && (/^#\s+/.test(trimmed) || /^##\s+/.test(trimmed) || /^-{3,}$/.test(trimmed))) {
+      inAppendixE = false;
+    }
+
+    // 1. Appendix C: Parse ### C-1 ~ C-3 into <ChecklistCard ... />
+    const cMatch = trimmed.match(/^###\s+(C-[1-3])\.\s+(.+)$/);
+    if (cMatch) {
+      const code = cMatch[1];
+      const title = cMatch[2].trim();
+      const meta = CHECKLIST_ID_MAP[code];
+      let cursor = i + 1;
+
+      while (cursor < lines.length && lines[cursor].trim() === '') cursor++;
+
+      const subtitleParts = [];
+      while (
+        cursor < lines.length &&
+        lines[cursor].trim() !== '' &&
+        !/^-\s*□\s+/.test(lines[cursor].trim()) &&
+        !/^#{1,4}\s+/.test(lines[cursor].trim())
+      ) {
+        subtitleParts.push(lines[cursor].trim());
+        cursor++;
+      }
+      const subtitle = subtitleParts.join(' ');
+
+      while (cursor < lines.length && lines[cursor].trim() === '') cursor++;
+
+      const items = [];
+      while (cursor < lines.length) {
+        const itemLine = lines[cursor].trim();
+        if (itemLine === '') {
+          cursor++;
+          continue;
+        }
+        const itemMatch = itemLine.match(/^-\s*□\s+\*\*(.+?)\*\*\s*(?:—|--)\s*(.+)$/);
+        if (!itemMatch) break;
+        items.push({
+          title: itemMatch[1].trim(),
+          detail: itemMatch[2].trim(),
+        });
+        cursor++;
+      }
+
+      checklistCounts[code] = items.length;
+      out.push(
+        '',
+        `<ChecklistCard id="${escapeHtmlAttr(meta.id)}" badge="${escapeHtmlAttr(`체크리스트 ${code}`)}" title="${escapeHtmlAttr(title)}" subtitle="${escapeHtmlAttr(subtitle)}" :items="${escapeHtmlAttr(JSON.stringify(items))}" />`,
+        ''
+      );
+      i = cursor;
+      continue;
+    }
+
+    // 2. Appendix D: Wrap ### D-1 ~ D-4 single blockquote in <TemplateCard ...>
+    const dMatch = trimmed.match(/^###\s+(D-[1-4])\.\s+(.+)$/);
+    if (dMatch) {
+      const code = dMatch[1];
+      const title = dMatch[2].trim();
+      const templateId = TEMPLATE_ID_MAP[code];
+      let cursor = i + 1;
+
+      while (cursor < lines.length && lines[cursor].trim() === '') cursor++;
+
+      const subtitleParts = [];
+      while (
+        cursor < lines.length &&
+        lines[cursor].trim() !== '' &&
+        !lines[cursor].trimStart().startsWith('>') &&
+        !/^#{1,4}\s+/.test(lines[cursor].trim())
+      ) {
+        subtitleParts.push(lines[cursor].trim());
+        cursor++;
+      }
+      const subtitle = subtitleParts.join(' ');
+
+      while (cursor < lines.length && lines[cursor].trim() === '') cursor++;
+
+      const quoteLines = [];
+      while (cursor < lines.length && lines[cursor].trimStart().startsWith('>')) {
+        quoteLines.push(lines[cursor]);
+        cursor++;
+      }
+
+      if (quoteLines.length > 0) {
+        wrappedTemplates.push(code);
+        out.push(
+          '',
+          `<TemplateCard id="${escapeHtmlAttr(templateId)}" badge="${escapeHtmlAttr(`템플릿 ${code}`)}" title="${escapeHtmlAttr(title)}" subtitle="${escapeHtmlAttr(subtitle)}">`,
+          '',
+          ...quoteLines,
+          '',
+          '</TemplateCard>',
+          ''
+        );
+        i = cursor;
+        continue;
+      }
+    }
+
+    // 3. Appendix E: Wrap 10-row troubleshooting pipe table in .toolkit-troubleshooting
+    if (inAppendixE && trimmed.startsWith('|')) {
+      const tableLines = [];
+      let cursor = i;
+      while (cursor < lines.length && lines[cursor].trim().startsWith('|')) {
+        tableLines.push(lines[cursor]);
+        cursor++;
+      }
+      appendixERows = Math.max(0, tableLines.length - 2);
+      out.push('', '<div class="toolkit-troubleshooting">', '', ...tableLines, '', '</div>', '');
+      i = cursor;
+      continue;
+    }
+
+    out.push(line);
+    i++;
+  }
+
+  const errors = [];
+  for (const [code, meta] of Object.entries(CHECKLIST_ID_MAP)) {
+    const actual = checklistCounts[code] || 0;
+    if (actual !== meta.expectedItems) {
+      errors.push(`${code} items=${actual} (expected ${meta.expectedItems})`);
+    }
+  }
+  for (const code of Object.keys(TEMPLATE_ID_MAP)) {
+    if (!wrappedTemplates.includes(code)) {
+      errors.push(`Missing TemplateCard ${code}`);
+    }
+  }
+  if (appendixERows !== 10) {
+    errors.push(`Appendix E rows=${appendixERows} (expected 10)`);
+  }
+
+  if (errors.length > 0) {
+    const msg = `[prepare_site] Toolkit transform mismatch in ${contextLabel}: ${errors.join(', ')}`;
+    if (isStrict) {
+      throw new Error(msg);
+    }
+    console.warn(msg);
+  }
+
+  const totalChecklistItems = Object.values(checklistCounts).reduce((a, b) => a + b, 0);
+  return {
+    content: out.join('\n'),
+    checklistCards: Object.keys(checklistCounts).length,
+    totalChecklistItems,
+    templateCards: wrappedTemplates.length,
+    appendixERows,
+  };
+}
+
 function injectArchDrawers(markdownContent, anchorsToApply, contextLabel) {
   if (!anchorsToApply || anchorsToApply.length === 0) {
     return { content: markdownContent, injectedCount: 0 };
@@ -668,6 +872,11 @@ function syncChapters() {
     );
     chapterDrawersInjected += injectedCount;
 
+    const finalChapterBody =
+      item.src === 'appendix_toolkit.md'
+        ? transformToolkitMarkdown(withDrawers, `book/${item.src}`).content
+        : withDrawers;
+
     const frontmatter = buildFrontmatter({
       title: item.pageTitle,
       description: item.description,
@@ -675,7 +884,7 @@ function syncChapters() {
       next: nextItem,
     });
 
-    fs.writeFileSync(destPath, frontmatter + withDrawers, 'utf8');
+    fs.writeFileSync(destPath, frontmatter + finalChapterBody, 'utf8');
   }
 
   if (isStrict && missingChapters.length > 0) {
@@ -698,17 +907,18 @@ function syncChapters() {
     ARCH_DRAWER_ANCHORS,
     'book/full_book.md'
   );
+  const toolkitReport = transformToolkitMarkdown(fullBookWithDrawers, 'book/full_book.md');
 
   const fullBookWeb =
     buildFrontmatter({
       title: '전 권 통독 합본 — 평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북',
       description:
-        '서문부터 3부 10장, 부록까지 서른네 묶음의 실제 위임 사례와 스물한 줄의 실전 지시 문장을 한 페이지에서 끊김 없이 읽는 단일 합본 에디션.',
-      prev: { text: '부록. 실제 사례 출처 노트 & 한 줄 지시 문장 21선', link: '/appendix_references' },
+        '서문부터 3부 10장, 부록 1·2까지 서른네 묶음의 실제 위임 사례와 스물한 줄의 실전 지시 문장, 실전 체크리스트·템플릿·응급 처방표를 한 페이지에 담은 단일 합본 에디션.',
+      prev: { text: '부록 2. 책상 옆 실전 도구함 (체크리스트·템플릿·처방표)', link: '/appendix_toolkit' },
       next: false,
     }) +
     `<FullBookBanner />\n\n` +
-    wrapFullBookCoverForPrint(fullBookWithDrawers);
+    wrapFullBookCoverForPrint(toolkitReport.content);
 
   fs.writeFileSync(path.join(DOCS_DIR, 'full_book.md'), fullBookWeb, 'utf8');
 
@@ -717,6 +927,7 @@ function syncChapters() {
     fullBookLines: rawFullBook.split('\n').length,
     chapterDrawersInjected,
     fullBookDrawers,
+    toolkitReport,
   };
 }
 
@@ -757,8 +968,9 @@ function main() {
   const chapterReport = syncChapters();
   writeLandingPage();
 
+  const tk = chapterReport.toolkitReport;
   console.log(
-    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/${EXPECTED_ASSETS.length}, style WebPs: ${assetReport.styleCopied}/${STYLE_VARIANTS.length * STYLE_ASSET_BASES.length}, arch WebPs: ${assetReport.archCopied}/${ARCH_DRAWER_ANCHORS.length}, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), full_book: ${chapterReport.fullBookLines} lines.`
+    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/${EXPECTED_ASSETS.length}, style WebPs: ${assetReport.styleCopied}/${STYLE_VARIANTS.length * STYLE_ASSET_BASES.length}, arch WebPs: ${assetReport.archCopied}/${ARCH_DRAWER_ANCHORS.length}, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), toolkit: ${tk.checklistCards} checklists (${tk.totalChecklistItems} items) + ${tk.templateCards} templates + ${tk.appendixERows} prescriptions, full_book: ${chapterReport.fullBookLines} lines.`
   );
 }
 
