@@ -194,6 +194,7 @@ body {
 .vp-doc h3,
 .vp-doc h4 {
   line-height: 1.42;
+  text-align: left;
   word-break: keep-all;
 }
 
@@ -213,6 +214,15 @@ body {
   margin-top: 1.22rem;
   margin-bottom: 1.22rem;
   line-height: 1.92;
+}
+
+.vp-doc p,
+.vp-doc li,
+.vp-doc blockquote p {
+  text-align: justify;
+  text-justify: inter-character;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 .vp-doc h1 {
@@ -378,6 +388,8 @@ body {
   font-weight: 600;
   line-height: 1.7;
   color: var(--book-ink);
+  text-align: center;
+  word-break: keep-all;
 }
 
 /* --------------------------------------------------------------------------
@@ -389,6 +401,7 @@ body {
   max-width: 900px;
   margin: 2.6rem auto 2.4rem;
   text-align: center;
+  word-break: keep-all;
 }
 
 .vp-doc p.book-figure-frame > em {
@@ -501,6 +514,7 @@ html[data-art-style='blueprint'].dark .vp-doc p.book-figure-frame img:not([src*=
   margin: 0.35rem auto 2.5rem;
   max-width: 720px;
   text-align: center;
+  word-break: keep-all;
   font-size: 0.89rem;
   line-height: 1.62;
   color: var(--book-ink-muted);
@@ -759,6 +773,15 @@ html[data-art-style='blueprint'].dark .vp-doc p.book-figure-frame img:not([src*=
   border: none;
   border-bottom: 1px solid var(--book-border);
   min-width: 110px;
+}
+
+.vp-doc table th,
+.vp-doc table td,
+.vp-doc table p,
+.vp-doc table li {
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 mjx-container {
@@ -3576,6 +3599,27 @@ mjx-container {
   margin: 0.25rem 0 0.35rem !important;
 }
 
+/* Preserve left alignment & keep-all on UI components, card metadata, and Appendix A bibliography links */
+.vp-doc .book-landing p,
+.vp-doc .book-landing li,
+.vp-doc .kit-banner p,
+.vp-doc .arch-drawer p,
+.vp-doc .arch-drawer li,
+.vp-doc .checklist-card p,
+.vp-doc .checklist-card li,
+.vp-doc .template-card p,
+.vp-doc .template-card li,
+.vp-doc .custom-block .custom-block-title,
+.vp-doc li:has(a[href^='http']),
+.vp-doc li:has(a[href^='http']) > p,
+.vp-doc ol > li:has(> strong:only-child),
+.vp-doc ol > li:has(> p:only-child > strong:only-child),
+.vp-doc ol > li:has(> p:only-child > strong:only-child) > p {
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 /* --------------------------------------------------------------------------
    3. Appendix E Troubleshooting Table (.toolkit-troubleshooting & h2#부록-e)
    -------------------------------------------------------------------------- */
@@ -4645,6 +4689,23 @@ mjx-container {
   color: var(--page-ink);
 }
 
+.reader-prose p,
+.reader-prose li,
+.reader-prose blockquote p {
+  text-align: justify;
+  text-justify: inter-character;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+.reader-prose h1,
+.reader-prose h2,
+.reader-prose h3,
+.reader-prose h4 {
+  text-align: left;
+  word-break: keep-all;
+}
+
 .reader-prose h2 {
   margin: 0.35rem 0 0;
   font-family: var(--book-font-serif);
@@ -4731,6 +4792,18 @@ mjx-container {
   display: block !important;
   padding-left: 1.25em;
   text-indent: -1.25em;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.reader-prose li:has(a[href^='http']),
+.reader-prose li:has(a[href^='http']) > p,
+.reader-prose ol > li:has(> strong:only-child),
+.reader-prose ol > li:has(> p:only-child > strong:only-child),
+.reader-prose ol > li:has(> p:only-child > strong:only-child) > p {
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .reader-prose li::marker {
@@ -4833,6 +4906,7 @@ mjx-container {
   line-height: 1.46;
   color: var(--page-ink-muted);
   max-width: 96%;
+  text-align: center;
   word-break: keep-all;
 }
 
@@ -4853,9 +4927,12 @@ mjx-container {
 }
 
 .reader-prose table th,
-.reader-prose table td {
+.reader-prose table td,
+.reader-prose table p,
+.reader-prose table li {
   box-sizing: border-box;
   white-space: normal !important;
+  text-align: left;
   word-break: keep-all;
   overflow-wrap: anywhere;
   vertical-align: top;
@@ -5407,6 +5484,7 @@ mjx-container {
     color: #363430 !important;
     margin: 0 auto 4mm !important;
     text-align: center;
+    word-break: keep-all;
   }
 
   .vp-doc .book-print-cover p.book-figure-frame {
