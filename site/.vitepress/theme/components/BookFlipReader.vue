@@ -430,7 +430,8 @@ function expandSectionBlocks(data: ReaderBookData, style: ArtStyle): NormalizedB
       <h1 class="reader-opener-title">${escapeHtml(sec.title)}</h1>
       <div class="reader-opener-rule" aria-hidden="true"></div>
     </header>`;
-    pushBlock(`${sec.id}-opener`, 0, 'heading', headerHtml);
+    // Opener uses blockIndex -1 so saved anchors / TOC jumps always resolve to the true chapter start page
+    pushBlock(`${sec.id}-opener`, -1, 'heading', headerHtml);
 
     sec.blocks.forEach((blk, blkIdx) => {
       // Skip duplicate H1 if prepare_site included chapter's H1 inside blocks
@@ -757,7 +758,12 @@ function findViewIndexForAnchor(
     const pg = pages[i];
     if (pg.sectionId === anchor.sectionId) {
       if (bestPageIdx === -1) bestPageIdx = i;
-      if (pg.firstBlockIndex <= anchor.blockIndex) {
+      if (pg.firstBlockIndex === anchor.blockIndex) {
+        // First page that starts with the anchored block (e.g. opener page, or head of a split paragraph)
+        bestPageIdx = i;
+        break;
+      }
+      if (pg.firstBlockIndex < anchor.blockIndex) {
         bestPageIdx = i;
       } else {
         break;
@@ -798,13 +804,88 @@ async function runPagination(preserveCurrentPosition = true) {
     .join('');
 
   const slotEls = Array.from(measurer.children) as HTMLElement[];
-  const heights = new Float64Array(blocks.length);
+  const heights: number[] = new Array(blocks.length).fill(0);
   for (let i = 0; i < slotEls.length; i += 1) {
     const rect = slotEls[i].getBoundingClientRect();
     heights[i] = Math.ceil(rect.height);
   }
   // Free measurement DOM immediately
   measurer.innerHTML = '';
+
+  // Split a plain <p> at the last sentence boundary whose head still fits availH.
+  // DOM Range cloning keeps inline markup (links, strong) well-formed in both halves.
+  function splitParagraphToFit(
+    html: string,
+    availH: number
+  ): { headHtml: string; tailHtml: string; headH: number; tailH: number } | null {
+    if (!measurer) return null;
+    measurer.innerHTML = `<div class="reader-measure-slot">${html}</div>`;
+    const srcSlot = measurer.firstElementChild as HTMLElement | null;
+    const p = srcSlot?.firstElementChild as HTMLElement | null;
+    if (!srcSlot || !p || p.tagName !== 'P' || srcSlot.children.length !== 1) {
+      measurer.innerHTML = '';
+      return null;
+    }
+
+    const boundaries: Array<{ node: Text; offset: number }> = [];
+    const textNodes: Text[] = [];
+    const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    for (let tn = walker.nextNode(); tn; tn = walker.nextNode()) {
+      textNodes.push(tn as Text);
+    }
+    textNodes.forEach((tn, tIdx) => {
+      const re = /[.?!…]["'”’)\]]*\s+/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(tn.data))) {
+        const off = m.index + m[0].length;
+        if (off < tn.data.length || tIdx < textNodes.length - 1) {
+          boundaries.push({ node: tn, offset: off });
+        }
+      }
+    });
+    if (boundaries.length === 0) {
+      measurer.innerHTML = '';
+      return null;
+    }
+
+    const testSlot = document.createElement('div');
+    testSlot.className = 'reader-measure-slot';
+    measurer.appendChild(testSlot);
+
+    const buildPart = (fromStart: boolean, b: { node: Text; offset: number }): string => {
+      const range = document.createRange();
+      if (fromStart) {
+        range.setStart(p, 0);
+        range.setEnd(b.node, b.offset);
+      } else {
+        range.setStart(b.node, b.offset);
+        range.setEnd(p, p.childNodes.length);
+      }
+      const wrapper = p.cloneNode(false) as HTMLElement;
+      wrapper.appendChild(range.cloneContents());
+      return wrapper.outerHTML;
+    };
+    const measure = (partHtml: string): number => {
+      testSlot.innerHTML = partHtml;
+      return Math.ceil(testSlot.getBoundingClientRect().height);
+    };
+
+    let result: { headHtml: string; tailHtml: string; headH: number; tailH: number } | null = null;
+    for (let k = boundaries.length - 1; k >= 0; k -= 1) {
+      const headHtml = buildPart(true, boundaries[k]);
+      const headH = measure(headHtml);
+      if (headH <= availH) {
+        const tailHtml = buildPart(false, boundaries[k]);
+        const tailText = tailHtml.replace(/<[^>]+>/g, '').trim();
+        if (tailText.length > 0) {
+          result = { headHtml, tailHtml, headH, tailH: measure(tailHtml) };
+        }
+        break;
+      }
+    }
+    measurer.innerHTML = '';
+    return result;
+  }
 
   if (gen !== layoutGeneration) return;
 
@@ -935,6 +1016,38 @@ async function runPagination(preserveCurrentPosition = true) {
 
     const effectivePrevKind = curItems.length > 0 ? curItems[curItems.length - 1].kind : null;
     const effectiveGap = gapBetween(effectivePrevKind, blk.kind);
+
+    // Rule 2b: Never leave a chapter opener alone on its page. If the lead-in paragraph does not fit
+    // under the opener, split it at a sentence boundary so the opener page is filled with real prose.
+    if (
+      curIsChapterStart &&
+      curItems.length === 1 &&
+      curItems[0].uid.endsWith('-opener') &&
+      blk.kind === 'paragraph' &&
+      curUsedH + effectiveGap + h > maxBodyH
+    ) {
+      const availH = maxBodyH - curUsedH - effectiveGap;
+      const split = availH >= 48 ? splitParagraphToFit(blk.styledHtml, availH) : null;
+      if (split) {
+        curItems.push({
+          uid: `${blk.uid}-s0`,
+          kind: blk.kind,
+          html: split.headHtml,
+          scrollable: false,
+        });
+        curUsedH += effectiveGap + split.headH;
+        flushPage();
+        blocks.splice(i + 1, 0, {
+          ...blk,
+          uid: `${blk.uid}-s1`,
+          isSectionStart: false,
+          rawHtml: split.tailHtml,
+          styledHtml: split.tailHtml,
+        });
+        heights.splice(i + 1, 0, split.tailH);
+        continue;
+      }
+    }
 
     // Rule 3: If block does not fit in remaining space on a non-empty page, start a fresh page
     if (curItems.length > 0 && curUsedH + effectiveGap + h > maxBodyH) {
