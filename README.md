@@ -7,6 +7,7 @@
 > **“실행의 땀방울은 기계에게 넘기되, 무엇을 왜 할지 정하는 기준과 내 이름을 거는 마지막 확인만큼은 절대 넘기지 마라.”**
 
 - **디지털 단행본 바로 읽기:** **[https://deep-diver.github.io/delegationPlayBook/](https://deep-diver.github.io/delegationPlayBook/)**
+- **종이책 넘겨보기 앱 (3D 양장본 펼침 독서 모드):** **[https://deep-diver.github.io/delegationPlayBook/reader](https://deep-diver.github.io/delegationPlayBook/reader)**
 - **전 권 단일 합본 페이지 (A4 출판 조판 인쇄·PDF 지원):** **[https://deep-diver.github.io/delegationPlayBook/full_book](https://deep-diver.github.io/delegationPlayBook/full_book)**
 
 ---
@@ -43,3 +44,4 @@
 | **부록 1** | **출처·21선** | 장별 실제 사례 출처 노트 & 상황별 한 줄 지시 문장 21선 | [부록 1 읽기](https://deep-diver.github.io/delegationPlayBook/appendix_references) | 서문~10장 34묶음 실제 사건·연구 원문 출처 투명 공개 및 상황별 한 줄 지시 문장 21선 |
 | **부록 2** | **도구함** | 책상 옆 실전 도구함 — 체크리스트 3종 · 문서 템플릿 4종 · 응급 처방표 10선 | [부록 2 읽기](https://deep-diver.github.io/delegationPlayBook/appendix_toolkit) | 30초·1분·금요일 15분 체크리스트, 원클릭 복사 서식 4종, 현장 사고 응급 처방표 10선 |
 | **합본** | **합본** | 전 권 통독 합본 (17.3만 자 · A4 인쇄 지원) | [전 권 통독](https://deep-diver.github.io/delegationPlayBook/full_book) | 서문부터 10장, 부록 1·2까지 한 페이지에 담은 무손실 단일 에디션 |
+| **양장본** | **종이책** | 종이책 넘겨보기 앱 (3D 펼침 · 화풍 전환) | [종이책 보기](https://deep-diver.github.io/delegationPlayBook/reader) | 실제 책처럼 한 장씩 넘겨 읽는 2쪽 양면 펼침 · 모바일 스와이프 독서 모드 |

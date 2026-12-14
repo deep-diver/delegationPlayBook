@@ -168,6 +168,12 @@ onUnmounted(() => {
           {{ isPreparingPrint ? '인쇄용 도판 준비 중...' : '인쇄하여 소장하기' }}
         </button>
         <a
+          class="btn-book btn-reader-cta kit-banner-btn"
+          :href="withBase('/reader')"
+        >
+          📖 종이책으로 넘겨보기
+        </a>
+        <a
           class="btn-book btn-outline kit-banner-btn"
           :href="withBase('/full_book.md')"
           download="delegation-playbook.md"

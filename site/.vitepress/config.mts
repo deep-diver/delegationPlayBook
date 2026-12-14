@@ -222,6 +222,7 @@ export default defineConfig({
         ],
       },
       { text: '전 권 통독', link: '/full_book' },
+      { text: '종이책 보기', link: '/reader' },
     ],
 
     sidebar: [
@@ -292,7 +293,7 @@ export default defineConfig({
       options: {
         detailedView: true,
         _render(src, env, md) {
-          if (env.relativePath === 'full_book.md') return '';
+          if (env.relativePath === 'full_book.md' || env.relativePath === 'reader.md') return '';
           if (env.frontmatter?.search === false) return '';
           return md.render(src, env);
         },

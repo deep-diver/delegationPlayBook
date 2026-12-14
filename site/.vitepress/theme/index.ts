@@ -8,6 +8,7 @@ import ArchDrawer from './components/ArchDrawer.vue';
 import BookReaderToolbar from './components/BookReaderToolbar.vue';
 import ChecklistCard from './components/ChecklistCard.vue';
 import TemplateCard from './components/TemplateCard.vue';
+import BookFlipReader from './components/BookFlipReader.vue';
 import './custom.css';
 
 export default {
@@ -24,5 +25,6 @@ export default {
     app.component('ArchDrawer', ArchDrawer);
     app.component('ChecklistCard', ChecklistCard);
     app.component('TemplateCard', TemplateCard);
+    app.component('BookFlipReader', BookFlipReader);
   },
 } satisfies Theme;

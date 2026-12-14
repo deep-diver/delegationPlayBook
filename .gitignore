@@ -3,6 +3,7 @@ node_modules/
 
 # Generated VitePress source & build artifacts
 site/docs/
+site/public/
 site/.vitepress/cache/
 site/.vitepress/dist/
 

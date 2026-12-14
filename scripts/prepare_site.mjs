@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createMarkdownRenderer } from 'vitepress';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,6 +24,7 @@ const BOOK_ARCH_DIR = path.join(BOOK_ASSETS_DIR, 'arch');
 const DOCS_DIR = path.join(ROOT_DIR, 'site', 'docs');
 const DOCS_ASSETS_DIR = path.join(DOCS_DIR, 'assets');
 const PUBLIC_DIR = path.join(DOCS_DIR, 'public');
+const SITE_PUBLIC_MIRROR_DIR = path.join(ROOT_DIR, 'site', 'public');
 const PUBLIC_ASSETS_DIR = path.join(PUBLIC_DIR, 'assets');
 const PUBLIC_STYLES_DIR = path.join(PUBLIC_ASSETS_DIR, 'styles');
 const PUBLIC_ARCH_DIR = path.join(PUBLIC_ASSETS_DIR, 'arch');
@@ -938,12 +940,341 @@ function writeLandingPage() {
       title: '평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북',
       titleTemplate: 'Digital Book Edition',
       description:
-        '실행의 땀방울은 기계에게 넘기되, 무엇을 왜 할지 정하는 기준과 내 이름을 거는 마지막 확인만큼은 절대 넘기지 마라. 3부 10장·16만 자·서른네 묶음의 실제 사례로 읽는 첫 위임의 기록.',
+        '실행의 땀방울은 기계에게 넘기되, 무엇을 왜 할지 정하는 기준과 내 이름을 거는 마지막 확인만큼은 절대 넘기지 마라. 3부 10장·17.3만 자·서른네 묶음의 실제 사례로 읽는 첫 위임의 기록.',
       sidebar: false,
       aside: false,
     }) + `<BookLanding />\n`;
 
   fs.writeFileSync(path.join(DOCS_DIR, 'index.md'), indexMd, 'utf8');
+}
+
+function writeReaderPage() {
+  const readerMd =
+    buildFrontmatter({
+      layout: 'page',
+      title: '종이책으로 넘겨보기',
+      description:
+        '평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북 — 한 장씩 넘겨 읽는 양장본 독서 모드.',
+      navbar: false,
+      footer: false,
+      sidebar: false,
+      aside: false,
+      search: false,
+    }) + `\n<BookFlipReader />\n`;
+
+  fs.writeFileSync(path.join(DOCS_DIR, 'reader.md'), readerMd, 'utf8');
+}
+
+const READER_SECTION_CONFIGS = [
+  {
+    src: 'README.md',
+    id: 'preface',
+    partLabel: '서문',
+    fallbackTitle: '왜 일 잘하던 사람일수록 AI 앞에서 더 지치는가',
+  },
+  { src: '01_do_it_myself_trap.md', id: '01_do_it_myself_trap', partLabel: '1부 · 1장' },
+  { src: '02_alien_intern_briefing.md', id: '02_alien_intern_briefing', partLabel: '1부 · 2장' },
+  { src: '03_safe_first_step.md', id: '03_safe_first_step', partLabel: '1부 · 3장' },
+  { src: '04_last_one_second_check.md', id: '04_last_one_second_check', partLabel: '1부 · 4장' },
+  { src: '05_overnight_brakes.md', id: '05_overnight_brakes', partLabel: '2부 · 5장' },
+  { src: '06_compounding_notes.md', id: '06_compounding_notes', partLabel: '2부 · 6장' },
+  {
+    src: '07_multi_agent_orchestration.md',
+    id: '07_multi_agent_orchestration',
+    partLabel: '2부 · 7장',
+  },
+  { src: '08_team_delegation_culture.md', id: '08_team_delegation_culture', partLabel: '3부 · 8장' },
+  { src: '09_five_roles_in_practice.md', id: '09_five_roles_in_practice', partLabel: '3부 · 9장' },
+  { src: '10_human_last_line.md', id: '10_human_last_line', partLabel: '3부 · 10장' },
+  { src: 'appendix_references.md', id: 'appendix_references', partLabel: '부록 1' },
+  { src: 'appendix_toolkit.md', id: 'appendix_toolkit', partLabel: '부록 2' },
+];
+
+function escapeCurrencyForReader(rawMarkdown) {
+  return rawMarkdown
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/(?<![\\$a-zA-Z0-9_{}])\$(?=\d)/g, '\\$'))
+    .join('\n');
+}
+
+function normalizeReaderHtml(rawHtml) {
+  let out = rawHtml.trim();
+
+  // Strip VitePress heading anchor links & tabindex attributes for clean paper typography
+  out = out.replace(/\s*<a class="header-anchor"[^>]*>[\s\S]*?<\/a>/g, '');
+  out = out.replace(/(<h[1-6][^>]*?)\s+tabindex="-1"/g, '$1');
+
+  // Normalize anchor hrefs (internal book links + external target="_blank")
+  out = out.replace(/<a\s+([^>]*?)href="([^"]+)"([^>]*)>/gi, (full, pre, href, post) => {
+    let nextHref = href.trim();
+
+    if (/^https?:\/\//i.test(nextHref)) {
+      const cleanedAttrs = `${pre} ${post}`
+        .replace(/\btarget="[^"]*"/gi, '')
+        .replace(/\brel="[^"]*"/gi, '')
+        .trim();
+      const extra = cleanedAttrs ? ` ${cleanedAttrs}` : '';
+      return `<a href="${nextHref}" target="_blank" rel="noopener noreferrer"${extra}>`;
+    }
+
+    const hashIdx = nextHref.indexOf('#');
+    const pathPart = hashIdx >= 0 ? nextHref.slice(0, hashIdx) : nextHref;
+    const hashPart = hashIdx >= 0 ? nextHref.slice(hashIdx) : '';
+
+    if (/^(?:\.\/|\/delegationPlayBook\/)?README(?:\.md)?$/i.test(pathPart)) {
+      nextHref = `/delegationPlayBook/preface${hashPart}`;
+    } else {
+      const mdMatch = pathPart.match(/^(?:\.\/|\/delegationPlayBook\/|\/)?([A-Za-z0-9_-]+)\.md$/);
+      if (mdMatch) {
+        nextHref = `/delegationPlayBook/${mdMatch[1]}${hashPart}`;
+      } else if (pathPart.startsWith('/') && !pathPart.startsWith('/delegationPlayBook/')) {
+        nextHref = `/delegationPlayBook${pathPart}${hashPart}`;
+      }
+    }
+
+    return `<a ${pre}href="${nextHref}"${post}>`.replace(/<a\s+href=/, '<a href=');
+  });
+
+  return out;
+}
+
+function extractSectionSourceForReader(cfg, rawText) {
+  const lines = rawText.replace(/\r\n/g, '\n').split('\n');
+
+  if (cfg.id === 'preface') {
+    const startIdx = lines.findIndex((l) => /^##\s+서문(?:\.|\s|$)/.test(l.trim()));
+    const tocIdx = lines.findIndex((l) => /^##\s+차례\s*$/.test(l.trim()));
+    const headingLine = startIdx >= 0 ? lines[startIdx].trim() : '';
+    const extractedTitle =
+      headingLine.replace(/^##\s+서문\.?\s*/, '').trim() || cfg.fallbackTitle || '서문';
+
+    const bodyStart = startIdx >= 0 ? startIdx + 1 : 0;
+    const bodyEnd = tocIdx > bodyStart ? tocIdx : lines.length;
+    const sliced = lines.slice(bodyStart, bodyEnd);
+
+    while (sliced.length > 0 && (sliced[0].trim() === '' || /^-{3,}$/.test(sliced[0].trim()))) {
+      sliced.shift();
+    }
+    while (
+      sliced.length > 0 &&
+      (sliced[sliced.length - 1].trim() === '' ||
+        /^-{3,}$/.test(sliced[sliced.length - 1].trim()) ||
+        /^\[(?:←\s*이전:|다음:)/.test(sliced[sliced.length - 1].trim()))
+    ) {
+      sliced.pop();
+    }
+
+    return { title: extractedTitle, bodyMarkdown: sliced.join('\n') };
+  }
+
+  const h1Idx = lines.findIndex((l) => /^#\s+/.test(l.trim()));
+  const h1Line = h1Idx >= 0 ? lines[h1Idx].trim() : '';
+  const extractedTitle = h1Line
+    .replace(/^#\s+(?:(?:10|[1-9])장\.|부록(?:\s*\d+)?\.)\s*/, '')
+    .replace(/^#\s+/, '')
+    .trim();
+
+  const bodyLines = lines
+    .slice(h1Idx >= 0 ? h1Idx + 1 : 0)
+    .filter((l) => !/^\[(?:←\s*이전:|다음:)/.test(l.trim()));
+
+  while (bodyLines.length > 0 && (bodyLines[0].trim() === '' || /^-{3,}$/.test(bodyLines[0].trim()))) {
+    bodyLines.shift();
+  }
+  while (
+    bodyLines.length > 0 &&
+    (bodyLines[bodyLines.length - 1].trim() === '' ||
+      /^-{3,}$/.test(bodyLines[bodyLines.length - 1].trim()))
+  ) {
+    bodyLines.pop();
+  }
+
+  return { title: extractedTitle, bodyMarkdown: bodyLines.join('\n') };
+}
+
+async function buildReaderDataJson() {
+  const md = await createMarkdownRenderer(
+    path.join(ROOT_DIR, 'site'),
+    { math: true },
+    '/delegationPlayBook/'
+  );
+
+  const sections = [];
+  let totalBlocks = 0;
+  let totalFigures = 0;
+
+  for (const cfg of READER_SECTION_CONFIGS) {
+    const srcPath = path.join(BOOK_DIR, cfg.src);
+    if (!fs.existsSync(srcPath)) {
+      if (isStrict) {
+        throw new Error(`[prepare_site --strict] Missing book file for reader_data: ${srcPath}`);
+      }
+      continue;
+    }
+
+    const rawText = fs.readFileSync(srcPath, 'utf8');
+    const { title, bodyMarkdown } = extractSectionSourceForReader(cfg, rawText);
+    const safeMarkdown = escapeCurrencyForReader(bodyMarkdown);
+    const env = {};
+    const tokens = md.parse(safeMarkdown, env);
+
+    const blocks = [];
+    let idx = 0;
+
+    while (idx < tokens.length) {
+      const tok = tokens[idx];
+
+      if (tok.type === 'hr' && tok.level === 0) {
+        if (blocks.length > 0 && blocks[blocks.length - 1].kind !== 'hr') {
+          blocks.push({ kind: 'hr', html: '<hr />' });
+        }
+        idx++;
+        continue;
+      }
+
+      if (tok.nesting === 1 && tok.level === 0) {
+        const closeType = tok.type.replace(/_open$/, '_close');
+        let endIdx = idx + 1;
+        while (endIdx < tokens.length && !(tokens[endIdx].type === closeType && tokens[endIdx].level === 0)) {
+          endIdx++;
+        }
+
+        // Check if paragraph contains an image (+ inline or next-paragraph italic caption)
+        if (tok.type === 'paragraph_open' && idx + 1 < endIdx) {
+          const inlineTok = tokens[idx + 1];
+          const children = inlineTok.children || [];
+          const imgPos = children.findIndex((c) => c.type === 'image');
+
+          if (imgPos >= 0) {
+            const imgTok = children[imgPos];
+            const rawSrc = imgTok.attrGet('src') || '';
+            const altText = imgTok.content || '';
+            const fileName = rawSrc.split('/').pop() || '';
+            const baseName = fileName.replace(/\.(?:png|webp|jpg|jpeg)$/i, '');
+
+            let resolvedSrc = rawSrc;
+            let styleBaseAttr = '';
+            if (STYLE_ASSET_SET.has(baseName)) {
+              resolvedSrc = `/delegationPlayBook/assets/styles/ink/${baseName}.webp`;
+              styleBaseAttr = ` data-style-base="${escapeHtmlAttr(baseName)}"`;
+            } else if (fileName) {
+              resolvedSrc = `/delegationPlayBook/assets/${fileName}`;
+            }
+
+            let captionTokens = children.slice(imgPos + 1);
+            while (
+              captionTokens.length > 0 &&
+              (captionTokens[0].type === 'softbreak' ||
+                captionTokens[0].type === 'hardbreak' ||
+                (captionTokens[0].type === 'text' && captionTokens[0].content.trim() === ''))
+            ) {
+              captionTokens.shift();
+            }
+
+            let captionHtml = '';
+            if (captionTokens.length > 0) {
+              captionHtml = normalizeReaderHtml(
+                md.renderer.renderInline(captionTokens, md.options, env)
+              )
+                .replace(/^<em>([\s\S]*)<\/em>$/, '$1')
+                .trim();
+            } else if (
+              endIdx + 3 < tokens.length &&
+              tokens[endIdx + 1].type === 'paragraph_open' &&
+              tokens[endIdx + 2].type === 'inline' &&
+              /^\*(?:서문\s*그림\.|그림\s*\d)/.test(tokens[endIdx + 2].content.trim())
+            ) {
+              captionHtml = normalizeReaderHtml(
+                md.renderer.renderInline(tokens[endIdx + 2].children || [], md.options, env)
+              )
+                .replace(/^<em>([\s\S]*)<\/em>$/, '$1')
+                .trim();
+              endIdx = endIdx + 3;
+            }
+
+            const figHtml = `<figure class="reader-figure"><img src="${escapeHtmlAttr(resolvedSrc)}"${styleBaseAttr} alt="${escapeHtmlAttr(altText)}" loading="lazy" decoding="async" />${captionHtml ? `<figcaption>${captionHtml}</figcaption>` : ''}</figure>`;
+
+            blocks.push({ kind: 'figure', html: figHtml });
+            totalFigures++;
+            idx = endIdx + 1;
+            continue;
+          }
+        }
+
+        const slice = tokens.slice(idx, endIdx + 1);
+        const rendered = normalizeReaderHtml(md.renderer.render(slice, md.options, env));
+
+        let kind = 'paragraph';
+        if (tok.type === 'heading_open') kind = 'heading';
+        else if (tok.type === 'blockquote_open') kind = 'quote';
+        else if (tok.type === 'bullet_list_open' || tok.type === 'ordered_list_open') kind = 'list';
+        else if (tok.type === 'table_open') kind = 'table';
+
+        if (rendered) {
+          if (isStrict) {
+            const plainText = rendered.replace(/<[^>]+>/g, ' ');
+            if (plainText.includes('**')) {
+              throw new Error(
+                `[prepare_site --strict] Unparsed literal ** in reader_data.json (${cfg.src}): ${plainText.slice(0, 120)}`
+              );
+            }
+          }
+          blocks.push({ kind, html: rendered });
+        }
+
+        idx = endIdx + 1;
+        continue;
+      }
+
+      idx++;
+    }
+
+    while (blocks.length > 0 && blocks[blocks.length - 1].kind === 'hr') {
+      blocks.pop();
+    }
+
+    totalBlocks += blocks.length;
+    sections.push({
+      id: cfg.id,
+      partLabel: cfg.partLabel,
+      title,
+      blocks,
+    });
+  }
+
+  if (isStrict) {
+    if (sections.length !== READER_SECTION_CONFIGS.length) {
+      throw new Error(
+        `[prepare_site --strict] Expected ${READER_SECTION_CONFIGS.length} reader sections, got ${sections.length}`
+      );
+    }
+    if (totalFigures !== STYLE_ASSET_BASES.length) {
+      throw new Error(
+        `[prepare_site --strict] Expected ${STYLE_ASSET_BASES.length} reader figure blocks, got ${totalFigures}`
+      );
+    }
+  }
+
+  const readerBookData = {
+    title: '평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북',
+    subtitle: '실제 현장의 34가지 사례와 20종 아키텍처로 끝내는 위임의 기술',
+    coverImage: '/delegationPlayBook/assets/cover.png',
+    sections,
+  };
+
+  const jsonPayload = JSON.stringify(readerBookData, null, 2);
+  fs.writeFileSync(path.join(PUBLIC_DIR, 'reader_data.json'), jsonPayload, 'utf8');
+
+  fs.mkdirSync(SITE_PUBLIC_MIRROR_DIR, { recursive: true });
+  fs.writeFileSync(path.join(SITE_PUBLIC_MIRROR_DIR, 'reader_data.json'), jsonPayload, 'utf8');
+
+  return {
+    sectionCount: sections.length,
+    totalBlocks,
+    totalFigures,
+    byteLength: Buffer.byteLength(jsonPayload, 'utf8'),
+  };
 }
 
 function writeFavicon() {
@@ -957,7 +1288,7 @@ function writeFavicon() {
   fs.writeFileSync(path.join(PUBLIC_DIR, 'favicon.svg'), svg, 'utf8');
 }
 
-function main() {
+async function main() {
   ensureCleanDir(DOCS_DIR);
   fs.mkdirSync(DOCS_ASSETS_DIR, { recursive: true });
   fs.mkdirSync(PUBLIC_DIR, { recursive: true });
@@ -967,10 +1298,12 @@ function main() {
   const assetReport = syncAssets();
   const chapterReport = syncChapters();
   writeLandingPage();
+  writeReaderPage();
+  const readerReport = await buildReaderDataJson();
 
   const tk = chapterReport.toolkitReport;
   console.log(
-    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/${EXPECTED_ASSETS.length}, style WebPs: ${assetReport.styleCopied}/${STYLE_VARIANTS.length * STYLE_ASSET_BASES.length}, arch WebPs: ${assetReport.archCopied}/${ARCH_DRAWER_ANCHORS.length}, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), toolkit: ${tk.checklistCards} checklists (${tk.totalChecklistItems} items) + ${tk.templateCards} templates + ${tk.appendixERows} prescriptions, full_book: ${chapterReport.fullBookLines} lines.`
+    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/${EXPECTED_ASSETS.length}, style WebPs: ${assetReport.styleCopied}/${STYLE_VARIANTS.length * STYLE_ASSET_BASES.length}, arch WebPs: ${assetReport.archCopied}/${ARCH_DRAWER_ANCHORS.length}, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), toolkit: ${tk.checklistCards} checklists (${tk.totalChecklistItems} items) + ${tk.templateCards} templates + ${tk.appendixERows} prescriptions, reader_data: ${readerReport.sectionCount} sections / ${readerReport.totalBlocks} blocks / ${readerReport.totalFigures} figures (${Math.round(readerReport.byteLength / 1024)} KB), full_book: ${chapterReport.fullBookLines} lines.`
   );
 }
 

@@ -179,8 +179,13 @@ const chapters: ChapterCard[] = [
               <span class="btn-arrow" aria-hidden="true">→</span>
             </a>
 
+            <a class="btn-book btn-reader-cta" :href="withBase('/reader')">
+              <span aria-hidden="true">📖</span>
+              <span>종이책으로 넘겨보기</span>
+            </a>
+
             <a class="btn-book btn-outline" :href="withBase('/full_book')">
-              <span>전 권 한 호흡으로 통독하기 (17.3만 자)</span>
+              <span>전 권 통독하기 (17.3만 자)</span>
             </a>
           </div>
 
@@ -345,8 +350,11 @@ const chapters: ChapterCard[] = [
             <a class="btn-book btn-primary" :href="withBase('/preface')">
               서문 펼치기 →
             </a>
+            <a class="btn-book btn-reader-cta" :href="withBase('/reader')">
+              📖 종이책으로 넘겨보기
+            </a>
             <a class="btn-book btn-outline" :href="withBase('/full_book')">
-              전 권 합본 보기 (A4 인쇄 지원)
+              전 권 합본 보기 (A4 인쇄)
             </a>
           </div>
         </div>
