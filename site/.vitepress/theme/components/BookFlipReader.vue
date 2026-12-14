@@ -777,7 +777,7 @@ function findViewIndexForAnchor(
   return bestPageIdx + 1;
 }
 
-async function runPagination(preserveCurrentPosition = true) {
+async function runPagination(preserveCurrentPosition = true, allowOverflowRetry = true) {
   if (!bookData.value || typeof document === 'undefined') return;
   const gen = ++layoutGeneration;
   isPaginating.value = true;
@@ -802,6 +802,12 @@ async function runPagination(preserveCurrentPosition = true) {
         `<div class="reader-measure-slot" data-idx="${idx}" data-kind="${b.kind}">${b.styledHtml}</div>`
     )
     .join('');
+
+  // Wait until every web-font subset needed by the rendered book text is loaded, so the
+  // measurement never uses fallback-glyph metrics (Noto Serif KR ships ~100+ unicode-range subsets).
+  await ensureMeasurerFontsLoaded(measurer);
+  if (gen !== layoutGeneration) return;
+  lastPaginationFontSig = loadedFontSignature();
 
   const slotEls = Array.from(measurer.children) as HTMLElement[];
   const heights: number[] = new Array(blocks.length).fill(0);
@@ -1092,6 +1098,76 @@ async function runPagination(preserveCurrentPosition = true) {
   viewIndex.value = Math.min(maxViewIndex.value, Math.max(0, restored));
   scrubPreviewViewIndex.value = viewIndex.value;
   isPaginating.value = false;
+
+  // Safety net: if the freshly rendered page still overflows (fonts changed mid-measure), re-typeset once.
+  if (allowOverflowRetry) {
+    await nextTick();
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    if (gen !== layoutGeneration) return;
+    if (visiblePageOverflows()) {
+      saveCurrentAnchor();
+      await runPagination(true, false);
+    }
+  }
+}
+
+let lastPaginationFontSig = '';
+
+function loadedFontSignature(): string {
+  if (typeof document === 'undefined' || !('fonts' in document)) return '';
+  let loaded = 0;
+  let total = 0;
+  document.fonts.forEach((ff) => {
+    total += 1;
+    if (ff.status === 'loaded') loaded += 1;
+  });
+  return `${loaded}/${total}`;
+}
+
+function visiblePageOverflows(): boolean {
+  if (typeof document === 'undefined') return false;
+  const bodies = Array.from(
+    document.querySelectorAll<HTMLElement>('.paper-sheet .reader-page-body')
+  ).filter((el) => !el.closest('.flip-leaf-3d') && !el.closest('.single-flip-leaf'));
+  return bodies.some(
+    (b) => !b.querySelector('.is-scrollable-block') && b.scrollHeight > b.clientHeight + 2
+  );
+}
+
+async function ensureMeasurerFontsLoaded(measurer: HTMLElement) {
+  if (typeof document === 'undefined' || !('fonts' in document)) return;
+  // Force layout so the browser requests every unicode-range subset the measurer text needs
+  void measurer.getBoundingClientRect();
+
+  const data = bookData.value;
+  const extraText = data
+    ? [data.title, data.subtitle || '', ...data.sections.map((s) => `${s.partLabel}${s.title}`)].join('')
+    : '';
+  const text = Array.from(new Set(Array.from(`${measurer.textContent || ''}${extraText}`)))
+    .filter((ch) => ch.trim().length > 0)
+    .join('');
+  if (!text) return;
+
+  const families = new Set<string>();
+  const sampleSelectors = ['', 'table', 'figcaption', 'li::marker', 'code', '.reader-opener-part'];
+  for (const sel of sampleSelectors) {
+    const el = sel === '' ? measurer : (measurer.querySelector(sel.replace('::marker', '')) as HTMLElement | null);
+    if (el) families.add(getComputedStyle(el).fontFamily);
+  }
+
+  const loads: Promise<unknown>[] = [];
+  for (const fam of families) {
+    for (const weight of ['400', '500', '600', '700']) {
+      loads.push(document.fonts.load(`${weight} 16px ${fam}`, text).catch(() => []));
+    }
+  }
+
+  await Promise.race([
+    Promise.allSettled(loads).then(() => document.fonts.ready),
+    new Promise((r) => setTimeout(r, 8000)),
+  ]);
+  // Re-flush layout with final font metrics
+  void measurer.getBoundingClientRect();
 }
 
 // Re-apply art style reactively without losing reading position
@@ -1449,11 +1525,16 @@ function handleWindowResize() {
 let fontReflowTimer: ReturnType<typeof setTimeout> | null = null;
 
 function handleFontsLoadingDone() {
-  if (!bookData.value || isLoading.value) return;
+  if (!bookData.value || isLoading.value || typeof document === 'undefined') return;
   if (fontReflowTimer) clearTimeout(fontReflowTimer);
-  fontReflowTimer = setTimeout(() => {
+  fontReflowTimer = setTimeout(async () => {
+    await document.fonts.ready;
+    // Only re-typeset once every pending font is loaded AND the loaded set actually changed
+    if (document.fonts.status !== 'loaded') return;
+    if (loadedFontSignature() === lastPaginationFontSig) return;
+    saveCurrentAnchor();
     runPagination(true);
-  }, 120);
+  }, 160);
 }
 
 async function fetchBookData() {
