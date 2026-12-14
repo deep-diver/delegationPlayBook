@@ -212,8 +212,8 @@ const chapters: ChapterCard[] = [
               />
             </div>
             <div class="cover-caption">
-              <span>10 CHAPTERS · 38×3 VISUALS · 20 BLUEPRINTS</span>
-              <span>3부 10장+부록 2종 · 17.3만 자 · 서랍 20종 · 도구함 17종</span>
+              <span class="cover-caption-en">10 CHAPTERS · 38×3 VISUALS · 20 BLUEPRINTS</span>
+              <span class="cover-caption-ko">3부 10장 · 부록 2종 · 17.3만 자 · 서랍 20종 · 도구함 17종</span>
             </div>
           </a>
         </div>

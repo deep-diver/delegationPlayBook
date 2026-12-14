@@ -158,6 +158,24 @@ onUnmounted(() => {
     </div>
 
     <div class="kit-banner-actions">
+      <div class="kit-banner-btn-row">
+        <button
+          type="button"
+          class="btn-book btn-primary kit-banner-btn"
+          :disabled="isPreparingPrint"
+          @click="triggerPrint"
+        >
+          {{ isPreparingPrint ? '인쇄용 도판 준비 중...' : '인쇄하여 소장하기' }}
+        </button>
+        <a
+          class="btn-book btn-outline kit-banner-btn"
+          :href="withBase('/full_book.md')"
+          download="delegation-playbook.md"
+        >
+          원문 텍스트 내려받기
+        </a>
+      </div>
+
       <label class="print-arch-option">
         <input
           v-model="includeArchDrawers"
@@ -166,24 +184,6 @@ onUnmounted(() => {
         />
         <span>구현 아키텍처 서랍(20종) 포함해 인쇄</span>
       </label>
-
-      <div class="kit-banner-btn-row">
-        <button
-          type="button"
-          class="btn-book btn-primary"
-          :disabled="isPreparingPrint"
-          @click="triggerPrint"
-        >
-          {{ isPreparingPrint ? '인쇄용 도판 준비 중...' : '인쇄하여 소장하기' }}
-        </button>
-        <a
-          class="btn-book btn-outline"
-          :href="withBase('/full_book.md')"
-          download="delegation-playbook.md"
-        >
-          원문 텍스트 내려받기
-        </a>
-      </div>
     </div>
   </div>
 </template>
