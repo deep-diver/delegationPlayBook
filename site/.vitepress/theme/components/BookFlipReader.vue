@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef, computed, watch, nextTick, onMounted, onUnmounted } from 'vue';
 import { withBase } from 'vitepress';
+import { useLocale } from '../i18n';
 import {
   ART_STYLE_OPTIONS,
   STYLE_ASSET_BASES,
@@ -78,10 +79,13 @@ const STORAGE_FONT_KEY = 'delegation-reader-fontsize-v1';
 const STORAGE_DESK_KEY = 'delegation-reader-desk-v1';
 const STORAGE_SOUND_KEY = 'delegation-reader-sound-v1';
 
+// Bilingual: English edition uses /en/reader_data.json, en- prefixed storage keys and English UI strings
+const { isEn, t, localePath, storageKey } = useLocale();
+
 const FONT_SIZE_OPTIONS: ReadonlyArray<{ key: FontSizeKey; label: string; aria: string }> = [
-  { key: 'sm', label: '가−', aria: '글자 작게' },
-  { key: 'md', label: '가', aria: '글자 보통' },
-  { key: 'lg', label: '가+', aria: '글자 크게' },
+  { key: 'sm', label: '가−', aria: '글자 작게', labelEn: 'A−', ariaEn: 'Smaller text' },
+  { key: 'md', label: '가', aria: '글자 보통', labelEn: 'A', ariaEn: 'Normal text' },
+  { key: 'lg', label: '가+', aria: '글자 크게', labelEn: 'A+', ariaEn: 'Larger text' },
 ];
 
 const bookData = shallowRef<ReaderBookData | null>(null);
@@ -191,8 +195,8 @@ function makeCoverPage(): BookPage {
     isCover: true,
     sectionIndex: -1,
     sectionId: 'cover',
-    partLabel: '표지',
-    sectionTitle: bookData.value?.title || 'AI 에이전트 위임 플레이북',
+    partLabel: t('표지', 'Cover'),
+    sectionTitle: bookData.value?.title || t('AI 에이전트 위임 플레이북', 'The AI Agent Delegation Playbook'),
     firstBlockIndex: 0,
     isChapterStart: false,
     items: [],
@@ -269,8 +273,8 @@ const activeHeaderSection = computed(() => {
   if (viewIndex.value <= 0) {
     return {
       id: 'cover',
-      partLabel: '표지',
-      title: bookData.value?.title || 'AI 에이전트 위임 플레이북',
+      partLabel: t('표지', 'Cover'),
+      title: bookData.value?.title || t('AI 에이전트 위임 플레이북', 'The AI Agent Delegation Playbook'),
     };
   }
   if (isSpreadMode.value) {
@@ -301,33 +305,35 @@ const activeHeaderSection = computed(() => {
 
 const pageReadoutText = computed(() => {
   const total = totalContentPages.value;
-  if (total === 0) return '표지';
+  if (total === 0) return t('표지', 'Cover');
   if (viewIndex.value <= 0) {
-    return `표지 · 총 ${total}쪽`;
+    return t(`표지 · 총 ${total}쪽`, `Cover · ${total} pages`);
   }
   if (isSpreadMode.value) {
     const leftNum = (viewIndex.value - 1) * 2 + 1;
     const rightNum = Math.min(total, leftNum + 1);
-    if (leftNum >= total) return `${leftNum} / ${total}쪽`;
-    return `${leftNum}–${rightNum} / ${total}쪽`;
+    if (leftNum >= total) return t(`${leftNum} / ${total}쪽`, `${leftNum} / ${total}`);
+    return t(`${leftNum}–${rightNum} / ${total}쪽`, `${leftNum}–${rightNum} / ${total}`);
   }
-  return `${viewIndex.value} / ${total}쪽`;
+  return t(`${viewIndex.value} / ${total}쪽`, `${viewIndex.value} / ${total}`);
 });
 
 const scrubTooltipText = computed(() => {
   const idx = scrubPreviewViewIndex.value;
   const total = totalContentPages.value;
-  if (idx <= 0 || total === 0) return '표지 (책 맨 앞)';
+  if (idx <= 0 || total === 0) return t('표지 (책 맨 앞)', 'Cover (front of book)');
   if (isSpreadMode.value) {
     const sp = getSpreadPair(idx);
     const pg = sp.left || sp.right;
     const leftNum = (idx - 1) * 2 + 1;
     const rightNum = Math.min(total, leftNum + 1);
-    const range = leftNum === rightNum ? `${leftNum}쪽` : `${leftNum}–${rightNum}쪽`;
+    const range = leftNum === rightNum
+      ? t(`${leftNum}쪽`, `p. ${leftNum}`)
+      : t(`${leftNum}–${rightNum}쪽`, `pp. ${leftNum}–${rightNum}`);
     return pg ? `${pg.partLabel} · ${range}` : range;
   }
   const pg = getSinglePage(idx);
-  return `${pg.partLabel} · ${pg.pageNumber} / ${total}쪽`;
+  return t(`${pg.partLabel} · ${pg.pageNumber} / ${total}쪽`, `${pg.partLabel} · ${pg.pageNumber} / ${total}`);
 });
 
 const scrubPercent = computed(() => {
@@ -379,7 +385,8 @@ function applyArtStyleToBlockHtml(rawHtml: string, style: ArtStyle): string {
     let updated = imgTag.replace(/\bloading=["']lazy["']/gi, 'loading="eager"');
     if (!base) return updated;
 
-    const targetUrl = resolveStyleAssetUrl(base, style);
+    const english = isEn.value || imgTag.includes('/assets/en/');
+    const targetUrl = resolveStyleAssetUrl(base, style, { english });
     if (/\bsrc=["'][^"']*["']/i.test(updated)) {
       updated = updated.replace(/\bsrc=["'][^"']*["']/i, `src="${targetUrl}"`);
     }
@@ -700,7 +707,7 @@ function computePageDimensions() {
 function readSavedAnchor(): { sectionId: string; blockIndex: number; onCover?: boolean } | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_ANCHOR_KEY);
+    const raw = window.localStorage.getItem(storageKey(STORAGE_ANCHOR_KEY));
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed.sectionId === 'string') {
@@ -720,8 +727,7 @@ function saveCurrentAnchor() {
   if (typeof window === 'undefined' || totalContentPages.value === 0) return;
   try {
     if (viewIndex.value <= 0) {
-      window.localStorage.setItem(
-        STORAGE_ANCHOR_KEY,
+      window.localStorage.setItem(storageKey(STORAGE_ANCHOR_KEY),
         JSON.stringify({ sectionId: 'cover', blockIndex: 0, onCover: true })
       );
       return;
@@ -732,8 +738,7 @@ function saveCurrentAnchor() {
         : currentSpread.value.left || currentSpread.value.right
       : currentSingle.value;
     if (refPage && !refPage.isCover) {
-      window.localStorage.setItem(
-        STORAGE_ANCHOR_KEY,
+      window.localStorage.setItem(storageKey(STORAGE_ANCHOR_KEY),
         JSON.stringify({
           sectionId: refPage.sectionId,
           blockIndex: refPage.firstBlockIndex,
@@ -1313,7 +1318,7 @@ function setFontSize(nextSize: FontSizeKey) {
   fontSize.value = nextSize;
   if (typeof window !== 'undefined') {
     try {
-      window.localStorage.setItem(STORAGE_FONT_KEY, nextSize);
+      window.localStorage.setItem(storageKey(STORAGE_FONT_KEY), nextSize);
     } catch {}
   }
   runPagination(true);
@@ -1323,7 +1328,7 @@ function toggleDeskTheme() {
   deskTheme.value = deskTheme.value === 'day' ? 'night' : 'day';
   if (typeof window !== 'undefined') {
     try {
-      window.localStorage.setItem(STORAGE_DESK_KEY, deskTheme.value);
+      window.localStorage.setItem(storageKey(STORAGE_DESK_KEY), deskTheme.value);
     } catch {}
   }
 }
@@ -1332,7 +1337,7 @@ function toggleSound() {
   soundEnabled.value = !soundEnabled.value;
   if (typeof window !== 'undefined') {
     try {
-      window.localStorage.setItem(STORAGE_SOUND_KEY, soundEnabled.value ? '1' : '0');
+      window.localStorage.setItem(storageKey(STORAGE_SOUND_KEY), soundEnabled.value ? '1' : '0');
     } catch {}
   }
   if (soundEnabled.value) {
@@ -1374,7 +1379,7 @@ function handleProseClick(e: MouseEvent) {
     zoomTwoX.value = false;
     zoomedImage.value = {
       src: baseName
-        ? resolveStyleAssetUrl(baseName, currentArtStyle.value, { highRes: true })
+        ? resolveStyleAssetUrl(baseName, currentArtStyle.value, { highRes: true, english: isEn.value })
         : imgEl.currentSrc || imgEl.src,
       baseName,
       alt: imgEl.alt || '',
@@ -1410,6 +1415,7 @@ const activeZoomImageSrc = computed(() => {
   if (zoomedImage.value.baseName) {
     return resolveStyleAssetUrl(zoomedImage.value.baseName, currentArtStyle.value, {
       highRes: true,
+      english: isEn.value,
     });
   }
   return zoomedImage.value.src;
@@ -1541,7 +1547,7 @@ async function fetchBookData() {
   isLoading.value = true;
   loadError.value = null;
   try {
-    const res = await fetch(withBase('/reader_data.json'));
+    const res = await fetch(withBase(isEn.value ? '/en/reader_data.json' : '/reader_data.json'));
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
@@ -1556,6 +1562,12 @@ async function fetchBookData() {
         Promise.allSettled([
           document.fonts.load('500 16px "Noto Serif KR"', '위임플레이북'),
           document.fonts.load('700 20px "Noto Serif KR"', '위임플레이북'),
+          ...(isEn.value
+            ? [
+                document.fonts.load('400 16px "Source Serif 4"', 'Delegation Playbook'),
+                document.fonts.load('700 20px "Source Serif 4"', 'Delegation Playbook'),
+              ]
+            : []),
           document.fonts.ready,
         ]),
         new Promise((resolve) => setTimeout(resolve, 900)),
@@ -1563,7 +1575,7 @@ async function fetchBookData() {
     }
     await runPagination(true);
   } catch (err) {
-    loadError.value = err instanceof Error ? err.message : '도서 데이터를 불러오지 못했습니다.';
+    loadError.value = err instanceof Error ? err.message : t('도서 데이터를 불러오지 못했습니다.', 'Could not load the book data.');
     isLoading.value = false;
   }
 }
@@ -1576,17 +1588,17 @@ onMounted(() => {
   initArtStyleFromStorage();
 
   try {
-    const savedFont = window.localStorage.getItem(STORAGE_FONT_KEY);
+    const savedFont = window.localStorage.getItem(storageKey(STORAGE_FONT_KEY));
     if (savedFont === 'sm' || savedFont === 'md' || savedFont === 'lg') {
       fontSize.value = savedFont;
     }
-    const savedDesk = window.localStorage.getItem(STORAGE_DESK_KEY);
+    const savedDesk = window.localStorage.getItem(storageKey(STORAGE_DESK_KEY));
     if (savedDesk === 'day' || savedDesk === 'night') {
       deskTheme.value = savedDesk;
     } else if (document.documentElement.classList.contains('dark')) {
       deskTheme.value = 'night';
     }
-    soundEnabled.value = window.localStorage.getItem(STORAGE_SOUND_KEY) === '1';
+    soundEnabled.value = window.localStorage.getItem(storageKey(STORAGE_SOUND_KEY)) === '1';
   } catch {
     // Ignore storage errors
   }
@@ -1627,6 +1639,7 @@ onUnmounted(() => {
 <template>
   <div
     class="flip-reader-app"
+    :lang="isEn ? 'en' : 'ko'"
     :class="[
       `desk-${deskTheme}`,
       `reader-font-${fontSize}`,
@@ -1636,20 +1649,24 @@ onUnmounted(() => {
     <!-- 1. Top Minimal Reading Desk Toolbar -->
     <header class="flip-topbar">
       <div class="flip-topbar-left">
-        <a class="flip-btn flip-home-link" :href="withBase('/')" title="책 표지 홈으로 돌아가기">
+        <a
+          class="flip-btn flip-home-link"
+          :href="localePath('/')"
+          :title="t('책 표지 홈으로 돌아가기', 'Back to the book home')"
+        >
           <span aria-hidden="true">←</span>
-          <span class="hide-xs">책 홈</span>
+          <span class="hide-xs">{{ t('책 홈', 'Book Home') }}</span>
         </a>
 
         <button
           type="button"
           class="flip-btn flip-toc-btn"
           :aria-expanded="isTocOpen"
-          aria-label="목차 열기"
+          :aria-label="t('목차 열기', 'Open contents')"
           @click="isTocOpen = !isTocOpen"
         >
           <span aria-hidden="true">☰</span>
-          <span>목차</span>
+          <span>{{ t('목차', 'Contents') }}</span>
         </button>
 
         <div class="flip-chapter-crumb" :title="activeHeaderSection.title">
@@ -1662,7 +1679,7 @@ onUnmounted(() => {
 
       <div class="flip-topbar-right">
         <!-- 3-Art-Style Real-Time Switcher -->
-        <div class="flip-seg-group" role="group" aria-label="도판 화풍 전환">
+        <div class="flip-seg-group" role="group" :aria-label="t('도판 화풍 전환', 'Illustration style')">
           <button
             v-for="opt in ART_STYLE_OPTIONS"
             :key="opt.value"
@@ -1670,16 +1687,16 @@ onUnmounted(() => {
             class="flip-seg-btn"
             :class="{ active: currentArtStyle === opt.value }"
             :aria-pressed="currentArtStyle === opt.value"
-            :title="`${opt.label} 화풍`"
+            :title="t(`${opt.label} 화풍`, `${opt.labelEn} style`)"
             @click="setArtStyle(opt.value)"
           >
             <span aria-hidden="true">{{ opt.icon }}</span>
-            <span class="hide-sm">{{ opt.shortLabel }}</span>
+            <span class="hide-sm">{{ t(opt.shortLabel, opt.shortLabelEn) }}</span>
           </button>
         </div>
 
         <!-- Font Size Control -->
-        <div class="flip-seg-group" role="group" aria-label="글자 크기 조절">
+        <div class="flip-seg-group" role="group" :aria-label="t('글자 크기 조절', 'Text size')">
           <button
             v-for="fOpt in FONT_SIZE_OPTIONS"
             :key="fOpt.key"
@@ -1687,11 +1704,11 @@ onUnmounted(() => {
             class="flip-seg-btn flip-font-btn"
             :class="{ active: fontSize === fOpt.key }"
             :aria-pressed="fontSize === fOpt.key"
-            :aria-label="fOpt.aria"
-            :title="fOpt.aria"
+            :aria-label="t(fOpt.aria, fOpt.ariaEn)"
+            :title="t(fOpt.aria, fOpt.ariaEn)"
             @click="setFontSize(fOpt.key)"
           >
-            {{ fOpt.label }}
+            {{ t(fOpt.label, fOpt.labelEn) }}
           </button>
         </div>
 
@@ -1699,8 +1716,12 @@ onUnmounted(() => {
         <button
           type="button"
           class="flip-btn flip-icon-btn"
-          :aria-label="deskTheme === 'day' ? '밤 독서등 모드로 전환' : '낮 책상 모드로 전환'"
-          :title="deskTheme === 'day' ? '밤 독서등 모드' : '낮 책상 모드'"
+          :aria-label="
+            deskTheme === 'day'
+              ? t('밤 독서등 모드로 전환', 'Switch to Night Lamp')
+              : t('낮 책상 모드로 전환', 'Switch to Day Desk')
+          "
+          :title="deskTheme === 'day' ? t('밤 독서등 모드', 'Night Lamp') : t('낮 책상 모드', 'Day Desk')"
           @click="toggleDeskTheme"
         >
           <span aria-hidden="true">{{ deskTheme === 'day' ? '☀️' : '🌙' }}</span>
@@ -1712,8 +1733,12 @@ onUnmounted(() => {
           class="flip-btn flip-icon-btn"
           :class="{ 'is-sound-on': soundEnabled }"
           :aria-pressed="soundEnabled"
-          :aria-label="soundEnabled ? '종이 넘김 소리 끄기' : '종이 넘김 소리 켜기'"
-          :title="soundEnabled ? '종이 넘김 소리 켜짐' : '종이 넘김 소리 꺼짐'"
+          :aria-label="
+            soundEnabled
+              ? t('종이 넘김 소리 끄기', 'Turn off paper sound')
+              : t('종이 넘김 소리 켜기', 'Turn on paper sound')
+          "
+          :title="soundEnabled ? t('종이 넘김 소리 켜짐', 'Paper Sound: on') : t('종이 넘김 소리 꺼짐', 'Paper Sound: off')"
           @click="toggleSound"
         >
           <span aria-hidden="true">{{ soundEnabled ? '🔊' : '🔇' }}</span>
@@ -1731,14 +1756,16 @@ onUnmounted(() => {
       <!-- Loading / Error States -->
       <div v-if="isLoading" class="flip-status-card" role="status">
         <div class="flip-spinner" aria-hidden="true"></div>
-        <p class="flip-status-title">종이책 판면을 조판하고 있습니다...</p>
-        <p class="flip-status-sub">화면 크기와 글자 배율에 맞춰 쪽수를 계산합니다</p>
+        <p class="flip-status-title">{{ t('종이책 판면을 조판하고 있습니다...', 'Typesetting the paper edition...') }}</p>
+        <p class="flip-status-sub">
+          {{ t('화면 크기와 글자 배율에 맞춰 쪽수를 계산합니다', 'Fitting pages to your screen size and text size') }}
+        </p>
       </div>
 
       <div v-else-if="loadError" class="flip-status-card" role="alert">
-        <p class="flip-status-title">도서 데이터를 불러오지 못했습니다</p>
+        <p class="flip-status-title">{{ t('도서 데이터를 불러오지 못했습니다', 'Could not load the book data') }}</p>
         <p class="flip-status-sub">{{ loadError }}</p>
-        <button type="button" class="flip-btn" @click="fetchBookData">다시 시도</button>
+        <button type="button" class="flip-btn" @click="fetchBookData">{{ t('다시 시도', 'Try again') }}</button>
       </div>
 
       <!-- A. DESKTOP 2-PAGE HARDCOVER SPREAD (>= 1024px) -->
@@ -1753,8 +1780,8 @@ onUnmounted(() => {
           type="button"
           class="flip-side-arrow flip-side-prev"
           :disabled="viewIndex <= 0 && !isFlipping"
-          aria-label="이전 장으로 넘기기"
-          title="이전 장 (←)"
+          :aria-label="t('이전 장으로 넘기기', 'Previous page')"
+          :title="t('이전 장 (←)', 'Previous (←)')"
           @click="goPrev"
         >
           ‹
@@ -1823,7 +1850,7 @@ onUnmounted(() => {
               class="paper-sheet paper-cover-front"
               role="button"
               tabindex="0"
-              aria-label="표지를 넘겨 첫 장 펼치기"
+              :aria-label="t('표지를 넘겨 첫 장 펼치기', 'Open the cover to the first page')"
               @click.stop="goNext"
               @keydown.enter.prevent="goNext"
             >
@@ -1835,7 +1862,9 @@ onUnmounted(() => {
                 </div>
                 <h1 class="cover-book-title">{{ bookData.title }}</h1>
                 <p class="cover-book-subtitle">{{ bookData.subtitle }}</p>
-                <span class="cover-open-cue">표지를 클릭하거나 → 키를 눌러 펼치기 ›</span>
+                <span class="cover-open-cue">{{
+                  t('표지를 클릭하거나 → 키를 눌러 펼치기 ›', 'Click the cover or press → to open ›')
+                }}</span>
               </div>
             </div>
 
@@ -1993,8 +2022,8 @@ onUnmounted(() => {
           type="button"
           class="flip-side-arrow flip-side-next"
           :disabled="viewIndex >= maxViewIndex && !isFlipping"
-          aria-label="다음 장으로 넘기기"
-          title="다음 장 (→)"
+          :aria-label="t('다음 장으로 넘기기', 'Next page')"
+          :title="t('다음 장 (→)', 'Next (→)')"
           @click="goNext"
         >
           ›
@@ -2028,7 +2057,7 @@ onUnmounted(() => {
             class="paper-sheet paper-cover-front is-mobile-cover"
             role="button"
             tabindex="0"
-            aria-label="표지를 눌러 첫 장 펼치기"
+            :aria-label="t('표지를 눌러 첫 장 펼치기', 'Tap the cover to open the first page')"
             @click.stop="goNext"
           >
             <div class="cover-spine-hinge" aria-hidden="true"></div>
@@ -2039,7 +2068,9 @@ onUnmounted(() => {
               </div>
               <h1 class="cover-book-title">{{ bookData.title }}</h1>
               <p class="cover-book-subtitle">{{ bookData.subtitle }}</p>
-              <span class="cover-open-cue">화면을 밀거나 눌러 첫 장 펼치기 ›</span>
+              <span class="cover-open-cue">{{
+                t('화면을 밀거나 눌러 첫 장 펼치기 ›', 'Swipe or tap to open ›')
+              }}</span>
             </div>
           </div>
 
@@ -2117,7 +2148,7 @@ onUnmounted(() => {
         :disabled="viewIndex <= 0 && !isFlipping"
         @click="goPrev"
       >
-        ◀ <span class="hide-xs">이전</span>
+        ◀ <span class="hide-xs">{{ t('이전', 'Prev') }}</span>
       </button>
 
       <div class="flip-scrubber-wrap">
@@ -2135,7 +2166,7 @@ onUnmounted(() => {
           :max="maxViewIndex"
           :value="isScrubbing ? scrubPreviewViewIndex : viewIndex"
           :disabled="maxViewIndex <= 0"
-          aria-label="책 쪽수 이동 슬라이더"
+          :aria-label="t('책 쪽수 이동 슬라이더', 'Page slider')"
           @input="handleScrubInput"
           @change="handleScrubCommit"
         />
@@ -2151,7 +2182,7 @@ onUnmounted(() => {
         :disabled="viewIndex >= maxViewIndex && !isFlipping"
         @click="goNext"
       >
-        <span class="hide-xs">다음</span> ▶
+        <span class="hide-xs">{{ t('다음', 'Next') }}</span> ▶
       </button>
     </footer>
 
@@ -2162,19 +2193,19 @@ onUnmounted(() => {
         class="flip-toc-backdrop"
         role="dialog"
         aria-modal="true"
-        aria-label="도서 목차"
+        :aria-label="t('도서 목차', 'Table of contents')"
         @click.self="isTocOpen = false"
       >
         <aside class="flip-toc-drawer">
           <div class="flip-toc-header">
             <div>
               <div class="flip-toc-eyebrow">TABLE OF CONTENTS</div>
-              <h2 class="flip-toc-heading">목차 · 장별 바로가기</h2>
+              <h2 class="flip-toc-heading">{{ t('목차 · 장별 바로가기', 'Contents · Jump to a Chapter') }}</h2>
             </div>
             <button
               type="button"
               class="flip-btn flip-icon-btn"
-              aria-label="목차 닫기"
+              :aria-label="t('목차 닫기', 'Close contents')"
               @click="isTocOpen = false"
             >
               ✕
@@ -2190,8 +2221,8 @@ onUnmounted(() => {
                 @click="jumpToSection('cover')"
               >
                 <span class="toc-item-part">COVER</span>
-                <span class="toc-item-title">표지 (책 맨 앞으로)</span>
-                <span class="toc-item-page">표지</span>
+                <span class="toc-item-title">{{ t('표지 (책 맨 앞으로)', 'Cover (back to the front)') }}</span>
+                <span class="toc-item-page">{{ t('표지', 'Cover') }}</span>
               </button>
             </li>
             <li v-for="sec in bookData.sections" :key="sec.id">
@@ -2220,7 +2251,7 @@ onUnmounted(() => {
         class="flip-zoom-backdrop"
         role="dialog"
         aria-modal="true"
-        :aria-label="zoomedImage.alt || '도판 확대 보기'"
+        :aria-label="zoomedImage.alt || t('도판 확대 보기', 'Zoomed figure')"
         @click.self="closeZoomModal"
       >
         <div class="flip-zoom-toolbar">
@@ -2245,9 +2276,9 @@ onUnmounted(() => {
               :class="{ active: zoomTwoX }"
               @click="zoomTwoX = !zoomTwoX"
             >
-              {{ zoomTwoX ? '100% 맞춤' : '2× 크게 보기' }}
+              {{ zoomTwoX ? t('100% 맞춤', 'Fit 100%') : t('2× 크게 보기', '2× Zoom') }}
             </button>
-            <button type="button" class="flip-btn" @click="closeZoomModal">닫기 ✕</button>
+            <button type="button" class="flip-btn" @click="closeZoomModal">{{ t('닫기 ✕', 'Close ✕') }}</button>
           </div>
         </div>
 

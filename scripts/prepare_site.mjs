@@ -2,9 +2,10 @@
 /**
  * scripts/prepare_site.mjs
  *
- * Non-destructive pre-build pipeline for the Delegation Playbook Digital Book.
- * Reads `book/` WITHOUT modifying any source files, and generates a fresh VitePress
- * source tree under `site/docs/` (which is gitignored).
+ * Non-destructive bilingual (ko + en) pre-build pipeline for the Delegation Playbook Digital Book.
+ * Reads `book/` and `book/en/` WITHOUT modifying any authored chapter source files,
+ * losslessly builds `book/en/full_book.md` from `book/en/*.md`, and generates a fresh
+ * VitePress source tree under `site/docs/` (which is gitignored).
  */
 
 import fs from 'node:fs';
@@ -17,17 +18,29 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
 const BOOK_DIR = path.join(ROOT_DIR, 'book');
+const BOOK_EN_DIR = path.join(BOOK_DIR, 'en');
 const BOOK_ASSETS_DIR = path.join(BOOK_DIR, 'assets');
 const BOOK_STYLES_DIR = path.join(BOOK_ASSETS_DIR, 'styles');
 const BOOK_ARCH_DIR = path.join(BOOK_ASSETS_DIR, 'arch');
 
+const BOOK_ASSETS_EN_DIR = path.join(BOOK_ASSETS_DIR, 'en');
+const BOOK_STYLES_EN_INK_DIR = path.join(BOOK_ASSETS_EN_DIR, 'styles', 'ink');
+const BOOK_ARCH_EN_DIR = path.join(BOOK_ASSETS_EN_DIR, 'arch');
+
 const DOCS_DIR = path.join(ROOT_DIR, 'site', 'docs');
+const DOCS_EN_DIR = path.join(DOCS_DIR, 'en');
 const DOCS_ASSETS_DIR = path.join(DOCS_DIR, 'assets');
 const PUBLIC_DIR = path.join(DOCS_DIR, 'public');
+const PUBLIC_EN_DIR = path.join(PUBLIC_DIR, 'en');
 const SITE_PUBLIC_MIRROR_DIR = path.join(ROOT_DIR, 'site', 'public');
+const SITE_PUBLIC_EN_MIRROR_DIR = path.join(SITE_PUBLIC_MIRROR_DIR, 'en');
 const PUBLIC_ASSETS_DIR = path.join(PUBLIC_DIR, 'assets');
 const PUBLIC_STYLES_DIR = path.join(PUBLIC_ASSETS_DIR, 'styles');
 const PUBLIC_ARCH_DIR = path.join(PUBLIC_ASSETS_DIR, 'arch');
+
+const PUBLIC_ASSETS_EN_DIR = path.join(PUBLIC_ASSETS_DIR, 'en');
+const PUBLIC_STYLES_EN_INK_DIR = path.join(PUBLIC_ASSETS_EN_DIR, 'styles', 'ink');
+const PUBLIC_ARCH_EN_DIR = path.join(PUBLIC_ASSETS_EN_DIR, 'arch');
 
 const STYLE_VARIANTS = ['ink', 'comic', 'blueprint'];
 
@@ -80,6 +93,11 @@ const STYLE_ASSET_BASES = EXPECTED_ASSETS.filter(
   (f) => f !== 'cover.png' && f !== 'og_card.png'
 ).map((f) => f.replace(/\.png$/, ''));
 const STYLE_ASSET_SET = new Set(STYLE_ASSET_BASES);
+
+// 28 text-bearing figures that have localized English ink WebP assets (ch* openers are textless & shared)
+const EN_TEXT_STYLE_BASES = STYLE_ASSET_BASES.filter((b) => !/^ch\d/.test(b));
+const EN_TEXT_STYLE_SET = new Set(EN_TEXT_STYLE_BASES);
+const EXPECTED_EN_TOP_PNGS = ['cover.png', 'og_card.png'];
 
 const CHAPTER_PIPELINE = [
   {
@@ -201,6 +219,126 @@ const CHAPTER_PIPELINE = [
   },
 ];
 
+const CHAPTER_PIPELINE_EN = [
+  {
+    src: 'README.md',
+    dest: 'preface.md',
+    route: '/en/preface',
+    navTitle: 'Preface. Why High Performers Burn Out Fastest in Front of AI',
+    pageTitle: 'Preface — Why High Performers Burn Out Fastest in Front of AI',
+    description:
+      'From Derek Sivers fleeing his hallway chair to experienced practitioners clocking 19% slower on a real stopwatch, why personal craft makes letting go so hard.',
+  },
+  {
+    src: '01_do_it_myself_trap.md',
+    dest: '01_do_it_myself_trap.md',
+    route: '/en/01_do_it_myself_trap',
+    navTitle: 'Chapter 1. "It\'s Faster If I Just Do It Myself"',
+    pageTitle: 'Chapter 1. "It\'s Faster If I Just Do It Myself" — The Trap of High-Craft Practitioners',
+    description:
+      'Unpacking three-minute workslop that costs recipients nearly two hours, breaking practitioner dopamine, and moving into the ten-minute editor\'s seat to win back six hours a week.',
+  },
+  {
+    src: '02_alien_intern_briefing.md',
+    dest: '02_alien_intern_briefing.md',
+    route: '/en/02_alien_intern_briefing',
+    navTitle: 'Chapter 2. "Just Clean This Up for Me"',
+    pageTitle: 'Chapter 2. "Just Clean This Up for Me" — Briefing a Literal-Minded Alien Intern',
+    description:
+      'Navigating the jagged frontier of AI capability without blank-page manuals through a four-turn reverse interview, voice memos, and a five-line voice fingerprint.',
+  },
+  {
+    src: '03_safe_first_step.md',
+    dest: '03_safe_first_step.md',
+    route: '/en/03_safe_first_step',
+    navTitle: 'Chapter 3. "My Name Goes on the Incident Report"',
+    pageTitle: 'Chapter 3. "My Name Goes on the Incident Report" — Taking Your First Safe Step',
+    description:
+      'Why verbal promises fail against 200-email deletions and hidden prompt injections, and how to climb a four-rung permission ladder from read-only observation to draft staging.',
+  },
+  {
+    src: '04_last_one_second_check.md',
+    dest: '04_last_one_second_check.md',
+    route: '/en/04_last_one_second_check',
+    navTitle: 'Chapter 4. "All Done" and Other Polite Lies',
+    pageTitle: 'Chapter 4. "All Done" and Other Polite Lies — Holding Only the Final Second',
+    description:
+      'Catching silent requirement skips and hallucinated citations by separating deterministic math from AI reading and floating red-flagged exceptions for a one-second human verdict.',
+  },
+  {
+    src: '05_overnight_brakes.md',
+    dest: '05_overnight_brakes.md',
+    route: '/en/05_overnight_brakes',
+    navTitle: 'Chapter 5. 1 A.M., Green Lights, and $47,000 Gone',
+    pageTitle: 'Chapter 5. 1 A.M., Green Lights, and $47,000 Gone — Brakes That Let You Sleep',
+    description:
+      'Inside an eleven-day green-light loop that burned $47,000, and the triple stop-lines—three-strike halts, hard budget caps, and Friday heartbeats—that let you step away safely.',
+  },
+  {
+    src: '06_compounding_notes.md',
+    dest: '06_compounding_notes.md',
+    route: '/en/06_compounding_notes',
+    navTitle: 'Chapter 6. "You\'re Absolutely Right"',
+    pageTitle: 'Chapter 6. "You\'re Absolutely Right" — Never Giving the Same Correction Twice',
+    description:
+      'Escaping hollow apologies and 300-line context rot with a ten-second rule-banking habit and three lean drawers pruned every Friday.',
+  },
+  {
+    src: '07_multi_agent_orchestration.md',
+    dest: '07_multi_agent_orchestration.md',
+    route: '/en/07_multi_agent_orchestration',
+    navTitle: 'Chapter 7. "Don\'t Ask One Agent to Do Everything"',
+    pageTitle: 'Chapter 7. "Don\'t Ask One Agent to Do Everything" — Splitting Researcher, Writer, and Critic',
+    description:
+      'Breaking same-window self-praise with an independent fresh-session critic, anonymous three-option bake-offs, and clear rules on when splitting roles hurts.',
+  },
+  {
+    src: '08_team_delegation_culture.md',
+    dest: '08_team_delegation_culture.md',
+    route: '/en/08_team_delegation_culture',
+    navTitle: 'Chapter 8. "Boss, Did AI Write This?"',
+    pageTitle: 'Chapter 8. "Boss, Did AI Write This?" — Team Delegation, Trust, and Politics',
+    description:
+      'Replacing 77% shadow AI usage and slop grenades with transparent disclosure norms, a single-curator shared playbook, and four gates protecting junior judgment.',
+  },
+  {
+    src: '09_five_roles_in_practice.md',
+    dest: '09_five_roles_in_practice.md',
+    route: '/en/09_five_roles_in_practice',
+    navTitle: 'Chapter 9. Monday Through Friday — Five Real Roles',
+    pageTitle: 'Chapter 9. Monday Through Friday — How Five Real Roles Rebuild Their Week',
+    description:
+      'Day-by-day delegation workflows, failure recoveries, and reclaimed hours across product managers, marketers, data researchers, solo founders, and software engineers.',
+  },
+  {
+    src: '10_human_last_line.md',
+    dest: '10_human_last_line.md',
+    route: '/en/10_human_last_line',
+    navTitle: 'Chapter 10. Write This Sentence Yourself',
+    pageTitle: 'Chapter 10. Write This Sentence Yourself — The Last Line You Never Hand to a Machine',
+    description:
+      'Drawing the boundary of delegation by the human cost of error, guarding four human sanctuaries, and starting your first thirty minutes on Monday morning.',
+  },
+  {
+    src: 'appendix_references.md',
+    dest: 'appendix_references.md',
+    route: '/en/appendix_references',
+    navTitle: 'Appendix 1. Source Notes & 21 Delegation Prompts',
+    pageTitle: 'Appendix 1. Source Notes & 21 Ready-to-Use Delegation Prompts',
+    description:
+      'Complete primary source notes across 34 empirical case bundles (117 verified URLs) paired with 21 copy-ready delegation prompts tuned by AI workspace tier.',
+  },
+  {
+    src: 'appendix_toolkit.md',
+    dest: 'appendix_toolkit.md',
+    route: '/en/appendix_toolkit',
+    navTitle: 'Appendix 2. Desk-Side Field Toolkit',
+    pageTitle: 'Appendix 2. Desk-Side Field Toolkit — Checklists, Templates & Troubleshooting Guide',
+    description:
+      'Three printable desk-side checklists (20 items), four one-click copyable delegation templates, and a ten-symptom emergency troubleshooting table.',
+  },
+];
+
 function ensureCleanDir(dir) {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir, { recursive: true });
@@ -235,9 +373,27 @@ function transformOutsideInlineCode(line) {
           return `${prefix}./${bookRelMatch[1]}${hashPart}${suffix}`;
         }
 
+        // Korean chapter assets: ./assets/<base>.png -> /assets/styles/ink/<base>.webp
         const assetPngMatch = targetPath.match(/^\.\/assets\/([A-Za-z0-9_-]+)\.png$/);
         if (assetPngMatch && STYLE_ASSET_SET.has(assetPngMatch[1])) {
           return `${prefix}/assets/styles/ink/${assetPngMatch[1]}.webp${hashPart}${suffix}`;
+        }
+
+        // English chapter assets: ../assets/en/... -> /assets/en/...
+        const enAssetMatch = targetPath.match(/^\.\.\/assets\/en\/(.+)$/);
+        if (enAssetMatch) {
+          return `${prefix}/assets/en/${enAssetMatch[1]}${hashPart}${suffix}`;
+        }
+
+        // Shared textless chapter openers referenced from book/en/*.md: ../assets/<base>.png -> /assets/styles/ink/<base>.webp
+        const sharedParentPngMatch = targetPath.match(/^\.\.\/assets\/([A-Za-z0-9_-]+)\.png$/);
+        if (sharedParentPngMatch && STYLE_ASSET_SET.has(sharedParentPngMatch[1])) {
+          return `${prefix}/assets/styles/ink/${sharedParentPngMatch[1]}.webp${hashPart}${suffix}`;
+        }
+
+        const otherParentAssetMatch = targetPath.match(/^\.\.\/assets\/(.+)$/);
+        if (otherParentAssetMatch) {
+          return `${prefix}/assets/${otherParentAssetMatch[1]}${hashPart}${suffix}`;
         }
 
         return `${prefix}${rawTarget}${suffix}`;
@@ -322,7 +478,6 @@ function syncAssets() {
     throw new Error(`Missing book assets directory: ${BOOK_ASSETS_DIR}`);
   }
 
-  // In strict mode, verify exact asset hygiene (all 31 expected files present, no unexpected extras)
   const existingFiles = fs.readdirSync(BOOK_ASSETS_DIR).filter((f) => !f.startsWith('.'));
   for (const file of existingFiles) {
     const src = path.join(BOOK_ASSETS_DIR, file);
@@ -358,7 +513,7 @@ function syncAssets() {
     );
   }
 
-  // Sync 29 ink + 29 comic + 29 blueprint = 87 WebP art-style variants into public/assets/styles/
+  // Sync 38 ink + 38 comic + 38 blueprint = 114 WebP art-style variants into public/assets/styles/
   let styleCopied = 0;
   const missingStyleAssets = [];
 
@@ -392,7 +547,7 @@ function syncAssets() {
     }
   }
 
-  // Sync 14 architecture topology & trust boundary WebP diagrams into public/assets/arch/
+  // Sync 20 architecture topology & trust boundary WebP diagrams into public/assets/arch/
   let archCopied = 0;
   const missingArchAssets = [];
   fs.mkdirSync(PUBLIC_ARCH_DIR, { recursive: true });
@@ -432,6 +587,89 @@ function syncAssets() {
     }
   }
 
+  // Sync 50 English assets (cover.png, og_card.png, 28 styles/ink/*.webp, 20 arch/*.webp) into public/assets/en/
+  fs.mkdirSync(PUBLIC_ASSETS_EN_DIR, { recursive: true });
+  fs.mkdirSync(PUBLIC_STYLES_EN_INK_DIR, { recursive: true });
+  fs.mkdirSync(PUBLIC_ARCH_EN_DIR, { recursive: true });
+
+  let enTopCopied = 0;
+  let enStyleCopied = 0;
+  let enArchCopied = 0;
+  const missingEnAssets = [];
+
+  for (const fileName of EXPECTED_EN_TOP_PNGS) {
+    const srcPng = path.join(BOOK_ASSETS_EN_DIR, fileName);
+    if (fs.existsSync(srcPng) && fs.statSync(srcPng).isFile()) {
+      fs.copyFileSync(srcPng, path.join(PUBLIC_ASSETS_EN_DIR, fileName));
+      enTopCopied++;
+    } else {
+      missingEnAssets.push(`en/${fileName}`);
+    }
+  }
+
+  for (const base of EN_TEXT_STYLE_BASES) {
+    const fileName = `${base}.webp`;
+    const srcWebp = path.join(BOOK_STYLES_EN_INK_DIR, fileName);
+    if (fs.existsSync(srcWebp) && fs.statSync(srcWebp).isFile()) {
+      fs.copyFileSync(srcWebp, path.join(PUBLIC_STYLES_EN_INK_DIR, fileName));
+      enStyleCopied++;
+    } else {
+      missingEnAssets.push(`en/styles/ink/${fileName}`);
+    }
+  }
+
+  for (const anchor of ARCH_DRAWER_ANCHORS_EN) {
+    const fileName = `${anchor.id}.webp`;
+    const srcArch = path.join(BOOK_ARCH_EN_DIR, fileName);
+    if (fs.existsSync(srcArch) && fs.statSync(srcArch).isFile()) {
+      fs.copyFileSync(srcArch, path.join(PUBLIC_ARCH_EN_DIR, fileName));
+      enArchCopied++;
+    } else {
+      missingEnAssets.push(`en/arch/${fileName}`);
+    }
+  }
+
+  const totalExpectedEnAssets =
+    EXPECTED_EN_TOP_PNGS.length + EN_TEXT_STYLE_BASES.length + ARCH_DRAWER_ANCHORS_EN.length;
+  const totalCopiedEnAssets = enTopCopied + enStyleCopied + enArchCopied;
+
+  if (missingEnAssets.length > 0) {
+    if (isStrict) {
+      throw new Error(
+        `[prepare_site --strict] Missing ${missingEnAssets.length}/${totalExpectedEnAssets} English visual assets: ${missingEnAssets.slice(0, 12).join(', ')}${missingEnAssets.length > 12 ? '...' : ''}`
+      );
+    } else {
+      console.warn(
+        `[prepare_site] Notice: ${totalCopiedEnAssets}/${totalExpectedEnAssets} English visual assets synced (${missingEnAssets.length} missing).`
+      );
+    }
+  }
+
+  if (isStrict) {
+    if (fs.existsSync(BOOK_STYLES_EN_INK_DIR)) {
+      const expectedEnInkSet = new Set(EN_TEXT_STYLE_BASES.map((b) => `${b}.webp`));
+      const extraEnInk = fs
+        .readdirSync(BOOK_STYLES_EN_INK_DIR)
+        .filter((f) => !f.startsWith('.') && !expectedEnInkSet.has(f));
+      if (extraEnInk.length > 0) {
+        throw new Error(
+          `[prepare_site --strict] Unexpected extra files in book/assets/en/styles/ink/: ${extraEnInk.join(', ')}`
+        );
+      }
+    }
+    if (fs.existsSync(BOOK_ARCH_EN_DIR)) {
+      const expectedEnArchSet = new Set(ARCH_DRAWER_ANCHORS_EN.map((a) => `${a.id}.webp`));
+      const extraEnArch = fs
+        .readdirSync(BOOK_ARCH_EN_DIR)
+        .filter((f) => !f.startsWith('.') && !expectedEnArchSet.has(f));
+      if (extraEnArch.length > 0) {
+        throw new Error(
+          `[prepare_site --strict] Unexpected extra files in book/assets/en/arch/: ${extraEnArch.join(', ')}`
+        );
+      }
+    }
+  }
+
   const copiedPngCount = existingFiles.filter((f) =>
     fs.statSync(path.join(BOOK_ASSETS_DIR, f)).isFile()
   ).length;
@@ -443,6 +681,8 @@ function syncAssets() {
     missingStyleAssets,
     archCopied,
     missingArchAssets,
+    enAssetsCopied: totalCopiedEnAssets,
+    enAssetsExpected: totalExpectedEnAssets,
   };
 }
 
@@ -568,12 +808,134 @@ const ARCH_DRAWER_ANCHORS = [
   },
 ];
 
+const ARCH_DRAWER_ANCHORS_EN = [
+  {
+    id: 'ch01-mail-triage',
+    src: '01_do_it_myself_trap.md',
+    afterLine:
+      '*Figure 1-3. The steep straight line of absorbing "just five minutes" of chores forever versus the flat curve of the editor\'s seat that returns six hours every week after three days of setup.*',
+  },
+  {
+    id: 'ch01-workslop-gate',
+    src: '01_do_it_myself_trap.md',
+    afterLine:
+      '*Figure 1-4. Stepping away from the assembly-line judge\'s bench into the editor\'s seat—polishing an 80-point draft for ten minutes—is where your real hours come back.*',
+  },
+  {
+    id: 'ch02-reverse-interview',
+    src: '02_alien_intern_briefing.md',
+    afterLine:
+      '*Figure 2-3. Instead of firing a one-line order and receiving bland averages, letting the AI interview you first fills unspoken gaps and transforms the draft.*',
+  },
+  {
+    id: 'ch02-voice-style-pipeline',
+    src: '02_alien_intern_briefing.md',
+    afterLine:
+      '*Figure 2-4. Instead of freezing in front of a blank manual, take four sharp questions first, hand over voice notes and past samples, and steer with a three-line read-back and opening sample.*',
+  },
+  {
+    id: 'ch03-draft-only-inbox',
+    src: '03_safe_first_step.md',
+    afterLine: 'We had tried to hand over the Send button along with the keyboard.',
+  },
+  {
+    id: 'ch03-readonly-briefing',
+    src: '03_safe_first_step.md',
+    afterLine:
+      '*Figure 3-3. Filtering the daily flood into a morning brief, short acronym questions, and Drafts-folder replies leaves the human a thirty-second check and the final Send click.*',
+  },
+  {
+    id: 'ch04-offline-grid-verifier',
+    src: '04_last_one_second_check.md',
+    afterLine:
+      'Running a solo shop or operations inbox? Paste thirty incoming customer messages into chat, fold routine inquiries underneath, and float only the two ambiguous threads showing refund friction or schedule slippage verbatim to the top so you can triage the real fires in a single second.',
+  },
+  {
+    id: 'ch04-deterministic-split',
+    src: '04_last_one_second_check.md',
+    afterLine:
+      '*Figure 4-4. Let rigid formulas check totals and AI gather candidates and excerpts, reserving human attention strictly for the red-flagged exceptions at the top*',
+  },
+  {
+    id: 'ch05-async-sandbox',
+    src: '05_overnight_brakes.md',
+    afterLine:
+      '*Figure 5-3. Step away from five-second vending-machine prompts: answer three clarifying questions up front, leave the desk, and return strictly to review finished options*',
+  },
+  {
+    id: 'ch05-circuit-breakers',
+    src: '05_overnight_brakes.md',
+    afterLine:
+      '*Figure 5-4. Engage all three brakes before stepping away: a three-strike stop line, a hard spending circuit breaker, and a one-line Friday heartbeat*',
+  },
+  {
+    id: 'ch06-context-hygiene',
+    src: '06_compounding_notes.md',
+    afterLine:
+      '*Figure 6-2. Escape the endless chat apology wheel—extract why you edited a draft into one crisp behavioral rule and bank it in a permanent notebook*',
+  },
+  {
+    id: 'ch06-three-drawers',
+    src: '06_compounding_notes.md',
+    afterLine:
+      'That was the exact moment a chat partner requiring endless copy-pasted introductions graduated into an AI chief of staff who knew her filing cabinet inside out.',
+  },
+  {
+    id: 'ch07-writer-critic',
+    src: '07_multi_agent_orchestration.md',
+    afterLine:
+      '*Figure 7-2. Stop asking the drafting window to grade its own work—hand the finished artifact to an independent critic in a clean room armed with a strict below-9 rejection bar*',
+  },
+  {
+    id: 'ch07-parallel-bakeoff',
+    src: '07_multi_agent_orchestration.md',
+    afterLine:
+      '*Figure 7-3. Default to one clean agent for cohesive sequential work; split into two or three roles only for independent critique, parallel read-only research, or three-option bake-offs*',
+  },
+  {
+    id: 'ch08-team-shared-notes',
+    src: '08_team_delegation_culture.md',
+    afterLine:
+      '*Figure 8-2. Secrecy and top-down mandates produce slop grenades and activity theater, whereas transparent disclosure and a single-curator shared note compound into team capability*',
+  },
+  {
+    id: 'ch08-disclosure-workflow',
+    src: '08_team_delegation_culture.md',
+    afterLine:
+      '*Figure 8-3. As AI absorbs routine entry-level execution, teams deliberately protect the next generation\'s judgment through four gates: AI-free onboarding, blank-page design first, unaided explanation, and Socratic tutoring*',
+  },
+  {
+    id: 'ch09-pm-marketer-stack',
+    src: '09_five_roles_in_practice.md',
+    afterLine:
+      '*Figure 9-2. Across all five professions, machines handle capture, filtering, and first drafts while humans guard strategic trade-offs, voice, contradiction analysis, customer promises, and architecture*',
+  },
+  {
+    id: 'ch09-analyst-solo-dev-stack',
+    src: '09_five_roles_in_practice.md',
+    afterLine:
+      '*Figure 9-3. Across every profession, the week moves from Monday alignment and safe low-risk tasks through midweek drafting and exception review to Friday\'s fifteen-minute notebook pruning and heartbeat check*',
+  },
+  {
+    id: 'ch07-human-in-the-loop',
+    src: '10_human_last_line.md',
+    afterLine:
+      '*Figure 10-3. Human sincerity, strategic trade-offs, unverifiable specialist judgment, and final accountability on the signature line never leave human hands*',
+  },
+  {
+    id: 'ch07-four-week-stack',
+    src: '10_human_last_line.md',
+    afterLine:
+      '*Figure 10-4. Skip grand system architecture: launch with thirty minutes on Monday morning—pick a safe chore (5 min), get interviewed first (5 min), edit an 80% draft (15 min), and bank one lesson (5 min)*',
+  },
+];
+
 function wrapFullBookCoverForPrint(markdownContent) {
   const lines = markdownContent.split('\n');
-  const prefaceIdx = lines.findIndex((l) => /^##\s+서문(?:\.|\s|$)/.test(l.trim()));
+  const prefaceIdx = lines.findIndex((l) => /^##\s+(?:서문|Preface)(?:\.|\s|$)/i.test(l.trim()));
   if (prefaceIdx <= 0) return markdownContent;
 
-  // Find the horizontal rule (`---`) immediately preceding `## 서문`
+  // Find the horizontal rule (`---`) immediately preceding `## 서문` / `## Preface`
   let dividerIdx = -1;
   for (let i = prefaceIdx - 1; i >= 0; i--) {
     const t = lines[i].trim();
@@ -621,7 +983,8 @@ const TEMPLATE_ID_MAP = {
   'D-4': 'd4-four-week-tracker',
 };
 
-function transformToolkitMarkdown(markdownContent, contextLabel) {
+function transformToolkitMarkdown(markdownContent, contextLabel, locale = 'ko') {
+  const isEn = locale === 'en';
   const lines = markdownContent.split('\n');
   const out = [];
 
@@ -635,7 +998,7 @@ function transformToolkitMarkdown(markdownContent, contextLabel) {
     const line = lines[i];
     const trimmed = line.trim();
 
-    if (/^##\s+부록\s+E\./.test(trimmed)) {
+    if (/^##\s+(?:부록\s+E\.|Appendix\s+E\.)/i.test(trimmed)) {
       inAppendixE = true;
       out.push(line);
       i++;
@@ -687,9 +1050,10 @@ function transformToolkitMarkdown(markdownContent, contextLabel) {
       }
 
       checklistCounts[code] = items.length;
+      const badgeLabel = isEn ? `Checklist ${code}` : `체크리스트 ${code}`;
       out.push(
         '',
-        `<ChecklistCard id="${escapeHtmlAttr(meta.id)}" badge="${escapeHtmlAttr(`체크리스트 ${code}`)}" title="${escapeHtmlAttr(title)}" subtitle="${escapeHtmlAttr(subtitle)}" :items="${escapeHtmlAttr(JSON.stringify(items))}" />`,
+        `<ChecklistCard id="${escapeHtmlAttr(meta.id)}" badge="${escapeHtmlAttr(badgeLabel)}" title="${escapeHtmlAttr(title)}" subtitle="${escapeHtmlAttr(subtitle)}" :items="${escapeHtmlAttr(JSON.stringify(items))}" />`,
         ''
       );
       i = cursor;
@@ -728,9 +1092,10 @@ function transformToolkitMarkdown(markdownContent, contextLabel) {
 
       if (quoteLines.length > 0) {
         wrappedTemplates.push(code);
+        const badgeLabel = isEn ? `Template ${code}` : `템플릿 ${code}`;
         out.push(
           '',
-          `<TemplateCard id="${escapeHtmlAttr(templateId)}" badge="${escapeHtmlAttr(`템플릿 ${code}`)}" title="${escapeHtmlAttr(title)}" subtitle="${escapeHtmlAttr(subtitle)}">`,
+          `<TemplateCard id="${escapeHtmlAttr(templateId)}" badge="${escapeHtmlAttr(badgeLabel)}" title="${escapeHtmlAttr(title)}" subtitle="${escapeHtmlAttr(subtitle)}">`,
           '',
           ...quoteLines,
           '',
@@ -876,7 +1241,7 @@ function syncChapters() {
 
     const finalChapterBody =
       item.src === 'appendix_toolkit.md'
-        ? transformToolkitMarkdown(withDrawers, `book/${item.src}`).content
+        ? transformToolkitMarkdown(withDrawers, `book/${item.src}`, 'ko').content
         : withDrawers;
 
     const frontmatter = buildFrontmatter({
@@ -909,7 +1274,7 @@ function syncChapters() {
     ARCH_DRAWER_ANCHORS,
     'book/full_book.md'
   );
-  const toolkitReport = transformToolkitMarkdown(fullBookWithDrawers, 'book/full_book.md');
+  const toolkitReport = transformToolkitMarkdown(fullBookWithDrawers, 'book/full_book.md', 'ko');
 
   const fullBookWeb =
     buildFrontmatter({
@@ -933,7 +1298,118 @@ function syncChapters() {
   };
 }
 
-function writeLandingPage() {
+function syncEnglishChapters() {
+  fs.mkdirSync(DOCS_EN_DIR, { recursive: true });
+  fs.mkdirSync(PUBLIC_EN_DIR, { recursive: true });
+
+  const missingChapters = [];
+  const rawSectionsForConcat = [];
+  let chapterDrawersInjected = 0;
+
+  for (let i = 0; i < CHAPTER_PIPELINE_EN.length; i++) {
+    const item = CHAPTER_PIPELINE_EN[i];
+    const srcPath = path.join(BOOK_EN_DIR, item.src);
+    const destPath = path.join(DOCS_EN_DIR, item.dest);
+
+    const prevItem =
+      i === 0
+        ? { text: 'Book Cover', link: '/en/' }
+        : { text: CHAPTER_PIPELINE_EN[i - 1].navTitle, link: CHAPTER_PIPELINE_EN[i - 1].route };
+
+    const nextItem =
+      i < CHAPTER_PIPELINE_EN.length - 1
+        ? { text: CHAPTER_PIPELINE_EN[i + 1].navTitle, link: CHAPTER_PIPELINE_EN[i + 1].route }
+        : { text: 'Full Book (Complete Edition)', link: '/en/full_book' };
+
+    let rawContent = '';
+    if (fs.existsSync(srcPath)) {
+      rawContent = fs.readFileSync(srcPath, 'utf8');
+      rawSectionsForConcat.push(rawContent.trim());
+    } else {
+      missingChapters.push(`en/${item.src}`);
+      if (isStrict) continue;
+      rawContent = `# ${item.pageTitle}\n\nManuscript in preparation.\n`;
+      rawSectionsForConcat.push(rawContent.trim());
+    }
+
+    const transformed = transformMarkdownContent(rawContent);
+    const chapterAnchors = ARCH_DRAWER_ANCHORS_EN.filter((a) => a.src === item.src);
+    const { content: withDrawers, injectedCount } = injectArchDrawers(
+      transformed,
+      chapterAnchors,
+      `book/en/${item.src}`
+    );
+    chapterDrawersInjected += injectedCount;
+
+    const finalChapterBody =
+      item.src === 'appendix_toolkit.md'
+        ? transformToolkitMarkdown(withDrawers, `book/en/${item.src}`, 'en').content
+        : withDrawers;
+
+    const frontmatter = buildFrontmatter({
+      title: item.pageTitle,
+      description: item.description,
+      prev: prevItem,
+      next: nextItem,
+    });
+
+    fs.writeFileSync(destPath, frontmatter + finalChapterBody, 'utf8');
+  }
+
+  if (isStrict && missingChapters.length > 0) {
+    throw new Error(
+      `[prepare_site --strict] Missing required English book chapters: ${missingChapters.join(', ')}`
+    );
+  }
+
+  // Losslessly build book/en/full_book.md from the 13 unmodified book/en/*.md chapters
+  const expectedEnFullBook = rawSectionsForConcat.join('\n\n---\n\n') + '\n';
+  const enFullBookSrc = path.join(BOOK_EN_DIR, 'full_book.md');
+  if (
+    !fs.existsSync(enFullBookSrc) ||
+    fs.readFileSync(enFullBookSrc, 'utf8') !== expectedEnFullBook
+  ) {
+    fs.writeFileSync(enFullBookSrc, expectedEnFullBook, 'utf8');
+  }
+  fs.copyFileSync(enFullBookSrc, path.join(PUBLIC_EN_DIR, 'full_book.md'));
+
+  const transformedEnFullBook = transformMarkdownContent(expectedEnFullBook);
+  const { content: enFullBookWithDrawers, injectedCount: fullBookDrawers } = injectArchDrawers(
+    transformedEnFullBook,
+    ARCH_DRAWER_ANCHORS_EN,
+    'book/en/full_book.md'
+  );
+  const toolkitReport = transformToolkitMarkdown(
+    enFullBookWithDrawers,
+    'book/en/full_book.md',
+    'en'
+  );
+
+  const enFullBookWeb =
+    buildFrontmatter({
+      title:
+        'Complete Edition — The AI Agent Delegation Playbook: A Field Guide for Practitioners Who Have Never Managed an Assistant',
+      description:
+        'Unabridged single-page edition from Preface through Chapters 1–10 and Appendices 1–2, including 34 real-world case bundles, 21 delegation prompts, 20 implementation blueprints, and the Desk-Side Field Toolkit.',
+      prev: { text: 'Appendix 2. Desk-Side Field Toolkit', link: '/en/appendix_toolkit' },
+      next: false,
+    }) +
+    `<FullBookBanner />\n\n` +
+    wrapFullBookCoverForPrint(toolkitReport.content);
+
+  fs.writeFileSync(path.join(DOCS_EN_DIR, 'full_book.md'), enFullBookWeb, 'utf8');
+
+  return {
+    missingChapters,
+    fullBookLines: expectedEnFullBook.split('\n').length,
+    fullBookChars: expectedEnFullBook.length,
+    chapterDrawersInjected,
+    fullBookDrawers,
+    toolkitReport,
+  };
+}
+
+function writeLandingPages() {
   const indexMd =
     buildFrontmatter({
       layout: 'page',
@@ -946,9 +1422,24 @@ function writeLandingPage() {
     }) + `<BookLanding />\n`;
 
   fs.writeFileSync(path.join(DOCS_DIR, 'index.md'), indexMd, 'utf8');
+
+  const enIndexMd =
+    buildFrontmatter({
+      layout: 'page',
+      title:
+        'The AI Agent Delegation Playbook: A Field Guide for Practitioners Who Have Never Managed an Assistant',
+      titleTemplate: 'Digital Book Edition',
+      description:
+        'Hand the sweat of execution to the machine, but never hand over the standards that define why the work matters—or the final check that carries your name. 3 Parts · 10 Chapters · 34 Case Bundles · 20 Blueprints.',
+      sidebar: false,
+      aside: false,
+    }) + `<BookLanding />\n`;
+
+  fs.mkdirSync(DOCS_EN_DIR, { recursive: true });
+  fs.writeFileSync(path.join(DOCS_EN_DIR, 'index.md'), enIndexMd, 'utf8');
 }
 
-function writeReaderPage() {
+function writeReaderPages() {
   const readerMd =
     buildFrontmatter({
       layout: 'page',
@@ -963,6 +1454,22 @@ function writeReaderPage() {
     }) + `\n<BookFlipReader />\n`;
 
   fs.writeFileSync(path.join(DOCS_DIR, 'reader.md'), readerMd, 'utf8');
+
+  const enReaderMd =
+    buildFrontmatter({
+      layout: 'page',
+      title: 'Flip Like a Paper Book',
+      description:
+        'The AI Agent Delegation Playbook — Two-page hardcover spread & page-flip reading edition.',
+      navbar: false,
+      footer: false,
+      sidebar: false,
+      aside: false,
+      search: false,
+    }) + `\n<BookFlipReader />\n`;
+
+  fs.mkdirSync(DOCS_EN_DIR, { recursive: true });
+  fs.writeFileSync(path.join(DOCS_EN_DIR, 'reader.md'), enReaderMd, 'utf8');
 }
 
 const READER_SECTION_CONFIGS = [
@@ -990,6 +1497,39 @@ const READER_SECTION_CONFIGS = [
   { src: 'appendix_toolkit.md', id: 'appendix_toolkit', partLabel: '부록 2' },
 ];
 
+const READER_SECTION_CONFIGS_EN = [
+  {
+    src: 'README.md',
+    id: 'preface',
+    partLabel: 'Preface',
+    fallbackTitle: 'Why High Performers Burn Out Fastest in Front of AI',
+  },
+  { src: '01_do_it_myself_trap.md', id: '01_do_it_myself_trap', partLabel: 'Part 1 · Chapter 1' },
+  { src: '02_alien_intern_briefing.md', id: '02_alien_intern_briefing', partLabel: 'Part 1 · Chapter 2' },
+  { src: '03_safe_first_step.md', id: '03_safe_first_step', partLabel: 'Part 1 · Chapter 3' },
+  { src: '04_last_one_second_check.md', id: '04_last_one_second_check', partLabel: 'Part 1 · Chapter 4' },
+  { src: '05_overnight_brakes.md', id: '05_overnight_brakes', partLabel: 'Part 2 · Chapter 5' },
+  { src: '06_compounding_notes.md', id: '06_compounding_notes', partLabel: 'Part 2 · Chapter 6' },
+  {
+    src: '07_multi_agent_orchestration.md',
+    id: '07_multi_agent_orchestration',
+    partLabel: 'Part 2 · Chapter 7',
+  },
+  {
+    src: '08_team_delegation_culture.md',
+    id: '08_team_delegation_culture',
+    partLabel: 'Part 3 · Chapter 8',
+  },
+  {
+    src: '09_five_roles_in_practice.md',
+    id: '09_five_roles_in_practice',
+    partLabel: 'Part 3 · Chapter 9',
+  },
+  { src: '10_human_last_line.md', id: '10_human_last_line', partLabel: 'Part 3 · Chapter 10' },
+  { src: 'appendix_references.md', id: 'appendix_references', partLabel: 'Appendix 1' },
+  { src: 'appendix_toolkit.md', id: 'appendix_toolkit', partLabel: 'Appendix 2' },
+];
+
 function escapeCurrencyForReader(rawMarkdown) {
   return rawMarkdown
     .replace(/\r\n/g, '\n')
@@ -998,8 +1538,9 @@ function escapeCurrencyForReader(rawMarkdown) {
     .join('\n');
 }
 
-function normalizeReaderHtml(rawHtml) {
+function normalizeReaderHtml(rawHtml, localePrefix = '') {
   let out = rawHtml.trim();
+  const baseRoutePrefix = `/delegationPlayBook${localePrefix}`;
 
   // Strip VitePress heading anchor links & tabindex attributes for clean paper typography
   out = out.replace(/\s*<a class="header-anchor"[^>]*>[\s\S]*?<\/a>/g, '');
@@ -1022,14 +1563,16 @@ function normalizeReaderHtml(rawHtml) {
     const pathPart = hashIdx >= 0 ? nextHref.slice(0, hashIdx) : nextHref;
     const hashPart = hashIdx >= 0 ? nextHref.slice(hashIdx) : '';
 
-    if (/^(?:\.\/|\/delegationPlayBook\/)?README(?:\.md)?$/i.test(pathPart)) {
-      nextHref = `/delegationPlayBook/preface${hashPart}`;
+    if (/^(?:\.\/|\/delegationPlayBook\/(?:en\/)?)?README(?:\.md)?$/i.test(pathPart)) {
+      nextHref = `${baseRoutePrefix}/preface${hashPart}`;
     } else {
-      const mdMatch = pathPart.match(/^(?:\.\/|\/delegationPlayBook\/|\/)?([A-Za-z0-9_-]+)\.md$/);
+      const mdMatch = pathPart.match(
+        /^(?:\.\/|\/delegationPlayBook\/(?:en\/)?|\/)?([A-Za-z0-9_-]+)\.md$/
+      );
       if (mdMatch) {
-        nextHref = `/delegationPlayBook/${mdMatch[1]}${hashPart}`;
+        nextHref = `${baseRoutePrefix}/${mdMatch[1]}${hashPart}`;
       } else if (pathPart.startsWith('/') && !pathPart.startsWith('/delegationPlayBook/')) {
-        nextHref = `/delegationPlayBook${pathPart}${hashPart}`;
+        nextHref = `${baseRoutePrefix}${pathPart}${hashPart}`;
       }
     }
 
@@ -1041,13 +1584,18 @@ function normalizeReaderHtml(rawHtml) {
 
 function extractSectionSourceForReader(cfg, rawText) {
   const lines = rawText.replace(/\r\n/g, '\n').split('\n');
+  const navLineRe = /^\[(?:←\s*(?:이전|Previous):|(?:다음|Next):|Back to Contents)/i;
 
   if (cfg.id === 'preface') {
-    const startIdx = lines.findIndex((l) => /^##\s+서문(?:\.|\s|$)/.test(l.trim()));
-    const tocIdx = lines.findIndex((l) => /^##\s+차례\s*$/.test(l.trim()));
+    const startIdx = lines.findIndex((l) => /^##\s+(?:서문|Preface)(?:\.|\s|$)/i.test(l.trim()));
+    const tocIdx = lines.findIndex((l) =>
+      /^##\s+(?:차례|(?:Table of )?Contents)\s*$/i.test(l.trim())
+    );
     const headingLine = startIdx >= 0 ? lines[startIdx].trim() : '';
     const extractedTitle =
-      headingLine.replace(/^##\s+서문\.?\s*/, '').trim() || cfg.fallbackTitle || '서문';
+      headingLine.replace(/^##\s+(?:서문|Preface)\.?\s*/i, '').trim() ||
+      cfg.fallbackTitle ||
+      cfg.partLabel;
 
     const bodyStart = startIdx >= 0 ? startIdx + 1 : 0;
     const bodyEnd = tocIdx > bodyStart ? tocIdx : lines.length;
@@ -1060,7 +1608,7 @@ function extractSectionSourceForReader(cfg, rawText) {
       sliced.length > 0 &&
       (sliced[sliced.length - 1].trim() === '' ||
         /^-{3,}$/.test(sliced[sliced.length - 1].trim()) ||
-        /^\[(?:←\s*이전:|다음:)/.test(sliced[sliced.length - 1].trim()))
+        navLineRe.test(sliced[sliced.length - 1].trim()))
     ) {
       sliced.pop();
     }
@@ -1071,13 +1619,16 @@ function extractSectionSourceForReader(cfg, rawText) {
   const h1Idx = lines.findIndex((l) => /^#\s+/.test(l.trim()));
   const h1Line = h1Idx >= 0 ? lines[h1Idx].trim() : '';
   const extractedTitle = h1Line
-    .replace(/^#\s+(?:(?:10|[1-9])장\.|부록(?:\s*\d+)?\.)\s*/, '')
+    .replace(
+      /^#\s+(?:(?:10|[1-9])장\.|부록(?:\s*\d+)?\.|Chapter\s+(?:10|[1-9])\.|Appendix(?:\s*\d+)?\.)\s*/i,
+      ''
+    )
     .replace(/^#\s+/, '')
     .trim();
 
   const bodyLines = lines
     .slice(h1Idx >= 0 ? h1Idx + 1 : 0)
-    .filter((l) => !/^\[(?:←\s*이전:|다음:)/.test(l.trim()));
+    .filter((l) => !navLineRe.test(l.trim()));
 
   while (bodyLines.length > 0 && (bodyLines[0].trim() === '' || /^-{3,}$/.test(bodyLines[0].trim()))) {
     bodyLines.shift();
@@ -1093,22 +1644,27 @@ function extractSectionSourceForReader(cfg, rawText) {
   return { title: extractedTitle, bodyMarkdown: bodyLines.join('\n') };
 }
 
-async function buildReaderDataJson() {
-  const md = await createMarkdownRenderer(
-    path.join(ROOT_DIR, 'site'),
-    { math: true },
-    '/delegationPlayBook/'
-  );
+async function buildReaderDataJsonForLocale(md, options) {
+  const {
+    locale,
+    sourceDir,
+    sectionConfigs,
+    bookMeta,
+    outputPath,
+    mirrorOutputPath,
+  } = options;
+  const isEn = locale === 'en';
+  const localePrefix = isEn ? '/en' : '';
 
   const sections = [];
   let totalBlocks = 0;
   let totalFigures = 0;
 
-  for (const cfg of READER_SECTION_CONFIGS) {
-    const srcPath = path.join(BOOK_DIR, cfg.src);
+  for (const cfg of sectionConfigs) {
+    const srcPath = path.join(sourceDir, cfg.src);
     if (!fs.existsSync(srcPath)) {
       if (isStrict) {
-        throw new Error(`[prepare_site --strict] Missing book file for reader_data: ${srcPath}`);
+        throw new Error(`[prepare_site --strict] Missing book file for reader_data (${locale}): ${srcPath}`);
       }
       continue;
     }
@@ -1155,9 +1711,14 @@ async function buildReaderDataJson() {
 
             let resolvedSrc = rawSrc;
             let styleBaseAttr = '';
-            if (STYLE_ASSET_SET.has(baseName)) {
+            if (isEn && EN_TEXT_STYLE_SET.has(baseName)) {
+              resolvedSrc = `/delegationPlayBook/assets/en/styles/ink/${baseName}.webp`;
+              styleBaseAttr = ` data-style-base="${escapeHtmlAttr(baseName)}"`;
+            } else if (STYLE_ASSET_SET.has(baseName)) {
               resolvedSrc = `/delegationPlayBook/assets/styles/ink/${baseName}.webp`;
               styleBaseAttr = ` data-style-base="${escapeHtmlAttr(baseName)}"`;
+            } else if (isEn && rawSrc.includes('/assets/en/') && fileName) {
+              resolvedSrc = `/delegationPlayBook/assets/en/${fileName}`;
             } else if (fileName) {
               resolvedSrc = `/delegationPlayBook/assets/${fileName}`;
             }
@@ -1175,7 +1736,8 @@ async function buildReaderDataJson() {
             let captionHtml = '';
             if (captionTokens.length > 0) {
               captionHtml = normalizeReaderHtml(
-                md.renderer.renderInline(captionTokens, md.options, env)
+                md.renderer.renderInline(captionTokens, md.options, env),
+                localePrefix
               )
                 .replace(/^<em>([\s\S]*)<\/em>$/, '$1')
                 .trim();
@@ -1183,10 +1745,13 @@ async function buildReaderDataJson() {
               endIdx + 3 < tokens.length &&
               tokens[endIdx + 1].type === 'paragraph_open' &&
               tokens[endIdx + 2].type === 'inline' &&
-              /^\*(?:서문\s*그림\.|그림\s*\d)/.test(tokens[endIdx + 2].content.trim())
+              /^\*(?:서문\s*그림\.|그림\s*\d|Preface\s*Figure\.|Figure\s*\d|Fig\.\s*\d)/i.test(
+                tokens[endIdx + 2].content.trim()
+              )
             ) {
               captionHtml = normalizeReaderHtml(
-                md.renderer.renderInline(tokens[endIdx + 2].children || [], md.options, env)
+                md.renderer.renderInline(tokens[endIdx + 2].children || [], md.options, env),
+                localePrefix
               )
                 .replace(/^<em>([\s\S]*)<\/em>$/, '$1')
                 .trim();
@@ -1203,7 +1768,10 @@ async function buildReaderDataJson() {
         }
 
         const slice = tokens.slice(idx, endIdx + 1);
-        const rendered = normalizeReaderHtml(md.renderer.render(slice, md.options, env));
+        const rendered = normalizeReaderHtml(
+          md.renderer.render(slice, md.options, env),
+          localePrefix
+        );
 
         let kind = 'paragraph';
         if (tok.type === 'heading_open') kind = 'heading';
@@ -1216,7 +1784,7 @@ async function buildReaderDataJson() {
             const plainText = rendered.replace(/<[^>]+>/g, ' ');
             if (plainText.includes('**')) {
               throw new Error(
-                `[prepare_site --strict] Unparsed literal ** in reader_data.json (${cfg.src}): ${plainText.slice(0, 120)}`
+                `[prepare_site --strict] Unparsed literal ** in reader_data.json (${locale}/${cfg.src}): ${plainText.slice(0, 120)}`
               );
             }
           }
@@ -1244,30 +1812,29 @@ async function buildReaderDataJson() {
   }
 
   if (isStrict) {
-    if (sections.length !== READER_SECTION_CONFIGS.length) {
+    if (sections.length !== sectionConfigs.length) {
       throw new Error(
-        `[prepare_site --strict] Expected ${READER_SECTION_CONFIGS.length} reader sections, got ${sections.length}`
+        `[prepare_site --strict] Expected ${sectionConfigs.length} reader sections (${locale}), got ${sections.length}`
       );
     }
     if (totalFigures !== STYLE_ASSET_BASES.length) {
       throw new Error(
-        `[prepare_site --strict] Expected ${STYLE_ASSET_BASES.length} reader figure blocks, got ${totalFigures}`
+        `[prepare_site --strict] Expected ${STYLE_ASSET_BASES.length} reader figure blocks (${locale}), got ${totalFigures}`
       );
     }
   }
 
   const readerBookData = {
-    title: '평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북',
-    subtitle: '실제 현장의 34가지 사례와 20종 아키텍처로 끝내는 위임의 기술',
-    coverImage: '/delegationPlayBook/assets/cover.png',
+    ...bookMeta,
     sections,
   };
 
   const jsonPayload = JSON.stringify(readerBookData, null, 2);
-  fs.writeFileSync(path.join(PUBLIC_DIR, 'reader_data.json'), jsonPayload, 'utf8');
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, jsonPayload, 'utf8');
 
-  fs.mkdirSync(SITE_PUBLIC_MIRROR_DIR, { recursive: true });
-  fs.writeFileSync(path.join(SITE_PUBLIC_MIRROR_DIR, 'reader_data.json'), jsonPayload, 'utf8');
+  fs.mkdirSync(path.dirname(mirrorOutputPath), { recursive: true });
+  fs.writeFileSync(mirrorOutputPath, jsonPayload, 'utf8');
 
   return {
     sectionCount: sections.length,
@@ -1275,6 +1842,43 @@ async function buildReaderDataJson() {
     totalFigures,
     byteLength: Buffer.byteLength(jsonPayload, 'utf8'),
   };
+}
+
+async function buildAllReaderDataJson() {
+  const md = await createMarkdownRenderer(
+    path.join(ROOT_DIR, 'site'),
+    { math: true },
+    '/delegationPlayBook/'
+  );
+
+  const ko = await buildReaderDataJsonForLocale(md, {
+    locale: 'ko',
+    sourceDir: BOOK_DIR,
+    sectionConfigs: READER_SECTION_CONFIGS,
+    bookMeta: {
+      title: '평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북',
+      subtitle: '실제 현장의 34가지 사례와 20종 아키텍처로 끝내는 위임의 기술',
+      coverImage: '/delegationPlayBook/assets/cover.png',
+    },
+    outputPath: path.join(PUBLIC_DIR, 'reader_data.json'),
+    mirrorOutputPath: path.join(SITE_PUBLIC_MIRROR_DIR, 'reader_data.json'),
+  });
+
+  const en = await buildReaderDataJsonForLocale(md, {
+    locale: 'en',
+    sourceDir: BOOK_EN_DIR,
+    sectionConfigs: READER_SECTION_CONFIGS_EN,
+    bookMeta: {
+      title:
+        'The AI Agent Delegation Playbook: A Field Guide for Practitioners Who Have Never Managed an Assistant',
+      subtitle: '34 Real-World Case Bundles and 20 Implementation Blueprints for Reclaiming Your Real Work',
+      coverImage: '/delegationPlayBook/assets/en/cover.png',
+    },
+    outputPath: path.join(PUBLIC_EN_DIR, 'reader_data.json'),
+    mirrorOutputPath: path.join(SITE_PUBLIC_EN_MIRROR_DIR, 'reader_data.json'),
+  });
+
+  return { ko, en };
 }
 
 function writeFavicon() {
@@ -1290,20 +1894,27 @@ function writeFavicon() {
 
 async function main() {
   ensureCleanDir(DOCS_DIR);
+  fs.mkdirSync(DOCS_EN_DIR, { recursive: true });
   fs.mkdirSync(DOCS_ASSETS_DIR, { recursive: true });
   fs.mkdirSync(PUBLIC_DIR, { recursive: true });
+  fs.mkdirSync(PUBLIC_EN_DIR, { recursive: true });
   fs.mkdirSync(PUBLIC_ASSETS_DIR, { recursive: true });
 
   writeFavicon();
   const assetReport = syncAssets();
   const chapterReport = syncChapters();
-  writeLandingPage();
-  writeReaderPage();
-  const readerReport = await buildReaderDataJson();
+  const enChapterReport = syncEnglishChapters();
+  writeLandingPages();
+  writeReaderPages();
+  const readerReports = await buildAllReaderDataJson();
 
   const tk = chapterReport.toolkitReport;
+  const enTk = enChapterReport.toolkitReport;
   console.log(
-    `[prepare_site] Ready -> chapters synced: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/${EXPECTED_ASSETS.length}, style WebPs: ${assetReport.styleCopied}/${STYLE_VARIANTS.length * STYLE_ASSET_BASES.length}, arch WebPs: ${assetReport.archCopied}/${ARCH_DRAWER_ANCHORS.length}, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), toolkit: ${tk.checklistCards} checklists (${tk.totalChecklistItems} items) + ${tk.templateCards} templates + ${tk.appendixERows} prescriptions, reader_data: ${readerReport.sectionCount} sections / ${readerReport.totalBlocks} blocks / ${readerReport.totalFigures} figures (${Math.round(readerReport.byteLength / 1024)} KB), full_book: ${chapterReport.fullBookLines} lines.`
+    `[prepare_site] Ready (KO) -> chapters: ${CHAPTER_PIPELINE.length}, ink PNGs: ${assetReport.totalCopied}/${EXPECTED_ASSETS.length}, style WebPs: ${assetReport.styleCopied}/${STYLE_VARIANTS.length * STYLE_ASSET_BASES.length}, arch WebPs: ${assetReport.archCopied}/${ARCH_DRAWER_ANCHORS.length}, archDrawers: ${chapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS.length} (full_book: ${chapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS.length}), toolkit: ${tk.checklistCards} checklists (${tk.totalChecklistItems} items) + ${tk.templateCards} templates + ${tk.appendixERows} prescriptions, reader_data: ${readerReports.ko.sectionCount} sections / ${readerReports.ko.totalBlocks} blocks / ${readerReports.ko.totalFigures} figures (${Math.round(readerReports.ko.byteLength / 1024)} KB), full_book: ${chapterReport.fullBookLines} lines.`
+  );
+  console.log(
+    `[prepare_site] Ready (EN) -> chapters: ${CHAPTER_PIPELINE_EN.length}, en assets: ${assetReport.enAssetsCopied}/${assetReport.enAssetsExpected}, archDrawers: ${enChapterReport.chapterDrawersInjected}/${ARCH_DRAWER_ANCHORS_EN.length} (full_book: ${enChapterReport.fullBookDrawers}/${ARCH_DRAWER_ANCHORS_EN.length}), toolkit: ${enTk.checklistCards} checklists (${enTk.totalChecklistItems} items) + ${enTk.templateCards} templates + ${enTk.appendixERows} prescriptions, en/reader_data: ${readerReports.en.sectionCount} sections / ${readerReports.en.totalBlocks} blocks / ${readerReports.en.totalFigures} figures (${Math.round(readerReports.en.byteLength / 1024)} KB), en/full_book: ${enChapterReport.fullBookLines} lines (${enChapterReport.fullBookChars} chars).`
   );
 }
 

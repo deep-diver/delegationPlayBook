@@ -3,6 +3,21 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { withBase } from 'vitepress';
 import { ARCH_BLUEPRINTS_BY_ID } from '../../data/archBlueprints';
 import type { ArchBlueprint, RealRecipeKind } from '../../data/archTypes';
+import { useLocale } from '../i18n';
+import { getBlueprintByIdEn } from '../../data/en/archBlueprintsEn';
+
+function findEnBlueprint(id: string): ArchBlueprint | undefined {
+  return getBlueprintByIdEn(id);
+}
+
+const RECIPE_KIND_LABEL_EN: Record<string, string> = {
+  '오픈소스 레포': 'Open-Source Repo',
+  '공식 쿡북': 'Official Cookbook',
+  '실무자 레시피': 'Practitioner Recipe',
+  '워크플로우 템플릿': 'Workflow Template',
+};
+
+const { isEn, t } = useLocale();
 
 const props = defineProps<{
   id: string;
@@ -14,8 +29,15 @@ const drawerEl = ref<HTMLElement | null>(null);
 const checkedVerify = ref<Record<number, boolean>>({});
 
 const blueprint = computed<ArchBlueprint | undefined>(() => {
+  if (isEn.value) {
+    return findEnBlueprint(props.id) || ARCH_BLUEPRINTS_BY_ID[props.id];
+  }
   return ARCH_BLUEPRINTS_BY_ID[props.id];
 });
+
+function recipeKindLabel(kind: RealRecipeKind): string {
+  return isEn.value ? RECIPE_KIND_LABEL_EN[kind] || String(kind) : String(kind);
+}
 
 const activeTrack = computed(() => {
   if (!blueprint.value) return null;
@@ -140,7 +162,7 @@ onUnmounted(() => {
     >
       <div class="arch-header-main">
         <div class="arch-header-meta">
-          <span class="arch-badge">⚙ 실제 구현 아키텍처</span>
+          <span class="arch-badge">⚙ {{ t('실제 구현 아키텍처', 'Implementation Architecture') }}</span>
           <span v-if="blueprint.updatedAt" class="arch-updated-tag">
             {{ blueprint.updatedAt }}
           </span>
@@ -151,7 +173,7 @@ onUnmounted(() => {
       </div>
 
       <span class="arch-toggle-pill no-print">
-        {{ isOpen ? '덮어두기 ▴' : '꺼내보기 ▾' }}
+        {{ isOpen ? t('덮어두기 ▴', 'Collapse ▴') : t('꺼내보기 ▾', 'Expand ▾') }}
       </span>
     </button>
 
@@ -160,12 +182,12 @@ onUnmounted(() => {
       <!-- 1. Responsive Pipeline Diagram (+ per-stage protocol chip) -->
       <div class="arch-section">
         <div class="arch-section-head">
-          <span class="arch-section-eyebrow">01 · SYSTEM PIPELINE · 한눈에 보는 실행 흐름</span>
+          <span class="arch-section-eyebrow">01 · SYSTEM PIPELINE · {{ t('한눈에 보는 실행 흐름', 'Execution Flow at a Glance') }}</span>
           <div class="arch-tone-legend" aria-hidden="true">
-            <span class="legend-dot tone-neutral">입력·저장</span>
-            <span class="legend-dot tone-ai">AI 추론</span>
-            <span class="legend-dot tone-gate">안전 관문</span>
-            <span class="legend-dot tone-human">인간 판정</span>
+            <span class="legend-dot tone-neutral">{{ t('입력·저장', 'Input · Storage') }}</span>
+            <span class="legend-dot tone-ai">{{ t('AI 추론', 'AI Reasoning') }}</span>
+            <span class="legend-dot tone-gate">{{ t('안전 관문', 'Safety Gate') }}</span>
+            <span class="legend-dot tone-human">{{ t('인간 판정', 'Human Decision') }}</span>
           </div>
         </div>
 
@@ -195,9 +217,11 @@ onUnmounted(() => {
       <div v-if="resolvedTopologySrc" class="arch-section">
         <div class="arch-section-head">
           <span class="arch-section-eyebrow">
-            02 · TOPOLOGY &amp; BOUNDARY · 아키텍처·신뢰 경계 도판
+            02 · TOPOLOGY &amp; BOUNDARY · {{ t('아키텍처·신뢰 경계 도판', 'Topology Diagram') }}
           </span>
-          <span class="arch-section-hint no-print">도판을 누르면 크게 확대됩니다</span>
+          <span class="arch-section-hint no-print">{{
+            t('도판을 누르면 크게 확대됩니다', 'Tap the diagram to zoom in')
+          }}</span>
         </div>
 
         <figure class="arch-topology-figure">
@@ -205,7 +229,7 @@ onUnmounted(() => {
             <img
               class="arch-topology-img"
               :src="resolvedTopologySrc"
-              :alt="`${blueprint.title} 아키텍처 및 신뢰 경계 도판`"
+              :alt="t(`${blueprint.title} 아키텍처 및 신뢰 경계 도판`, `${blueprint.title} — architecture and trust boundary diagram`)"
               width="1536"
               height="1536"
               loading="lazy"
@@ -216,10 +240,15 @@ onUnmounted(() => {
             <span class="arch-topology-caption-text">
               {{
                 blueprint.topologyCaption ||
-                `${blueprint.title} — 핵심 신뢰 경계와 데이터 흐름 구조도`
+                t(
+                  `${blueprint.title} — 핵심 신뢰 경계와 데이터 흐름 구조도`,
+                  `${blueprint.title} — core trust boundaries and data flow`
+                )
               }}
             </span>
-            <span class="arch-topology-zoom-pill no-print">⤢ 터치·클릭해 크게 보기</span>
+            <span class="arch-topology-zoom-pill no-print">{{
+              t('⤢ 터치·클릭해 크게 보기', '⤢ Tap or click to zoom')
+            }}</span>
           </figcaption>
         </figure>
       </div>
@@ -227,11 +256,13 @@ onUnmounted(() => {
       <!-- 3. Two-Tab Practical Step-by-Step Setup Guide -->
       <div v-if="activeTrack" class="arch-section">
         <div class="arch-section-head">
-          <span class="arch-section-eyebrow">03 · PRACTICAL GUIDE · 따라 하는 실전 세팅 절차</span>
-          <span class="arch-section-hint">내 환경에 맞는 트랙을 골라 순서대로 세팅하세요</span>
+          <span class="arch-section-eyebrow">03 · PRACTICAL GUIDE · {{ t('따라 하는 실전 세팅 절차', 'Step-by-Step Practical Guide') }}</span>
+          <span class="arch-section-hint">{{
+            t('내 환경에 맞는 트랙을 골라 순서대로 세팅하세요', 'Pick the track that fits your setup and follow it in order')
+          }}</span>
         </div>
 
-        <div class="arch-tabs" role="tablist" aria-label="구현 환경 선택">
+        <div class="arch-tabs" role="tablist" :aria-label="t('구현 환경 선택', 'Choose your implementation environment')">
           <button
             v-for="(track, tIdx) in blueprint.tracks"
             :key="track.label"
@@ -251,7 +282,7 @@ onUnmounted(() => {
           <p class="arch-track-summary">{{ activeTrack.summary }}</p>
 
           <div class="arch-tools-row">
-            <span class="arch-tools-label">활용 도구·프로토콜</span>
+            <span class="arch-tools-label">{{ t('활용 도구·프로토콜', 'Tools · Protocols') }}</span>
             <div class="arch-tools-chips">
               <span v-for="tool in activeTrack.tools" :key="tool" class="arch-tool-chip">
                 {{ tool }}
@@ -276,7 +307,9 @@ onUnmounted(() => {
       <div v-if="blueprint.deepSpec && blueprint.deepSpec.length" class="arch-section">
         <div class="arch-section-head">
           <span class="arch-section-eyebrow">
-            04 · CORE GUARDRAILS · 권한 경계 · 데이터 계약 · 장애 제어
+            04 · CORE GUARDRAILS · {{
+              t('권한 경계 · 데이터 계약 · 장애 제어', 'Deep Spec: Permission Boundary · Data Contract · Failure Control')
+            }}
           </span>
         </div>
 
@@ -300,14 +333,16 @@ onUnmounted(() => {
       >
         <div class="arch-section-head">
           <span class="arch-section-eyebrow">
-            {{ blueprint.deepSpec?.length ? '05' : '04' }} · PRE-FLIGHT CHECKLIST · 가동 전 검증 테스트 3가지
+            {{ blueprint.deepSpec?.length ? '05' : '04' }} · PRE-FLIGHT CHECKLIST ·
+            {{ t('가동 전 검증 테스트 3가지', 'Verification Checklist: 3 Tests Before Going Live') }}
           </span>
           <span class="arch-verify-progress no-print">
-            눌러서 점검 · {{ completedVerifyCount }}/{{ blueprint.verifyChecklist.length }} 확인
+            {{ t('눌러서 점검', 'Tap to check') }} · {{ completedVerifyCount }}/{{ blueprint.verifyChecklist.length }}
+            {{ t('확인', 'done') }}
           </span>
         </div>
 
-        <div class="arch-verify-list" role="group" aria-label="가동 전 실전 검증 테스트">
+        <div class="arch-verify-list" role="group" :aria-label="t('가동 전 실전 검증 테스트', 'Pre-flight verification tests')">
           <button
             v-for="(testItem, vIdx) in blueprint.verifyChecklist"
             :key="vIdx"
@@ -336,9 +371,12 @@ onUnmounted(() => {
       >
         <div class="arch-section-head">
           <span class="arch-section-eyebrow">
-            {{ recipesSectionNumber }} · HANDS-ON PLAYBOOK · 실제 공개 레시피 · 핸즈온 플레이북
+            {{ recipesSectionNumber }} · HANDS-ON PLAYBOOK ·
+            {{ t('실제 공개 레시피 · 핸즈온 플레이북', 'Verified Hands-On Recipes') }}
           </span>
-          <span class="arch-section-hint no-print">검증된 1차 구현 자료·레시피</span>
+          <span class="arch-section-hint no-print">{{
+            t('검증된 1차 구현 자료·레시피', 'Verified primary sources and recipes')
+          }}</span>
         </div>
 
         <div class="arch-recipes-list">
@@ -350,7 +388,7 @@ onUnmounted(() => {
             <div class="arch-recipe-main">
               <div class="arch-recipe-meta">
                 <span class="arch-recipe-kind" :class="recipeKindClass(recipe.kind)">
-                  {{ recipe.kind }}
+                  {{ recipeKindLabel(recipe.kind) }}
                 </span>
                 <span class="arch-recipe-author">
                   {{ recipe.author }} · {{ recipe.year }}
@@ -366,7 +404,7 @@ onUnmounted(() => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span>원문 레시피 열기</span>
+              <span>{{ t('원문 레시피 열기', 'Open Recipe') }}</span>
               <span aria-hidden="true">↗</span>
             </a>
           </article>
@@ -376,7 +414,7 @@ onUnmounted(() => {
       <!-- 6. Core Invariants & Practical Gotcha -->
       <div class="arch-section arch-section-bottom">
         <div class="arch-invariants-box">
-          <div class="arch-section-eyebrow">CORE INVARIANTS · 흔들리지 않는 설계 원칙</div>
+          <div class="arch-section-eyebrow">CORE INVARIANTS · {{ t('흔들리지 않는 설계 원칙', 'Non-Negotiable Design Principles') }}</div>
           <ul class="arch-invariants-list">
             <li v-for="(inv, iIdx) in blueprint.invariants" :key="iIdx">
               <span class="arch-check" aria-hidden="true">✓</span>
@@ -386,7 +424,7 @@ onUnmounted(() => {
         </div>
 
         <div class="arch-gotcha-box">
-          <span class="arch-gotcha-label">실전 함정</span>
+          <span class="arch-gotcha-label">{{ t('실전 함정', 'Field Gotcha') }}</span>
           <p class="arch-gotcha-text">{{ blueprint.gotcha }}</p>
         </div>
       </div>
@@ -394,7 +432,7 @@ onUnmounted(() => {
       <!-- 7. Bottom Quick-Fold Button -->
       <div class="arch-drawer-footer no-print">
         <button type="button" class="arch-fold-btn" @click="closeFromBottom">
-          서랍 덮어두기 ▴
+          {{ t('서랍 덮어두기 ▴', 'Close Drawer ▴') }}
         </button>
       </div>
     </div>

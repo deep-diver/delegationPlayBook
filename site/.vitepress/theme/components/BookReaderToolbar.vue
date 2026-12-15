@@ -8,8 +8,21 @@ import {
   setArtStyle,
   applyArtStyleToDocument,
 } from '../artStyleStore';
+import { useLocale } from '../i18n';
 
 const route = useRoute();
+const { isEn, t } = useLocale();
+
+const EN_STYLE_LABELS: Record<string, string> = {
+  ink: 'Ink',
+  comic: 'Comic',
+  blueprint: 'Blueprint',
+};
+
+function styleLabel(opt: { value: string; label: string; labelEn?: string }): string {
+  if (!isEn.value) return opt.label;
+  return opt.labelEn ?? EN_STYLE_LABELS[opt.value] ?? opt.label;
+}
 const figureCount = ref(0);
 const totalDrawers = ref(0);
 const openDrawers = ref(0);
@@ -66,8 +79,8 @@ onUnmounted(() => {
 <template>
   <div v-if="shouldShowToolbar" class="book-reader-toolbar no-print">
     <!-- Left: 3-Art-Style Segmented Switcher -->
-    <div v-if="figureCount > 0" class="reader-style-group" role="group" aria-label="도판 화풍 선택">
-      <span class="reader-style-label">그림 화풍</span>
+    <div v-if="figureCount > 0" class="reader-style-group" role="group" :aria-label="t('도판 화풍 선택', 'Choose illustration style')">
+      <span class="reader-style-label">{{ t('그림 화풍', 'Illustration Style') }}</span>
       <div class="reader-style-segments">
         <button
           v-for="opt in ART_STYLE_OPTIONS"
@@ -79,7 +92,7 @@ onUnmounted(() => {
           @click="setArtStyle(opt.value)"
         >
           <span class="style-btn-icon" aria-hidden="true">{{ opt.icon }}</span>
-          <span>{{ opt.label }}</span>
+          <span>{{ styleLabel(opt) }}</span>
         </button>
       </div>
     </div>
@@ -93,8 +106,14 @@ onUnmounted(() => {
     >
       <span aria-hidden="true">⚙</span>
       <span>
-        구현 서랍 {{ totalDrawers }}개 ·
-        {{ openDrawers < totalDrawers ? '모두 펼치기 ▾' : '모두 덮어두기 ▴' }}
+        <template v-if="isEn">
+          {{ totalDrawers }} {{ totalDrawers === 1 ? 'Blueprint' : 'Blueprints' }} ·
+          {{ openDrawers < totalDrawers ? 'Expand All ▾' : 'Collapse All ▴' }}
+        </template>
+        <template v-else>
+          구현 서랍 {{ totalDrawers }}개 ·
+          {{ openDrawers < totalDrawers ? '모두 펼치기 ▾' : '모두 덮어두기 ▴' }}
+        </template>
       </span>
     </button>
   </div>

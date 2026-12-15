@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue';
+import { useLocale } from '../i18n';
+
+const { t } = useLocale();
 
 defineProps<{
   id?: string;
@@ -154,10 +157,12 @@ onUnmounted(() => {
         type="button"
         class="template-copy-btn no-print"
         :class="{ 'is-copied': isCopied }"
-        :aria-label="isCopied ? '양식이 클립보드에 복사되었습니다' : `${title} 양식 복사`"
+        :aria-label="isCopied
+          ? t('양식이 클립보드에 복사되었습니다', 'Template copied to clipboard')
+          : t(`${title} 양식 복사`, `Copy template: ${title}`)"
         @click="copyTemplate"
       >
-        {{ isCopied ? '복사됨 ✓' : '양식 복사' }}
+        {{ isCopied ? t('복사됨 ✓', 'Copied ✓') : t('양식 복사', 'Copy Template') }}
       </button>
     </header>
 

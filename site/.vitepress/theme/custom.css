@@ -5915,3 +5915,70 @@ mjx-container {
     color: #1f3961 !important;
   }
 }
+
+
+/* ==========================================================================
+   English Edition Typography (:lang(en)) — /en/ pages and /en/reader
+   Source Serif 4 book face, inter-word justification with automatic hyphenation
+   ========================================================================== */
+
+html:lang(en),
+.flip-reader-app:lang(en) {
+  --book-font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+}
+
+:lang(en) .vp-doc p,
+:lang(en) .vp-doc li,
+:lang(en) .vp-doc blockquote p,
+.flip-reader-app:lang(en) .reader-prose p,
+.flip-reader-app:lang(en) .reader-prose li,
+.flip-reader-app:lang(en) .reader-prose blockquote p {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  word-break: normal;
+  overflow-wrap: break-word;
+  letter-spacing: 0;
+}
+
+/* Keep left-aligned, unhyphenated exceptions in English too (headings, tables, captions, UI, URL citations) */
+:lang(en) .vp-doc h1,
+:lang(en) .vp-doc h2,
+:lang(en) .vp-doc h3,
+:lang(en) .vp-doc h4,
+:lang(en) .vp-doc table th,
+:lang(en) .vp-doc table td,
+:lang(en) .vp-doc table p,
+:lang(en) .vp-doc table li,
+:lang(en) .vp-doc li:has(a[href^='http']),
+:lang(en) .vp-doc li:has(a[href^='http']) > p,
+:lang(en) .vp-doc .checklist-card li,
+:lang(en) .vp-doc .checklist-card p,
+:lang(en) .vp-doc .template-card p,
+:lang(en) .vp-doc .template-card li,
+:lang(en) .vp-doc .arch-drawer p,
+:lang(en) .vp-doc .arch-drawer li,
+.flip-reader-app:lang(en) .reader-prose h1,
+.flip-reader-app:lang(en) .reader-prose h2,
+.flip-reader-app:lang(en) .reader-prose h3,
+.flip-reader-app:lang(en) .reader-prose h4,
+.flip-reader-app:lang(en) .reader-prose table th,
+.flip-reader-app:lang(en) .reader-prose table td,
+.flip-reader-app:lang(en) .reader-prose li:has(a[href^='http']),
+.flip-reader-app:lang(en) .reader-prose li:has(a[href^='http']) > p,
+.flip-reader-app:lang(en) .reader-prose ul.reader-checklist-ul > li {
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+:lang(en) .vp-doc p.book-figure-caption,
+:lang(en) .vp-doc p.book-figure-frame,
+.flip-reader-app:lang(en) .reader-prose figure.reader-figure figcaption {
+  text-align: center;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}

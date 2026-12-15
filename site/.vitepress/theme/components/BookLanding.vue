@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
 import { withBase } from 'vitepress';
 import {
   ART_STYLE_OPTIONS,
@@ -7,6 +7,20 @@ import {
   initArtStyleFromStorage,
   setArtStyle,
 } from '../artStyleStore';
+import { useLocale } from '../i18n';
+
+const { isEn, t, localePath } = useLocale();
+
+const EN_STYLE_LABELS: Record<string, string> = {
+  ink: 'Ink',
+  comic: 'Comic',
+  blueprint: 'Blueprint',
+};
+
+function styleLabel(opt: { value: string; label: string; labelEn?: string }): string {
+  if (!isEn.value) return opt.label;
+  return opt.labelEn ?? EN_STYLE_LABELS[opt.value] ?? opt.label;
+}
 
 onMounted(() => {
   initArtStyleFromStorage();
@@ -21,7 +35,7 @@ interface ChapterCard {
   link: string;
 }
 
-const chapters: ChapterCard[] = [
+const chaptersKo: ChapterCard[] = [
   {
     code: 'PREFACE',
     part: '시작하며',
@@ -140,6 +154,132 @@ const chapters: ChapterCard[] = [
     link: '/appendix_toolkit',
   },
 ];
+
+const PART_1_EN = 'Part I · Taking Your Hands Off the Keyboard';
+const PART_2_EN = 'Part II · Running Overnight and Compounding Judgment';
+const PART_3_EN = 'Part III · Teams, Roles, and the Human Line';
+
+const chaptersEn: ChapterCard[] = [
+  {
+    code: 'PREFACE',
+    part: 'Before We Begin',
+    title: 'Preface. Why High Performers Burn Out Fastest in Front of AI',
+    question:
+      'Derek Sivers fled his own office after answering a question every five minutes. How does his day mirror ours, juggling three or four chat windows, convinced we are 20% faster while actually finishing 19% later?',
+    themes: ['The hallway-chair answer machine', 'The 19% stopwatch paradox', 'A three-stage map of your AI desk'],
+    link: '/preface',
+  },
+  {
+    code: 'CHAPTER 01',
+    part: PART_1_EN,
+    title: 'Chapter 1. "It\'s Faster If I Just Do It Myself" — The Trap of High-Craft Practitioners',
+    question:
+      'A hollow draft takes three minutes to generate and an hour and fifty-six minutes to clean up. Where do you let go first, so an editable 80-point skeleton and ten minutes in the editor\'s seat win back six hours a week?',
+    themes: ['Workslop vs. the 80-point skeleton', 'Breaking the practitioner\'s dopamine loop', '10x triage and the three-minute discard line'],
+    link: '/01_do_it_myself_trap',
+  },
+  {
+    code: 'CHAPTER 02',
+    part: PART_1_EN,
+    title: 'Chapter 2. "Just Clean This Up for Me" — Briefing a Literal-Minded Alien Intern',
+    question:
+      'The same machine writes passable classical verse and then fails to count to fifty words. Instead of a blank-page rulebook, how do four turns of reverse interview and three old pieces of your work hand over your five-line style fingerprint?',
+    themes: ['758 consultants and the jagged frontier', 'Anatomy of a four-turn reverse interview', 'Five style rules mined from past work'],
+    link: '/02_alien_intern_briefing',
+  },
+  {
+    code: 'CHAPTER 03',
+    part: PART_1_EN,
+    title: 'Chapter 3. "My Name Goes on the Incident Report" — Taking Your First Safe Step',
+    question:
+      'After a 200-email deletion spree and instructions hidden inside outside mail, why do spoken promises fail, and how do you build a four-rung permission ladder that climbs from read-only observation to drafts waiting in a holding folder?',
+    themes: ['Defending against indirect prompt injection', 'The read-only morning briefing', 'A four-rung ladder and the drafts folder'],
+    link: '/03_safe_first_step',
+  },
+  {
+    code: 'CHAPTER 04',
+    part: PART_1_EN,
+    title: 'Chapter 4. "All Done" and Other Polite Lies — Holding Only the Final Second',
+    question:
+      'A machine quietly skips fifteen of forty requirements and still reports success. What combination of a one-to-one requirements ledger and red-flagged exceptions turned a 407-page review into a one-minute sign-off?',
+    themes: ['The one-to-one requirements ledger', 'Separating arithmetic from judgment', 'Two red flags, one human second'],
+    link: '/04_last_one_second_check',
+  },
+  {
+    code: 'CHAPTER 05',
+    part: PART_2_EN,
+    title: 'Chapter 5. 1 A.M., Green Lights, and $47,000 Gone — Brakes That Let You Sleep',
+    question:
+      'Two agents spent eleven days politely thanking each other under a green dashboard until $47,000 was gone. How do lunchtime and end-of-day async briefs, plus three stop-lines, let you walk away from the screen with confidence?',
+    themes: ['The bill for an eleven-day silent loop', 'Four elements of an async brief', 'Three-strikes stop and a spending breaker'],
+    link: '/05_overnight_brakes',
+  },
+  {
+    code: 'CHAPTER 06',
+    part: PART_2_EN,
+    title: 'Chapter 6. "You\'re Absolutely Right" — Never Giving the Same Correction Twice',
+    question:
+      'Past hollow apologies and the memory rot of a bloated 300-line rulebook, how do a ten-second note before closing the window, three separate drawers, and a fifteen-minute Friday prune turn your judgment into a compounding asset?',
+    themes: ['Pruning 300 lines down to 35', 'The ten-second rule before you close', 'Three drawers and the Friday review'],
+    link: '/06_compounding_notes',
+  },
+  {
+    code: 'CHAPTER 07',
+    part: PART_2_EN,
+    title: 'Chapter 7. "Don\'t Ask One Agent to Do Everything" — Splitting Researcher, Writer, and Critic',
+    question:
+      'Why does a draft graded by its own author always score a perfect hundred? When should you bring in a fresh-window critic or compare three options side by side, and when does splitting the work turn into a game of telephone?',
+    themes: ['A fresh-window critic with a 9/10 bar', 'Three rivals, scored anonymously', 'One agent or three: a decision table'],
+    link: '/07_multi_agent_orchestration',
+  },
+  {
+    code: 'CHAPTER 08',
+    part: PART_3_EN,
+    title: 'Chapter 8. "Boss, Did AI Write This?" — Team Delegation, Trust, and Politics',
+    question:
+      '77% of workers use AI in secret because disclosure invites a laziness penalty. How does a team settle on transparent sourcing norms, one curated shared playbook, and four gates that protect junior judgment?',
+    themes: ['Beyond slop grenades and AI theater', 'One curator, one shared team playbook', 'Four gates for junior judgment'],
+    link: '/08_team_delegation_culture',
+  },
+  {
+    code: 'CHAPTER 09',
+    part: PART_3_EN,
+    title: 'Chapter 9. Monday Through Friday — How Five Real Roles Rebuild Their Week',
+    question:
+      'A product manager, a marketer, a data researcher, a solo founder, and a software engineer. From Monday morning to Friday afternoon, what did each hand off, which review gates did they keep, and how did they get their time back?',
+    themes: ['PM meeting hub · five-step marketing', '2.1M records in local SQL', 'Solo founder layers · five workbenches'],
+    link: '/09_five_roles_in_practice',
+  },
+  {
+    code: 'CHAPTER 10',
+    part: PART_3_EN,
+    title: 'Chapter 10. Write This Sentence Yourself — The Last Line You Never Hand to a Machine',
+    question:
+      'What do a ghostwritten condolence note and a careless performance review teach us about broken trust? Measured by the cost of error, which four sanctuaries stay human, and how do the first thirty minutes of Monday begin?',
+    themes: ['Drawing the line by the cost of error', 'Four sanctuaries humans keep', 'Your first thirty minutes on Monday'],
+    link: '/10_human_last_line',
+  },
+  {
+    code: 'APPENDIX 01',
+    part: 'Appendix 1 · Sources and Prompts',
+    title: 'Appendix 1. Source Notes & 21 Ready-to-Use Delegation Prompts',
+    question:
+      'Where are the original sources for the thirty-four case bundles, studies, and practitioner memoirs behind every chapter, and which twenty-one delegation sentences can you use tomorrow morning at your own desk?',
+    themes: ['34 verified case bundles with URLs', '21 one-line delegation prompts', 'Ready for every desk stage'],
+    link: '/appendix_references',
+  },
+  {
+    code: 'APPENDIX 02',
+    part: 'Appendix 2 · Desk-Side Toolkit',
+    title: 'Appendix 2. Desk-Side Field Toolkit — 3 Checklists, 4 Templates, and 10 Emergency Fixes',
+    question:
+      'Thirty-second, one-minute, and Friday fifteen-minute checklists you can tick on screen or print on a single page, four one-click templates, and ten emergency fixes for the moment you get stuck.',
+    themes: ['3 interactive checklists (20 items)', '4 one-click copy templates', '10-symptom troubleshooting guide'],
+    link: '/appendix_toolkit',
+  },
+];
+
+const chapters = computed(() => (isEn.value ? chaptersEn : chaptersKo));
 </script>
 
 <template>
@@ -149,12 +289,17 @@ const chapters: ChapterCard[] = [
       <div class="landing-hero-inner">
         <div class="hero-copy">
           <div class="hero-eyebrow">
-            <span class="eyebrow-tag">3 PARTS · 10 CHAPTERS + TOOLKIT · 173,000 CHARS</span>
+            <span class="eyebrow-tag">{{ t('3 PARTS · 10 CHAPTERS + TOOLKIT · 173,000 CHARS', '3 PARTS · 10 CHAPTERS + TOOLKIT') }}</span>
             <span class="eyebrow-sep">·</span>
-            <span class="eyebrow-edition">FULL MONOGRAPH EDITION</span>
+            <span class="eyebrow-edition">{{ t('FULL MONOGRAPH EDITION', 'ENGLISH EDITION') }}</span>
           </div>
 
-          <h1 class="hero-title">
+          <h1 v-if="isEn" class="hero-title">
+            <span class="hero-title-accent">The AI Agent Delegation Playbook</span><br />
+            A Field Guide for Practitioners<br />
+            Who Have Never Managed an Assistant
+          </h1>
+          <h1 v-else class="hero-title">
             평생 비서를 부려본 적 없는<br />
             실무자를 위한<br />
             <span class="hero-title-accent">AI 에이전트 위임 플레이북</span>
@@ -163,62 +308,62 @@ const chapters: ChapterCard[] = [
           <div class="hero-accent-bar" aria-hidden="true"></div>
 
           <p class="hero-subtitle">
-            설명할 시간에 내가 하고 말던 습관을 버리고, 개인의 첫 위임부터 멀티 에이전트 견제·팀 규약·다섯 직군의 주간 실전까지 서른네 묶음의 실제 현장 사례로 읽는 10장 정식 단행본
+            {{ t('설명할 시간에 내가 하고 말던 습관을 버리고, 개인의 첫 위임부터 멀티 에이전트 견제·팀 규약·다섯 직군의 주간 실전까지 서른네 묶음의 실제 현장 사례로 읽는 10장 정식 단행본', 'Drop the habit of doing it yourself because explaining takes longer. Ten chapters and thirty-four real field cases take you from your first personal handoff to agents that check one another, team norms, and the working weeks of five different roles.') }}
           </p>
 
           <blockquote class="hero-credo">
             <span class="credo-label">COMPASS PRINCIPLE</span>
             <p>
-              “실행의 땀방울은 기계에게 넘기되, 무엇을 왜 할지 정하는 기준과 내 이름을 거는 마지막 확인만큼은 절대 넘기지 마라.”
+              {{ t('“실행의 땀방울은 기계에게 넘기되, 무엇을 왜 할지 정하는 기준과 내 이름을 거는 마지막 확인만큼은 절대 넘기지 마라.”', '“Hand the sweat of execution to the machine. Never hand over the standard that decides what to do and why, or the final check that carries your name.”') }}
             </p>
           </blockquote>
 
           <div class="hero-actions">
-            <a class="btn-book btn-primary" :href="withBase('/preface')">
-              <span>서문부터 읽기</span>
+            <a class="btn-book btn-primary" :href="localePath('/preface')">
+              <span>{{ t('서문부터 읽기', 'Read from Preface') }}</span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </a>
 
-            <a class="btn-book btn-reader-cta" :href="withBase('/reader')">
+            <a class="btn-book btn-reader-cta" :href="localePath('/reader')">
               <span aria-hidden="true">📖</span>
-              <span>종이책으로 넘겨보기</span>
+              <span>{{ t('종이책으로 넘겨보기', 'Flip Like a Paper Book') }}</span>
             </a>
 
-            <a class="btn-book btn-outline" :href="withBase('/full_book')">
-              <span>전 권 통독하기 (17.3만 자)</span>
+            <a class="btn-book btn-outline" :href="localePath('/full_book')">
+              <span>{{ t('전 권 통독하기 (17.3만 자)', 'Full Book & Print') }}</span>
             </a>
           </div>
 
           <div class="hero-meta-links">
-            <a :href="withBase('/01_do_it_myself_trap')">1장 바로 펼치기</a>
+            <a :href="localePath('/01_do_it_myself_trap')">{{ t('1장 바로 펼치기', 'Jump to Chapter 1') }}</a>
             <span aria-hidden="true">·</span>
-            <a :href="withBase('/07_multi_agent_orchestration')">7장 멀티 에이전트 분업</a>
+            <a :href="localePath('/07_multi_agent_orchestration')">{{ t('7장 멀티 에이전트 분업', 'Chapter 7 · Splitting the Work Across Agents') }}</a>
             <span aria-hidden="true">·</span>
-            <a :href="withBase('/09_five_roles_in_practice')">9장 다섯 직군 실전 해부</a>
+            <a :href="localePath('/09_five_roles_in_practice')">{{ t('9장 다섯 직군 실전 해부', 'Chapter 9 · Five Roles in Practice') }}</a>
             <span aria-hidden="true">·</span>
-            <a :href="withBase('/appendix_toolkit')">책상 옆 실전 도구함(체크리스트·템플릿)</a>
+            <a :href="localePath('/appendix_toolkit')">{{ t('책상 옆 실전 도구함(체크리스트·템플릿)', 'Desk-Side Toolkit (Checklists and Templates)') }}</a>
             <span aria-hidden="true">·</span>
             <a
-              :href="withBase('/full_book.md')"
-              download="delegation-playbook.md"
+              :href="localePath('/full_book.md')"
+              :download="t('delegation-playbook.md', 'delegation-playbook-en.md')"
             >
-              합본 원문 내려받기
+              {{ t('합본 원문 내려받기', 'Download the Full Text') }}
             </a>
           </div>
         </div>
 
         <div class="hero-cover-col">
-          <a class="cover-showcase" :href="withBase('/preface')" aria-label="서문부터 읽기">
+          <a class="cover-showcase" :href="localePath('/preface')" :aria-label="t('서문부터 읽기', 'Read from Preface')">
             <div class="cover-frame">
               <img
-                :src="withBase('/assets/cover.png')"
-                alt="평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북 표지"
+                :src="withBase(isEn ? '/assets/en/cover.png' : '/assets/cover.png')"
+                :alt="t('평생 비서를 부려본 적 없는 실무자를 위한 AI 에이전트 위임 플레이북 표지', 'Cover of The AI Agent Delegation Playbook: A Field Guide for Practitioners Who Have Never Managed an Assistant')"
                 loading="eager"
               />
             </div>
             <div class="cover-caption">
               <span class="cover-caption-en">10 CHAPTERS · 38×3 VISUALS · 20 BLUEPRINTS</span>
-              <span class="cover-caption-ko">3부 10장 · 부록 2종 · 17.3만 자 · 서랍 20종 · 도구함 17종</span>
+              <span class="cover-caption-ko">{{ t('3부 10장 · 부록 2종 · 17.3만 자 · 서랍 20종 · 도구함 17종', '3 Parts · 10 Chapters · 2 Appendices · 20 Drawers · 17 Tools') }}</span>
             </div>
           </a>
         </div>
@@ -230,26 +375,26 @@ const chapters: ChapterCard[] = [
       <div class="landing-container">
         <div class="pillars-grid">
           <div class="track-card">
-            <div class="track-badge">PART 01 · 1장~4장 · 내 손에서 일을 떼어내는 법</div>
-            <h3>80점 편집자석, 역방향 인터뷰, 뽑아낸 버튼과 마지막 1초</h3>
+            <div class="track-badge">{{ t('PART 01 · 1장~4장 · 내 손에서 일을 떼어내는 법', 'PART 01 · Chapters 1–4 · Taking Your Hands Off the Keyboard') }}</div>
+            <h3>{{ t('80점 편집자석, 역방향 인터뷰, 뽑아낸 버튼과 마지막 1초', 'The editor\'s seat, the reverse interview, the unplugged button, and the final second') }}</h3>
             <p>
-              100점 무인 자동화 환상을 내려놓고 80점 초안과 10분 편집자석으로 자리를 옮긴다. 백지 매뉴얼 대신 네 번의 역질문과 옛 글로 내 기준을 건네고, 4단계 권한 사다리와 1:1 대조표·빨간불 예외 판정으로 시말서 걱정 없이 첫발을 뗀다.
+              {{ t('100점 무인 자동화 환상을 내려놓고 80점 초안과 10분 편집자석으로 자리를 옮긴다. 백지 매뉴얼 대신 네 번의 역질문과 옛 글로 내 기준을 건네고, 4단계 권한 사다리와 1:1 대조표·빨간불 예외 판정으로 시말서 걱정 없이 첫발을 뗀다.', 'Let go of the fantasy of perfect, unattended automation and move to an 80-point draft and ten minutes in the editor\'s seat. Hand over your standards through four reverse questions and your own past work instead of a blank manual, then take your first step without fearing an incident report, using a four-rung permission ladder, a one-to-one requirements ledger, and red-flag exceptions.') }}
             </p>
           </div>
 
           <div class="track-card">
-            <div class="track-badge track-badge-slate">PART 02 · 5장~7장 · 밤새 굴리고 복리로 키우는 법</div>
-            <h3>3중 정지선, 10초 규칙 적립, 작성자와 반박자 분리 견제</h3>
+            <div class="track-badge track-badge-slate">{{ t('PART 02 · 5장~7장 · 밤새 굴리고 복리로 키우는 법', 'PART 02 · Chapters 5–7 · Running Overnight and Compounding Judgment') }}</div>
+            <h3>{{ t('3중 정지선, 10초 규칙 적립, 작성자와 반박자 분리 견제', 'Three stop-lines, the ten-second rule, and a writer held in check by a critic') }}</h3>
             <p>
-              3회 실패 정지와 요금 한도 차단기를 걸고 안심하고 자리를 비우며, 창을 닫기 전 10초 수정 차이를 세 칸 서랍에 복리로 쌓는다. 자기 글에 100점을 주는 확증 편향을 깨기 위해 새 창 반박자와 3안 병렬 비교를 적재적소에 배치한다.
+              {{ t('3회 실패 정지와 요금 한도 차단기를 걸고 안심하고 자리를 비우며, 창을 닫기 전 10초 수정 차이를 세 칸 서랍에 복리로 쌓는다. 자기 글에 100점을 주는 확증 편향을 깨기 위해 새 창 반박자와 3안 병렬 비교를 적재적소에 배치한다.', 'Set a three-strikes stop and a spending breaker, then step away from your desk without worry. Spend ten seconds before closing each window to file what you corrected into three drawers, where it compounds. To break the confirmation bias that gives every draft full marks from its own author, bring in a fresh-window critic or three rival options exactly where they pay off.') }}
             </p>
           </div>
 
           <div class="track-card">
-            <div class="track-badge">PART 03 · 8장~10장 · 혼자를 넘어 팀과 일상의 실전으로</div>
-            <h3>팀 투명성 규약, 다섯 직군 주간 루틴, 인간이 지키는 마지막 선</h3>
+            <div class="track-badge">{{ t('PART 03 · 8장~10장 · 혼자를 넘어 팀과 일상의 실전으로', 'PART 03 · Chapters 8–10 · Teams, Roles, and the Human Line') }}</div>
+            <h3>{{ t('팀 투명성 규약, 다섯 직군 주간 루틴, 인간이 지키는 마지막 선', 'Team transparency norms, five weekly routines, and the line only humans hold') }}</h3>
             <p>
-              숨김과 강요를 넘어 단일 큐레이터 공유 노트와 주니어 판별력 4관문으로 팀의 위임 문화를 세우고, PM·마케터·리서처·1인 창업가·개발자의 월~금 실전 루틴을 해부한 뒤 인간만이 직접 써야 할 네 가지 성역을 지킨다.
+              {{ t('숨김과 강요를 넘어 단일 큐레이터 공유 노트와 주니어 판별력 4관문으로 팀의 위임 문화를 세우고, PM·마케터·리서처·1인 창업가·개발자의 월~금 실전 루틴을 해부한 뒤 인간만이 직접 써야 할 네 가지 성역을 지킨다.', 'Move past secrecy and mandates to build a team delegation culture on one curated shared playbook and four gates that protect junior judgment. Then follow the Monday-to-Friday routines of a product manager, a marketer, a researcher, a solo founder, and an engineer, and guard the four sanctuaries that only a human should ever write.') }}
             </p>
           </div>
         </div>
@@ -257,12 +402,17 @@ const chapters: ChapterCard[] = [
         <div class="landing-drawer-callout">
           <div class="landing-feature-row">
             <span class="drawer-callout-badge">🎨 38 × 3 ART STYLES</span>
-            <p>
+            <p v-if="isEn">
+              Every one of the thirty-eight illustrations across all ten chapters, 114 images in total, can be switched live between
+              <strong>✒️ ink sketch · 💬 comic · 📐 blueprint</strong>
+              styles as you read, and pinch-zoomed for a closer comparison.
+            </p>
+            <p v-else>
               전 10장 본문 도판 서른여덟 점(총 114장)을
               <strong>✒️ 만년필 스케치 · 💬 공감 만화 · 📐 청사진 블루프린트</strong>
               세 가지 화풍으로 실시간 전환하며 읽고 핀치줌으로 확대 비교할 수 있습니다.
             </p>
-            <div class="landing-style-picker" role="group" aria-label="기본 그림 화풍 미리 선택">
+            <div class="landing-style-picker" role="group" :aria-label="t('기본 그림 화풍 미리 선택', 'Choose your default illustration style')">
               <button
                 v-for="opt in ART_STYLE_OPTIONS"
                 :key="opt.value"
@@ -273,7 +423,7 @@ const chapters: ChapterCard[] = [
                 @click="setArtStyle(opt.value)"
               >
                 <span aria-hidden="true">{{ opt.icon }}</span>
-                <span>{{ opt.label }}</span>
+                <span>{{ styleLabel(opt) }}</span>
               </button>
             </div>
           </div>
@@ -282,7 +432,11 @@ const chapters: ChapterCard[] = [
 
           <div class="landing-feature-row">
             <span class="drawer-callout-badge">⚙ 20 BLUEPRINTS · 2026.12</span>
-            <p>
+            <p v-if="isEn">
+              For the key case in every chapter, the book includes
+              <strong>20 pull-out implementation drawers</strong> (20 architecture and trust-boundary diagrams, four-step setup procedures, three-column control specs, and 60 pre-launch verification tests) built on tools and protocols available as of 2026.
+            </p>
+            <p v-else>
               1장부터 10장까지 각 장의 핵심 사례마다 2026년 최신 현존 도구·프로토콜로 바로 따라 세팅하는
               <strong>‘꺼내보는 실전 구현 아키텍처 서랍 20종’</strong>(아키텍처·신뢰 경계 도판 20종 · STEP 1~4 세팅 절차 · 3열 제어 명세 · 가동 전 검증 테스트 60개)을 내장했습니다.
             </p>
@@ -292,7 +446,11 @@ const chapters: ChapterCard[] = [
 
           <div class="landing-feature-row">
             <span class="drawer-callout-badge">🧰 DESK TOOLKIT · C · D · E</span>
-            <p>
+            <p v-if="isEn">
+              Ready for Monday morning,
+              <strong>Appendix 2, the desk-side field toolkit</strong> (3 interactive checklists with 20 items, 4 one-click copy templates, and a 10-symptom troubleshooting guide), is included both on the web and as printable A4 pages.
+            </p>
+            <p v-else>
               월요일 아침 바로 쓰는
               <strong>‘부록 2 책상 옆 실전 도구함’</strong>(인터랙티브 체크리스트 3종 20문항 · 원클릭 복사 문서 템플릿 4종 · 증상별 응급 처방표 10선)을 웹과 A4 인쇄용 서식으로 함께 수록했습니다.
             </p>
@@ -306,9 +464,9 @@ const chapters: ChapterCard[] = [
       <div class="landing-container">
         <div class="section-header">
           <span class="section-eyebrow">TABLE OF CONTENTS · 3 PARTS · 10 CHAPTERS + 2 APPENDICES</span>
-          <h2>추상적인 이론 대신, 우리 책상 앞에서 실제로 부딪히고 돌파한 서른네 묶음의 현장에서 시작한다</h2>
+          <h2>{{ t('추상적인 이론 대신, 우리 책상 앞에서 실제로 부딪히고 돌파한 서른네 묶음의 현장에서 시작한다', 'Not abstract theory, but thirty-four real cases where people hit the wall at their own desks and found a way through') }}</h2>
           <p>
-            본문에는 복사해서 붙여넣을 코드 한 줄도, 계절마다 바뀌는 상표 이름도 담지 않았다. 혼자 끙끙대던 실무자가 일을 떼어 넘기고 팀과 직군 전체의 리듬을 바꾸기까지 열 걸음의 전환과 책상 옆 실전 도구함을 17.3만 자 정식 단행본으로 담백하게 기록했다.
+            {{ t('본문에는 복사해서 붙여넣을 코드 한 줄도, 계절마다 바뀌는 상표 이름도 담지 않았다. 혼자 끙끙대던 실무자가 일을 떼어 넘기고 팀과 직군 전체의 리듬을 바꾸기까지 열 걸음의 전환과 책상 옆 실전 도구함을 17.3만 자 정식 단행본으로 담백하게 기록했다.', 'You will not find a single line of code to copy and paste here, nor brand names that change with the seasons. This book quietly records ten turning points, from the practitioner struggling alone to the moment an entire team and its roles find a new rhythm, along with a desk-side toolkit you can use the same day.') }}
           </p>
         </div>
 
@@ -317,7 +475,7 @@ const chapters: ChapterCard[] = [
             v-for="ch in chapters"
             :key="ch.code"
             class="chapter-card"
-            :href="withBase(ch.link)"
+            :href="localePath(ch.link)"
           >
             <div class="chapter-card-top">
               <span class="chapter-code">{{ ch.code }}</span>
@@ -341,20 +499,20 @@ const chapters: ChapterCard[] = [
         <div class="footer-cta-box">
           <div>
             <span class="section-eyebrow">BEGIN READING</span>
-            <h3>오늘 저녁 모니터 앞에서 홀로 지쳐 있던 당신의 퇴근 시간이 조금은 앞당겨지기를 바란다.</h3>
+            <h3>{{ t('오늘 저녁 모니터 앞에서 홀로 지쳐 있던 당신의 퇴근 시간이 조금은 앞당겨지기를 바란다.', 'May the evening you spend worn out alone in front of a monitor end a little earlier tonight.') }}</h3>
             <p>
-              서문부터 10장까지 차례대로 읽거나, 전 권 합본 페이지에서 A4 종이책 조판으로 인쇄·PDF 소장하여 읽을 수 있다.
+              {{ t('서문부터 10장까지 차례대로 읽거나, 전 권 합본 페이지에서 A4 종이책 조판으로 인쇄·PDF 소장하여 읽을 수 있다.', 'Read from the preface through Chapter 10 in order, or open the complete edition to print it as a typeset A4 book or save it as a PDF.') }}
             </p>
           </div>
           <div class="footer-cta-buttons">
-            <a class="btn-book btn-primary" :href="withBase('/preface')">
-              서문 펼치기 →
+            <a class="btn-book btn-primary" :href="localePath('/preface')">
+              {{ t('서문 펼치기 →', 'Open the Preface →') }}
             </a>
-            <a class="btn-book btn-reader-cta" :href="withBase('/reader')">
-              📖 종이책으로 넘겨보기
+            <a class="btn-book btn-reader-cta" :href="localePath('/reader')">
+              {{ t('📖 종이책으로 넘겨보기', '📖 Flip Like a Paper Book') }}
             </a>
-            <a class="btn-book btn-outline" :href="withBase('/full_book')">
-              전 권 합본 보기 (A4 인쇄)
+            <a class="btn-book btn-outline" :href="localePath('/full_book')">
+              {{ t('전 권 합본 보기 (A4 인쇄)', 'Full Book & Print') }}
             </a>
           </div>
         </div>

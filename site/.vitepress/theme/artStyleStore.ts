@@ -53,11 +53,37 @@ export const ART_STYLE_OPTIONS: ReadonlyArray<{
   icon: string;
   label: string;
   shortLabel: string;
+  labelEn: string;
+  shortLabelEn: string;
 }> = [
-  { value: 'ink', icon: '✒️', label: '만년필', shortLabel: '만년필' },
-  { value: 'comic', icon: '💬', label: '만화', shortLabel: '만화' },
-  { value: 'blueprint', icon: '📐', label: '블루프린트', shortLabel: '블루프린트' },
+  { value: 'ink', icon: '✒️', label: '만년필', shortLabel: '만년필', labelEn: 'Ink', shortLabelEn: 'Ink' },
+  { value: 'comic', icon: '💬', label: '만화', shortLabel: '만화', labelEn: 'Comic', shortLabelEn: 'Comic' },
+  {
+    value: 'blueprint',
+    icon: '📐',
+    label: '블루프린트',
+    shortLabel: '블루프린트',
+    labelEn: 'Blueprint',
+    shortLabelEn: 'Blueprint',
+  },
 ];
+
+/**
+ * English edition: text-bearing figures (fig*, diag*) exist only as English ink renders under
+ * /assets/en/styles/ink/. Textless chapter openers (ch*) are shared by both locales in all 3 styles.
+ */
+export function isTextBearingAsset(baseName: string): boolean {
+  return !/^ch\d/.test(baseName);
+}
+
+export function isEnglishAssetSrc(src: string | null | undefined): boolean {
+  return Boolean(src && src.includes('/assets/en/'));
+}
+
+function documentIsEnglish(): boolean {
+  if (typeof document === 'undefined') return false;
+  return (document.documentElement.lang || '').toLowerCase().startsWith('en');
+}
 
 export const currentArtStyle = ref<ArtStyle>('ink');
 
@@ -92,8 +118,12 @@ export function extractStyleAssetBase(img: HTMLImageElement): string | null {
 export function resolveStyleAssetUrl(
   baseName: string,
   style: ArtStyle,
-  options?: { highRes?: boolean }
+  options?: { highRes?: boolean; english?: boolean }
 ): string {
+  if (options?.english && isTextBearingAsset(baseName)) {
+    // English text figures: always the English ink render, never fall back to Korean-lettered art
+    return withBase(`/assets/en/styles/ink/${baseName}.webp`);
+  }
   if (style === 'comic') {
     return withBase(`/assets/styles/comic/${baseName}.webp`);
   }
@@ -112,6 +142,7 @@ export function applyArtStyleToDocument(style: ArtStyle = currentArtStyle.value)
   document.documentElement.dataset.artStyle = style;
 
   const docImgs = document.querySelectorAll<HTMLImageElement>('.vp-doc img');
+  const pageIsEnglish = documentIsEnglish();
   let matchedCount = 0;
 
   for (const img of docImgs) {
@@ -126,7 +157,13 @@ export function applyArtStyleToDocument(style: ArtStyle = currentArtStyle.value)
     if (!base) continue;
     matchedCount++;
 
-    const targetSrc = resolveStyleAssetUrl(base, style);
+    if (!img.dataset.assetLocale) {
+      img.dataset.assetLocale =
+        isEnglishAssetSrc(img.getAttribute('src')) || pageIsEnglish ? 'en' : 'ko';
+    }
+    const english = img.dataset.assetLocale === 'en';
+
+    const targetSrc = resolveStyleAssetUrl(base, style, { english });
     if (img.getAttribute('src') !== targetSrc) {
       img.setAttribute('src', targetSrc);
     }

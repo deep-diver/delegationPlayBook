@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, nextTick, onMounted, onUnmounted } from 'vue';
-import { withBase } from 'vitepress';
+import { useLocale } from '../i18n';
+
+const { t, localePath } = useLocale();
 
 const includeArchDrawers = ref(false);
 const isPreparingPrint = ref(false);
@@ -150,10 +152,10 @@ onUnmounted(() => {
 <template>
   <div class="kit-banner no-print">
     <div class="kit-banner-info">
-      <div class="kit-banner-eyebrow">COMPLETE EDITION · 3 PARTS · 10 CHAPTERS + 2 APPENDICES</div>
-      <div class="kit-banner-title">전 권 단일 합본 (서문 · 1장~10장 · 부록 1·2 전문 · 17.3만 자)</div>
+      <div class="kit-banner-eyebrow">{{ t('COMPLETE EDITION · 3 PARTS · 10 CHAPTERS + 2 APPENDICES', 'Complete Edition · 3 Parts · 10 Chapters + 2 Appendices') }}</div>
+      <div class="kit-banner-title">{{ t('전 권 단일 합본 (서문 · 1장~10장 · 부록 1·2 전문 · 17.3만 자)', 'The Complete Book in One Volume (Preface · Chapters 1–10 · Appendices 1 and 2)') }}</div>
       <p class="kit-banner-desc">
-        서문부터 10장, 출처·지시 문장 21선, 책상 옆 실전 도구함(체크리스트·문서 템플릿·응급 처방표)까지 한 호흡으로 통독하거나 A4 종이책 조판으로 인쇄·PDF 소장할 수 있습니다.
+        {{ t('서문부터 10장, 출처·지시 문장 21선, 책상 옆 실전 도구함(체크리스트·문서 템플릿·응급 처방표)까지 한 호흡으로 통독하거나 A4 종이책 조판으로 인쇄·PDF 소장할 수 있습니다.', 'Everything from the preface through Chapter 10, the source notes and 21 delegation prompts, and the desk-side toolkit of checklists, templates, and emergency fixes. Read it in a single sitting, or print it as a typeset A4 book and keep it as a PDF.') }}
       </p>
     </div>
 
@@ -165,20 +167,20 @@ onUnmounted(() => {
           :disabled="isPreparingPrint"
           @click="triggerPrint"
         >
-          {{ isPreparingPrint ? '인쇄용 도판 준비 중...' : '인쇄하여 소장하기' }}
+          {{ isPreparingPrint ? t('인쇄용 도판 준비 중...', 'Preparing illustrations for print...') : t('인쇄하여 소장하기', 'Print / Save as PDF') }}
         </button>
         <a
           class="btn-book btn-reader-cta kit-banner-btn"
-          :href="withBase('/reader')"
+          :href="localePath('/reader')"
         >
-          📖 종이책으로 넘겨보기
+          📖 {{ t('종이책으로 넘겨보기', 'Flip Like a Paper Book') }}
         </a>
         <a
           class="btn-book btn-outline kit-banner-btn"
-          :href="withBase('/full_book.md')"
-          download="delegation-playbook.md"
+          :href="localePath('/full_book.md')"
+          :download="t('delegation-playbook.md', 'delegation-playbook-en.md')"
         >
-          원문 텍스트 내려받기
+          {{ t('원문 텍스트 내려받기', 'Download Plain Text') }}
         </a>
       </div>
 
@@ -188,7 +190,7 @@ onUnmounted(() => {
           type="checkbox"
           class="print-arch-checkbox"
         />
-        <span>구현 아키텍처 서랍(20종) 포함해 인쇄</span>
+        <span>{{ t('구현 아키텍처 서랍(20종) 포함해 인쇄', 'Include 20 Architecture Drawers in Print') }}</span>
       </label>
     </div>
   </div>

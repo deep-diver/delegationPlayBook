@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
+import { useLocale } from '../i18n';
 
 export interface ChecklistItem {
   title: string;
@@ -16,7 +17,9 @@ const props = defineProps<{
 
 const checkedIndices = ref<Set<number>>(new Set());
 
-const storageKey = computed(() => `delegation-checklist-${props.id}`);
+const { t, storageKey: localeStorageKey } = useLocale();
+
+const storageKey = computed(() => localeStorageKey(`delegation-checklist-${props.id}`));
 const totalCount = computed(() => props.items.length);
 const completedCount = computed(() => {
   let count = 0;
@@ -98,7 +101,7 @@ onMounted(() => {
 });
 
 watch(
-  () => props.id,
+  () => storageKey.value,
   () => {
     loadFromStorage();
   }
@@ -125,16 +128,16 @@ watch(
             :class="{ 'is-complete': isAllCompleted }"
             aria-live="polite"
           >
-            {{ completedCount }} / {{ totalCount }} 완료
+            {{ completedCount }} / {{ totalCount }} {{ t('완료', 'done') }}
           </span>
           <button
             type="button"
             class="checklist-reset-btn"
             :disabled="completedCount === 0"
-            aria-label="체크리스트 초기화"
+            :aria-label="t('체크리스트 초기화', 'Reset checklist')"
             @click="resetAll"
           >
-            초기화
+            {{ t('초기화', 'Reset') }}
           </button>
         </div>
       </div>

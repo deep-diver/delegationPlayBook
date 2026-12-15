@@ -7,7 +7,18 @@ import {
   resolveStyleAssetUrl,
   setArtStyle,
   initArtStyleFromStorage,
+  isEnglishAssetSrc,
 } from '../artStyleStore';
+import { useLocale } from '../i18n';
+
+const { isEn, t } = useLocale();
+
+// ART_STYLE_OPTIONS may gain optional English labels; fall back to Korean defensively.
+function styleChipLabel(opt: { shortLabel: string; label: string }): string {
+  if (!isEn.value) return opt.shortLabel;
+  const o = opt as { shortLabel: string; label: string; shortLabelEn?: string; labelEn?: string };
+  return o.shortLabelEn ?? o.labelEn ?? opt.shortLabel;
+}
 
 interface GalleryItem {
   baseName: string | null;
@@ -70,7 +81,10 @@ const currentItem = computed<GalleryItem>(() => {
 const activeImgSrc = computed(() => {
   const item = currentItem.value;
   if (item.baseName) {
-    return resolveStyleAssetUrl(item.baseName, currentArtStyle.value, { highRes: true });
+    return resolveStyleAssetUrl(item.baseName, currentArtStyle.value, {
+      highRes: true,
+      english: isEn.value || isEnglishAssetSrc(item.inkSrc) || isEnglishAssetSrc(item.fallbackSrc),
+    });
   }
   return item.fallbackSrc;
 });
@@ -486,7 +500,7 @@ onUnmounted(() => {
         class="book-lightbox-backdrop no-print"
         role="dialog"
         aria-modal="true"
-        :aria-label="currentItem.alt || '도판 크게 보기'"
+        :aria-label="currentItem.alt || t('도판 크게 보기', 'Enlarged figure')"
       >
         <!-- Floating Top Toolbar -->
         <div class="book-lightbox-toolbar" @click.stop>
@@ -494,8 +508,8 @@ onUnmounted(() => {
             <button
               type="button"
               class="lightbox-btn"
-              aria-label="이전 도판"
-              title="이전 도판 (←)"
+              :aria-label="t('이전 도판', 'Previous figure')"
+              :title="t('이전 도판 (←)', 'Previous figure (←)')"
               @click="goPrev"
             >
               ←
@@ -506,8 +520,8 @@ onUnmounted(() => {
             <button
               type="button"
               class="lightbox-btn"
-              aria-label="다음 도판"
-              title="다음 도판 (→)"
+              :aria-label="t('다음 도판', 'Next figure')"
+              :title="t('다음 도판 (→)', 'Next figure (→)')"
               @click="goNext"
             >
               →
@@ -519,7 +533,7 @@ onUnmounted(() => {
             v-if="currentItem.baseName"
             class="lightbox-style-group"
             role="group"
-            aria-label="확대 화풍 전환"
+            :aria-label="t('확대 화풍 전환', 'Switch art style')"
           >
             <button
               v-for="opt in ART_STYLE_OPTIONS"
@@ -530,7 +544,7 @@ onUnmounted(() => {
               :aria-pressed="currentArtStyle === opt.value"
               @click="setArtStyle(opt.value)"
             >
-              {{ opt.shortLabel }}
+              {{ styleChipLabel(opt) }}
             </button>
           </div>
 
@@ -539,8 +553,8 @@ onUnmounted(() => {
               type="button"
               class="lightbox-btn"
               :disabled="scale <= 1.01"
-              aria-label="축소"
-              title="축소 (−)"
+              :aria-label="t('축소', 'Zoom out')"
+              :title="t('축소 (−)', 'Zoom out (−)')"
               @click="zoomOut"
             >
               −
@@ -548,8 +562,8 @@ onUnmounted(() => {
             <button
               type="button"
               class="lightbox-btn lightbox-btn-pct"
-              aria-label="배율 초기화"
-              title="클릭하여 100%로 초기화"
+              :aria-label="t('배율 초기화', 'Reset zoom')"
+              :title="t('클릭하여 100%로 초기화', 'Click to reset to 100%')"
               @click="resetTransform"
             >
               {{ zoomPercent }}
@@ -558,8 +572,8 @@ onUnmounted(() => {
               type="button"
               class="lightbox-btn"
               :disabled="scale >= 3.99"
-              aria-label="확대"
-              title="확대 (+)"
+              :aria-label="t('확대', 'Zoom in')"
+              :title="t('확대 (+)', 'Zoom in (+)')"
               @click="zoomIn"
             >
               +
@@ -568,21 +582,21 @@ onUnmounted(() => {
               type="button"
               class="lightbox-btn lightbox-btn-2x"
               :class="{ active: isTwoXActive }"
-              aria-label="2배 크게 보기 토글"
+              :aria-label="t('2배 크게 보기 토글', 'Toggle 2× zoom')"
               @click="toggleTwoX"
             >
-              2× 크게
+              {{ t('2× 크게', '2× Zoom') }}
             </button>
           </div>
 
           <button
             type="button"
             class="lightbox-btn lightbox-btn-close"
-            aria-label="확대 창 닫기"
-            title="닫기 (ESC)"
+            :aria-label="t('확대 창 닫기', 'Close enlarged view')"
+            :title="t('닫기 (ESC)', 'Close (Esc)')"
             @click="closeLightbox"
           >
-            닫기 ✕
+            {{ t('닫기 ✕', 'Close ✕') }}
           </button>
         </div>
 
@@ -621,10 +635,10 @@ onUnmounted(() => {
             {{ currentItem.caption }}
           </p>
           <p class="book-lightbox-gesture-hint">
-            두 손가락 확대·이동 · 더블 탭 2× 확대 · 화살표 이전/다음<template
+            {{ t('두 손가락 확대·이동 · 더블 탭 2× 확대 · 화살표 이전/다음', 'Pinch to zoom and pan · Double-tap for 2× · Arrow keys for previous/next') }}<template
               v-if="currentItem.baseName"
             >
-              · 상단 화풍 비교
+              {{ t('· 상단 화풍 비교', '· Compare art styles above') }}
             </template>
           </p>
         </div>
