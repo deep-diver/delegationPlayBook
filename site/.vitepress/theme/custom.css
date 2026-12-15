@@ -435,6 +435,10 @@ body {
   transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
 }
 
+html:lang(en) .vp-doc p.book-figure-frame::after {
+  content: '⤢ Tap or click to zoom';
+}
+
 .vp-doc p.book-figure-frame:hover::after {
   color: var(--book-slate);
   border-color: var(--book-slate);
@@ -5362,6 +5366,40 @@ mjx-container {
     }
   }
 
+  @page en-book {
+    size: A4;
+    margin: 18mm 17mm 20mm 17mm;
+
+    @top-right {
+      content: 'The AI Agent Delegation Playbook';
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 8.5pt;
+      color: #6b6860;
+    }
+
+    @bottom-center {
+      content: counter(page);
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 9pt;
+      color: #4a4843;
+    }
+  }
+
+  @page en-book:first {
+    @top-right {
+      content: none;
+    }
+
+    @bottom-center {
+      content: none;
+    }
+  }
+
+  html[lang^='en'],
+  html[lang^='en'] body {
+    page: en-book;
+  }
+
   :root,
   .dark {
     --book-paper: #ffffff;
@@ -5953,6 +5991,9 @@ html:lang(en),
 :lang(en) .vp-doc table li,
 :lang(en) .vp-doc li:has(a[href^='http']),
 :lang(en) .vp-doc li:has(a[href^='http']) > p,
+:lang(en) .vp-doc .book-landing p,
+:lang(en) .vp-doc .book-landing li,
+:lang(en) .vp-doc .kit-banner p,
 :lang(en) .vp-doc .checklist-card li,
 :lang(en) .vp-doc .checklist-card p,
 :lang(en) .vp-doc .template-card p,
@@ -5977,6 +6018,10 @@ html:lang(en),
 
 :lang(en) .vp-doc p.book-figure-caption,
 :lang(en) .vp-doc p.book-figure-frame,
+:lang(en) .vp-doc .book-print-cover h1,
+:lang(en) .vp-doc .book-print-cover > p,
+:lang(en) .vp-doc blockquote.callout-epigraph,
+:lang(en) .vp-doc blockquote.callout-epigraph p,
 .flip-reader-app:lang(en) .reader-prose figure.reader-figure figcaption {
   text-align: center;
   hyphens: manual;
